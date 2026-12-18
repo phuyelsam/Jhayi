@@ -1,0 +1,17 @@
+# Local secrets
+/.env
+
+# Python virtual environment
+.venv/
+__pycache__/
+*.pyc
+
+# Xcode user & build artifacts
+xcuserdata/
+*.xcuserdata/
+DerivedData/
+*.xcresult
+build/
+
+# macOS Finder metadata
+.DS_Store

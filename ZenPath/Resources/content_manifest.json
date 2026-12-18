@@ -1,0 +1,868 @@
+{
+  "schemaVersion": 1,
+  "loudnessTargetLUFS": -18.0,
+  "licenseNote": "Commercial distribution requires audio generated under a paid ElevenLabs commercial plan (or licensed human voice talent). Do not ship Free-tier generated audio.",
+  "cues": [
+    {
+      "id": "hindrance_craving",
+      "category": "hindrance",
+      "lineages": [
+        "sutta_brasington",
+        "forest_brahm",
+        "whole_body_thanissaro"
+      ],
+      "text": "Notice the gentle pull of wanting... relax the chest... and let this simple breath be completely enough.",
+      "files": {
+        "maya": "female_hindrance_craving.m4a",
+        "bodhi": "male_hindrance_craving.m4a"
+      },
+      "durationSec": {
+        "maya": 8.67,
+        "bodhi": 8.12
+      },
+      "textSHA256": "090a05403261863a6d5cb0896b833bbd65ae9a612e912e332d3548cb22635287",
+      "audioBundled": true,
+      "reviewedBy": "Pending lineage teacher review",
+      "reviewedOn": null
+    },
+    {
+      "id": "hindrance_aversion",
+      "category": "hindrance",
+      "lineages": [
+        "sutta_brasington",
+        "forest_brahm",
+        "whole_body_thanissaro"
+      ],
+      "text": "Meet any tightness or resistance with a soft half-smile... wish this moment well... and let your shoulders melt.",
+      "files": {
+        "maya": "female_hindrance_aversion.m4a",
+        "bodhi": "male_hindrance_aversion.m4a"
+      },
+      "durationSec": {
+        "maya": 8.2,
+        "bodhi": 8.28
+      },
+      "textSHA256": "23f05eb3918ecc57b321c2f06dcc5e1f6905fffa6638b7fc2ba9c972123b783c",
+      "audioBundled": true,
+      "reviewedBy": "Pending lineage teacher review",
+      "reviewedOn": null
+    },
+    {
+      "id": "hindrance_drowsiness",
+      "category": "hindrance",
+      "lineages": [
+        "sutta_brasington",
+        "forest_brahm",
+        "whole_body_thanissaro"
+      ],
+      "text": "Gently lengthen the spine... brighten awareness at the tip of the nose... and invite in two crisp, fresh breaths.",
+      "files": {
+        "maya": "female_hindrance_drowsiness.m4a",
+        "bodhi": "male_hindrance_drowsiness.m4a"
+      },
+      "durationSec": {
+        "maya": 8.36,
+        "bodhi": 8.67
+      },
+      "textSHA256": "c6f97e05792264b461fcd052c5f15b828ae741e6fd07a1709fc5e2ddb7bb73d3",
+      "audioBundled": true,
+      "reviewedBy": "Pending lineage teacher review",
+      "reviewedOn": null
+    },
+    {
+      "id": "hindrance_restlessness",
+      "category": "hindrance",
+      "lineages": [
+        "sutta_brasington",
+        "forest_brahm",
+        "whole_body_thanissaro"
+      ],
+      "text": "Let the belly soften... nothing to fix, nowhere else to go... allow the mind to settle like dust in still air.",
+      "files": {
+        "maya": "female_hindrance_restlessness.m4a",
+        "bodhi": "male_hindrance_restlessness.m4a"
+      },
+      "durationSec": {
+        "maya": 9.56,
+        "bodhi": 9.4
+      },
+      "textSHA256": "d02d13b27cdbcb050a533d9e6c2dc24a6df2624c002ff3ef2c24f3c4287ad1e7",
+      "audioBundled": true,
+      "reviewedBy": "Pending lineage teacher review",
+      "reviewedOn": null
+    },
+    {
+      "id": "hindrance_doubt",
+      "category": "hindrance",
+      "lineages": [
+        "sutta_brasington",
+        "forest_brahm",
+        "whole_body_thanissaro"
+      ],
+      "text": "Set aside judging how your practice is going... quiet curiosity is more than enough for this single breath.",
+      "files": {
+        "maya": "female_hindrance_doubt.m4a",
+        "bodhi": "male_hindrance_doubt.m4a"
+      },
+      "durationSec": {
+        "maya": 7.16,
+        "bodhi": 7.08
+      },
+      "textSHA256": "787602116297d936cb6ab54c74b6c946ac165f30e50792fe52d7d223a99bb79a",
+      "audioBundled": true,
+      "reviewedBy": "Pending lineage teacher review",
+      "reviewedOn": null
+    },
+    {
+      "id": "u1_settle",
+      "category": "stage_cue",
+      "lineages": [
+        "all"
+      ],
+      "text": "Find a comfortable, upright posture... let your eyes close softly... and allow the shoulders to melt downward.",
+      "files": {
+        "maya": "female_u1_settle.m4a",
+        "bodhi": "male_u1_settle.m4a"
+      },
+      "durationSec": {
+        "maya": 8.44,
+        "bodhi": 8.44
+      },
+      "textSHA256": "fc3a9ab8000bf55cab9193fc15b03bf5b7547f31652434d3509bf1d259da8157",
+      "audioBundled": true,
+      "reviewedBy": "Pending lineage teacher review",
+      "reviewedOn": null
+    },
+    {
+      "id": "u1_wholebody",
+      "category": "stage_cue",
+      "lineages": [
+        "sutta_brasington",
+        "whole_body_thanissaro"
+      ],
+      "text": "Feel the whole body breathing as one gentle wave... soft on the inhale... releasing all effort on the exhale.",
+      "files": {
+        "maya": "female_u1_wholebody.m4a",
+        "bodhi": "male_u1_wholebody.m4a"
+      },
+      "durationSec": {
+        "maya": 9.25,
+        "bodhi": 9.33
+      },
+      "textSHA256": "a97b56da0c7c354200884ba969fc978c9355ae97573fd400820f57bc1760a55d",
+      "audioBundled": true,
+      "reviewedBy": "Pending lineage teacher review",
+      "reviewedOn": null
+    },
+    {
+      "id": "u1_smile",
+      "category": "stage_cue",
+      "lineages": [
+        "all"
+      ],
+      "text": "Invite a tiny, effortless half-smile around the eyes and lips... welcoming stillness with warmth and ease.",
+      "files": {
+        "maya": "female_u1_smile.m4a",
+        "bodhi": "male_u1_smile.m4a"
+      },
+      "durationSec": {
+        "maya": 8.2,
+        "bodhi": 8.2
+      },
+      "textSHA256": "fcf9bf0a6c855277519f1e679fe8a02d4bb30231264f21a11e58ca548c8d0362",
+      "audioBundled": true,
+      "reviewedBy": "Pending lineage teacher review",
+      "reviewedOn": null
+    },
+    {
+      "id": "u2_clouds",
+      "category": "stage_cue",
+      "lineages": [
+        "sutta_brasington",
+        "forest_brahm",
+        "whole_body_thanissaro"
+      ],
+      "text": "Watch distracting thoughts and moods pass like clouds across a wide sky... recognize them kindly... and return to the breath.",
+      "files": {
+        "maya": "female_u2_clouds.m4a",
+        "bodhi": "male_u2_clouds.m4a"
+      },
+      "durationSec": {
+        "maya": 9.4,
+        "bodhi": 9.33
+      },
+      "textSHA256": "1cabf760f9fe0315b475408cc2263b8e8790f2b908dadd471987f28a0b86de07",
+      "audioBundled": true,
+      "reviewedBy": "Pending lineage teacher review",
+      "reviewedOn": null
+    },
+    {
+      "id": "u2_ease",
+      "category": "stage_cue",
+      "lineages": [
+        "all"
+      ],
+      "text": "Every time you notice a hindrance without fighting it... the mind grows clearer, softer, and steadier.",
+      "files": {
+        "maya": "female_u2_ease.m4a",
+        "bodhi": "male_u2_ease.m4a"
+      },
+      "durationSec": {
+        "maya": 7.16,
+        "bodhi": 6.84
+      },
+      "textSHA256": "c17ddf8ced8cbd461c4b4fd7d75975b08bb1598dceab16b148102fd483305ea9",
+      "audioBundled": true,
+      "reviewedBy": "Pending lineage teacher review",
+      "reviewedOn": null
+    },
+    {
+      "id": "u2_clear",
+      "category": "stage_cue",
+      "lineages": [
+        "all"
+      ],
+      "text": "Rest in the quiet openness left behind... as each hindrance gently dissolves.",
+      "files": {
+        "maya": "female_u2_clear.m4a",
+        "bodhi": "male_u2_clear.m4a"
+      },
+      "durationSec": {
+        "maya": 6.35,
+        "bodhi": 6.35
+      },
+      "textSHA256": "43fcf53e2fa1adab7b8ac689ec69247624a563076c1ac8dafc942bdd6af57f8a",
+      "audioBundled": true,
+      "reviewedBy": "Pending lineage teacher review",
+      "reviewedOn": null
+    },
+    {
+      "id": "u3_beautiful_breath",
+      "category": "stage_cue",
+      "lineages": [
+        "sutta_brasington",
+        "forest_brahm",
+        "whole_body_thanissaro"
+      ],
+      "text": "Allow the breath to become as subtle and silk-smooth as it wishes... stop steering it... and simply know it.",
+      "files": {
+        "maya": "female_u3_beautiful_breath.m4a",
+        "bodhi": "male_u3_beautiful_breath.m4a"
+      },
+      "durationSec": {
+        "maya": 8.28,
+        "bodhi": 7.97
+      },
+      "textSHA256": "9aa059f5132c5eacb6bf7fb45129e03ab58a49704cce97af098644adc1fcd619",
+      "audioBundled": true,
+      "reviewedBy": "Pending lineage teacher review",
+      "reviewedOn": null
+    },
+    {
+      "id": "u3_pleasant_anchor",
+      "category": "stage_cue",
+      "lineages": [
+        "sutta_brasington",
+        "whole_body_thanissaro"
+      ],
+      "text": "Notice a small pocket of pleasantness somewhere in the body... warmth in the palms, or ease in the chest... and rest attention lightly there.",
+      "files": {
+        "maya": "female_u3_pleasant_anchor.m4a",
+        "bodhi": "male_u3_pleasant_anchor.m4a"
+      },
+      "durationSec": {
+        "maya": 9.87,
+        "bodhi": 9.8
+      },
+      "textSHA256": "7a0ae3b41a0afc8a4abb3508d691fedf4b3087b3771318ac7845e07811da6b5c",
+      "audioBundled": true,
+      "reviewedBy": "Pending lineage teacher review",
+      "reviewedOn": null
+    },
+    {
+      "id": "u3_metta",
+      "category": "stage_cue",
+      "lineages": [
+        "twim_metta"
+      ],
+      "text": "Quietly offer warmth to your own heart... may I be peaceful... may I be at ease... letting friendliness steady the mind.",
+      "files": {
+        "maya": "female_u3_metta.m4a",
+        "bodhi": "male_u3_metta.m4a"
+      },
+      "durationSec": {
+        "maya": 9.87,
+        "bodhi": 9.87
+      },
+      "textSHA256": "f087628dd49b61c61fa47a79507b3c5a1eab1f364967601015e4f9ae65721103",
+      "audioBundled": true,
+      "reviewedBy": "Pending lineage teacher review",
+      "reviewedOn": null
+    },
+    {
+      "id": "u4_jhana1_open",
+      "category": "stage_cue",
+      "lineages": [
+        "all"
+      ],
+      "text": "When attention feels steady and hindrances are quiet... turn gently toward pleasant warmth or joy... without grabbing it.",
+      "files": {
+        "maya": "female_u4_jhana1_open.m4a",
+        "bodhi": "male_u4_jhana1_open.m4a"
+      },
+      "durationSec": {
+        "maya": 9.17,
+        "bodhi": 8.91
+      },
+      "textSHA256": "70de77f5c37bd685b6bcdea9f47f70e71f207c8c6dcc94e915ca0f4c87d9d258",
+      "audioBundled": true,
+      "reviewedBy": "Pending lineage teacher review",
+      "reviewedOn": null
+    },
+    {
+      "id": "u4_jhana1_pervade",
+      "category": "stage_cue",
+      "lineages": [
+        "all"
+      ],
+      "text": "Like cool water kneaded smoothly through fine bath powder... allow warm gladness and ease to permeate the whole body.",
+      "files": {
+        "maya": "female_u4_jhana1_pervade.m4a",
+        "bodhi": "male_u4_jhana1_pervade.m4a"
+      },
+      "durationSec": {
+        "maya": 8.91,
+        "bodhi": 8.75
+      },
+      "textSHA256": "aafb908f5513b92fd2b1e08665e5d6006b235480c5718a0384847a22e0acde4f",
+      "audioBundled": true,
+      "reviewedBy": "Pending lineage teacher review",
+      "reviewedOn": null
+    },
+    {
+      "id": "u4_jhana1_rest",
+      "category": "stage_cue",
+      "lineages": [
+        "all"
+      ],
+      "text": "No need to force or measure anything... simply steep in seclusion, joy, and gentle contentment.",
+      "files": {
+        "maya": "female_u4_jhana1_rest.m4a",
+        "bodhi": "male_u4_jhana1_rest.m4a"
+      },
+      "durationSec": {
+        "maya": 7.63,
+        "bodhi": 7.55
+      },
+      "textSHA256": "1bf343a1fce9a82fb41ac13ce44ba4fd5e2db53b981fa98a0c39fd65ca9bbac8",
+      "audioBundled": true,
+      "reviewedBy": "Pending lineage teacher review",
+      "reviewedOn": null
+    },
+    {
+      "id": "u5_jhana2_release",
+      "category": "stage_cue",
+      "lineages": [
+        "all"
+      ],
+      "text": "Notice how deliberate thinking and steering now feel slightly noisy... softly let go of directing the mind.",
+      "files": {
+        "maya": "female_u5_jhana2_release.m4a",
+        "bodhi": "male_u5_jhana2_release.m4a"
+      },
+      "durationSec": {
+        "maya": 8.2,
+        "bodhi": 7.97
+      },
+      "textSHA256": "822ce07a1343cd79af5bd50a5c11b4853ecf7b9d1c6f9807ec0ee259f3bb5d0d",
+      "audioBundled": true,
+      "reviewedBy": "Pending lineage teacher review",
+      "reviewedOn": null
+    },
+    {
+      "id": "u5_jhana2_spring",
+      "category": "stage_cue",
+      "lineages": [
+        "all"
+      ],
+      "text": "Like a deep mountain lake fed by a cool spring welling up from within... let inner confidence and joy arise effortlessly.",
+      "files": {
+        "maya": "female_u5_jhana2_spring.m4a",
+        "bodhi": "male_u5_jhana2_spring.m4a"
+      },
+      "durationSec": {
+        "maya": 9.72,
+        "bodhi": 9.4
+      },
+      "textSHA256": "f7e134b9d90d34f8aea2711ea48bc8ebfebdd8fdbcac5a5e3682d7f40ccb0b7d",
+      "audioBundled": true,
+      "reviewedBy": "Pending lineage teacher review",
+      "reviewedOn": null
+    },
+    {
+      "id": "u6_jhana3_settle",
+      "category": "stage_cue",
+      "lineages": [
+        "all"
+      ],
+      "text": "Allow any energetic buzz or excitement to settle naturally... tuning into deep, cool, quiet contentment.",
+      "files": {
+        "maya": "female_u6_jhana3_settle.m4a",
+        "bodhi": "male_u6_jhana3_settle.m4a"
+      },
+      "durationSec": {
+        "maya": 8.91,
+        "bodhi": 8.59
+      },
+      "textSHA256": "c1dc30bb01e26f7bc26a05dd6880ea1879720c01ed0a25b61858b12e101b4786",
+      "audioBundled": true,
+      "reviewedBy": "Pending lineage teacher review",
+      "reviewedOn": null
+    },
+    {
+      "id": "u6_jhana3_lotus",
+      "category": "stage_cue",
+      "lineages": [
+        "all"
+      ],
+      "text": "Like lotuses completely submerged beneath calm, cool water... rest steeped from root to tip in serene, clear ease.",
+      "files": {
+        "maya": "female_u6_jhana3_lotus.m4a",
+        "bodhi": "male_u6_jhana3_lotus.m4a"
+      },
+      "durationSec": {
+        "maya": 9.87,
+        "bodhi": 10.03
+      },
+      "textSHA256": "f5cd409b35acc5ba487810c2bd2adc68df2bb856c2ee38a0a3dbc4b979338b30",
+      "audioBundled": true,
+      "reviewedBy": "Pending lineage teacher review",
+      "reviewedOn": null
+    },
+    {
+      "id": "u7_jhana4_equanimity",
+      "category": "stage_cue",
+      "lineages": [
+        "all"
+      ],
+      "text": "Let even subtle pleasure soften into crystal-clear neutrality... luminous, unshakeable equanimity.",
+      "files": {
+        "maya": "female_u7_jhana4_equanimity.m4a",
+        "bodhi": "male_u7_jhana4_equanimity.m4a"
+      },
+      "durationSec": {
+        "maya": 8.05,
+        "bodhi": 8.05
+      },
+      "textSHA256": "ca998a74b0703fc785c672e569ca48db32c442ae96886ddb2c00b963191e65b1",
+      "audioBundled": true,
+      "reviewedBy": "Pending lineage teacher review",
+      "reviewedOn": null
+    },
+    {
+      "id": "u7_jhana4_cloth",
+      "category": "stage_cue",
+      "lineages": [
+        "all"
+      ],
+      "text": "Like sitting completely enveloped in a pure white cloth... rest in bright, still, completely balanced awareness.",
+      "files": {
+        "maya": "female_u7_jhana4_cloth.m4a",
+        "bodhi": "male_u7_jhana4_cloth.m4a"
+      },
+      "durationSec": {
+        "maya": 9.17,
+        "bodhi": 8.83
+      },
+      "textSHA256": "2e629dc6a07e0bff01778dcc5cdc511007bd8281001f8d468072258871513400",
+      "audioBundled": true,
+      "reviewedBy": "Pending lineage teacher review",
+      "reviewedOn": null
+    },
+    {
+      "id": "u7_insight_emerge",
+      "category": "stage_cue",
+      "lineages": [
+        "all"
+      ],
+      "text": "As you gently emerge from stillness... notice how clear and pliable the mind feels... observing each sensation arise and pass away.",
+      "files": {
+        "maya": "female_u7_insight_emerge.m4a",
+        "bodhi": "male_u7_insight_emerge.m4a"
+      },
+      "durationSec": {
+        "maya": 10.68,
+        "bodhi": 11.08
+      },
+      "textSHA256": "dc95fab99a37913800c735925a6b0283988a0c5fc8eda50ad06b22676ce04cd5",
+      "audioBundled": true,
+      "reviewedBy": "Pending lineage teacher review",
+      "reviewedOn": null
+    },
+    {
+      "id": "session_return",
+      "category": "session_control",
+      "lineages": [
+        "all"
+      ],
+      "text": "Take one unhurried breath... gently feel the weight of your hands and body... and carry this quiet steadiness back into your day.",
+      "files": {
+        "maya": "female_session_return.m4a",
+        "bodhi": "male_session_return.m4a"
+      },
+      "durationSec": {
+        "maya": 9.95,
+        "bodhi": 9.95
+      },
+      "textSHA256": "a7a13863b57adac93319bb3af2c5be617e981fcb530796cc019f890aed662615",
+      "audioBundled": true,
+      "reviewedBy": "Pending lineage teacher review",
+      "reviewedOn": null
+    },
+    {
+      "id": "lineage_brasington_intro",
+      "category": "lineage_intro",
+      "lineages": [
+        "sutta_brasington"
+      ],
+      "text": "Settle comfortably with your eyes closed... let your body grow relaxed... and rest attention gently with the breath until hindrances quiet and natural pleasantness begins to arise.",
+      "files": {
+        "maya": "female_lineage_brasington_intro.m4a",
+        "bodhi": "male_lineage_brasington_intro.m4a"
+      },
+      "durationSec": {
+        "maya": 13.4,
+        "bodhi": 13.24
+      },
+      "textSHA256": "6416f1feff7ef062db3702ec263efbb5e70806523657b4bb9f1d6838b8bc4466",
+      "audioBundled": true,
+      "reviewedBy": "Pending lineage teacher review",
+      "reviewedOn": null
+    },
+    {
+      "id": "lineage_brahm_intro",
+      "category": "lineage_intro",
+      "lineages": [
+        "forest_brahm"
+      ],
+      "text": "Put down the heavy suitcases of past and future... rest completely in silent present-moment awareness... letting go of all control until the breath becomes effortless and beautiful.",
+      "files": {
+        "maya": "female_lineage_brahm_intro.m4a",
+        "bodhi": "male_lineage_brahm_intro.m4a"
+      },
+      "durationSec": {
+        "maya": 13.48,
+        "bodhi": 13.4
+      },
+      "textSHA256": "da63e70765d9e8dc9643065ee151f60220c7f83e88a9e725d1778492b707de89",
+      "audioBundled": true,
+      "reviewedBy": "Pending lineage teacher review",
+      "reviewedOn": null
+    },
+    {
+      "id": "lineage_thanissaro_intro",
+      "category": "lineage_intro",
+      "lineages": [
+        "whole_body_thanissaro"
+      ],
+      "text": "Sit tall and at ease... sense the breath as gentle energy flowing through the whole body... silently noticing what kind of breathing feels most nourishing and comfortable right now.",
+      "files": {
+        "maya": "female_lineage_thanissaro_intro.m4a",
+        "bodhi": "male_lineage_thanissaro_intro.m4a"
+      },
+      "durationSec": {
+        "maya": 12.83,
+        "bodhi": 12.59
+      },
+      "textSHA256": "2c2d841f79cef3dc2b7a3cda9d8753a446bfc6c4a54634c0ae8c6979bcb3d039",
+      "audioBundled": true,
+      "reviewedBy": "Pending lineage teacher review",
+      "reviewedOn": null
+    },
+    {
+      "id": "lineage_twim_intro",
+      "category": "lineage_intro",
+      "lineages": [
+        "twim_metta"
+      ],
+      "text": "Invite a warm, genuine smile to your eyes and heart... quietly radiate loving-kindness... and whenever any distraction or tightness appears, simply recognize, release, relax, re-smile, and return.",
+      "files": {
+        "maya": "female_lineage_twim_intro.m4a",
+        "bodhi": "male_lineage_twim_intro.m4a"
+      },
+      "durationSec": {
+        "maya": 16.43,
+        "bodhi": 16.59
+      },
+      "textSHA256": "e2b850ef0c691eb18801e52afdcf0f58526cd810a7d6a712fa9d150431f1aca9",
+      "audioBundled": true,
+      "reviewedBy": "Pending lineage teacher review",
+      "reviewedOn": null
+    },
+    {
+      "id": "twim_6rs_antidote",
+      "category": "hindrance",
+      "lineages": [
+        "twim_metta"
+      ],
+      "text": "Recognize the distraction without judgment... release it gently... relax any tightness in your head and shoulders... re-smile softly... and return to quiet warmth.",
+      "files": {
+        "maya": "female_twim_6rs_antidote.m4a",
+        "bodhi": "male_twim_6rs_antidote.m4a"
+      },
+      "durationSec": {
+        "maya": 13.09,
+        "bodhi": 13.32
+      },
+      "textSHA256": "88275b9d4549a5d4cdba8e4ff6ca04a61e1256e0a26ae0a99efc35b964b79da8",
+      "audioBundled": true,
+      "reviewedBy": "Pending lineage teacher review",
+      "reviewedOn": null
+    },
+    {
+      "id": "state_piti_stabilize",
+      "category": "state_whisper",
+      "lineages": [
+        "all"
+      ],
+      "text": "Welcome that gentle warmth or joy lightly... do not grab it or analyze it... relax the chest and allow pleasantness to spread softly through the body on its own.",
+      "files": {
+        "maya": "female_state_piti_stabilize.m4a",
+        "bodhi": "male_state_piti_stabilize.m4a"
+      },
+      "durationSec": {
+        "maya": 11.96,
+        "bodhi": 11.89
+      },
+      "textSHA256": "14059686cf8e7b4f1b211c941e11763f8d4d5a13f6c7ab6800335845adc1fdd7",
+      "audioBundled": true,
+      "reviewedBy": "Pending lineage teacher review",
+      "reviewedOn": null
+    },
+    {
+      "id": "state_nimitta_stabilize",
+      "category": "state_whisper",
+      "lineages": [
+        "forest_brahm"
+      ],
+      "text": "Do not stare sharply or get excited by the inner light... remain completely still and relaxed... soften your smile, and let the nimitta brighten effortlessly.",
+      "files": {
+        "maya": "female_state_nimitta_stabilize.m4a",
+        "bodhi": "male_state_nimitta_stabilize.m4a"
+      },
+      "durationSec": {
+        "maya": 11.65,
+        "bodhi": 11.47
+      },
+      "textSHA256": "73d4a7ca5162f4e31c2eb1c3eba213f12df6827d6fd742f10d9bb17866dd3766",
+      "audioBundled": true,
+      "reviewedBy": "Pending lineage teacher review",
+      "reviewedOn": null
+    },
+    {
+      "id": "state_dullness_clarity",
+      "category": "state_whisper",
+      "lineages": [
+        "all"
+      ],
+      "text": "Gently check the clarity of your awareness right now... true stillness is vividly bright and crisp, never foggy or heavy... lift your posture slightly and invite fresh alertness.",
+      "files": {
+        "maya": "female_state_dullness_clarity.m4a",
+        "bodhi": "male_state_dullness_clarity.m4a"
+      },
+      "durationSec": {
+        "maya": 12.75,
+        "bodhi": 12.93
+      },
+      "textSHA256": "6f393b84b995fabdc42646173cc39b748d8948093cf2654547f693e58ca15e58",
+      "audioBundled": true,
+      "reviewedBy": "Pending lineage teacher review",
+      "reviewedOn": null
+    },
+    {
+      "id": "pranayama_478_intro",
+      "category": "pranayama",
+      "lineages": [
+        "all"
+      ],
+      "text": "Let us settle the nervous system with four, seven, eight breathing... inhale smoothly through the nose for four... hold gently for seven... and exhale completely for eight.",
+      "files": {
+        "maya": "female_pranayama_478_intro.m4a",
+        "bodhi": "male_pranayama_478_intro.m4a"
+      },
+      "durationSec": {
+        "maya": 12.51,
+        "bodhi": 12.75
+      },
+      "textSHA256": "bd6de704cff9fca97184953c965250ee3a81cbeb1b9e72373b3a358e6f91342b",
+      "audioBundled": true,
+      "reviewedBy": "Pending lineage teacher review",
+      "reviewedOn": null
+    },
+    {
+      "id": "pranayama_nadi_intro",
+      "category": "pranayama",
+      "lineages": [
+        "all"
+      ],
+      "text": "Bring your right hand softly near your nose for Nadi Shodhana... alternating smooth, unforced breaths through left and right nostrils to balance your energy before sitting.",
+      "files": {
+        "maya": "female_pranayama_nadi_intro.m4a",
+        "bodhi": "male_pranayama_nadi_intro.m4a"
+      },
+      "durationSec": {
+        "maya": 10.84,
+        "bodhi": 11.0
+      },
+      "textSHA256": "2d395cbef1f72fcbd0f70a43754b7d18fcfd61c2437a8218fc19c8caaa6f0a85",
+      "audioBundled": true,
+      "reviewedBy": "Pending lineage teacher review",
+      "reviewedOn": null
+    },
+    {
+      "id": "pranayama_bhramari_intro",
+      "category": "pranayama",
+      "lineages": [
+        "all"
+      ],
+      "text": "For Bhramari humming bee breath... inhale gently through the nose... and on each long exhale, release a soft, low, soothing hum that quiets busy thoughts.",
+      "files": {
+        "maya": "female_pranayama_bhramari_intro.m4a",
+        "bodhi": "male_pranayama_bhramari_intro.m4a"
+      },
+      "durationSec": {
+        "maya": 12.2,
+        "bodhi": 12.43
+      },
+      "textSHA256": "6f4e0ad4321a597d7f5904e4487b805ed855dac720af9a4b01ca4a4a8ad475e9",
+      "audioBundled": true,
+      "reviewedBy": "Pending lineage teacher review",
+      "reviewedOn": null
+    },
+    {
+      "id": "pranayama_kapalabhati_intro",
+      "category": "pranayama",
+      "lineages": [
+        "all"
+      ],
+      "text": "Sitting tall on an empty stomach... begin gentle, crisp abdominal exhalations followed by passive inhales to awaken clarity... stopping immediately if you feel any lightheadedness.",
+      "files": {
+        "maya": "female_pranayama_kapalabhati_intro.m4a",
+        "bodhi": "male_pranayama_kapalabhati_intro.m4a"
+      },
+      "durationSec": {
+        "maya": 12.93,
+        "bodhi": 13.01
+      },
+      "textSHA256": "072aa83e5997f47d2dd08d2f4946e62a1da85fef3a6ad72ce30cf79c74116fbc",
+      "audioBundled": true,
+      "reviewedBy": "Pending lineage teacher review",
+      "reviewedOn": null
+    },
+    {
+      "id": "prep_to_sit_bridge",
+      "category": "session_control",
+      "lineages": [
+        "all"
+      ],
+      "text": "Now release all control of the breath... let your hands rest softly in your lap... close your eyes... and allow the breath to breathe itself as your silent Jhana sit begins.",
+      "files": {
+        "maya": "female_prep_to_sit_bridge.m4a",
+        "bodhi": "male_prep_to_sit_bridge.m4a"
+      },
+      "durationSec": {
+        "maya": 12.67,
+        "bodhi": 12.67
+      },
+      "textSHA256": "f41515858af5e7e9b17d24f97d4d2a758a73c8ef25b439e70f4045d504a4d97c",
+      "audioBundled": true,
+      "reviewedBy": "Pending lineage teacher review",
+      "reviewedOn": null
+    },
+    {
+      "id": "state_sukha_stabilize",
+      "category": "state_whisper",
+      "lineages": [
+        "all"
+      ],
+      "text": "Let the quiet happiness and bodily contentment rest steadily without pushing or clinging... simple, cool, and deeply clear.",
+      "files": {
+        "maya": "female_state_sukha_stabilize.m4a",
+        "bodhi": "male_state_sukha_stabilize.m4a"
+      },
+      "durationSec": null,
+      "textSHA256": "3beab10284a9321cf7eabb2cc0899dabcef6cf5a023a7ee26e9fee41f41c5909",
+      "audioBundled": false,
+      "reviewedBy": "Pending lineage teacher review",
+      "reviewedOn": null
+    },
+    {
+      "id": "pranayama_sama_vritti_intro",
+      "category": "pranayama",
+      "lineages": [
+        "all"
+      ],
+      "text": "Settle your shoulders for Sama Vritti equal breathing... tracing four smooth, unstrained sides of a breath—inhale, gentle pause, exhale, and quiet rest.",
+      "files": {
+        "maya": "female_pranayama_sama_vritti_intro.m4a",
+        "bodhi": "male_pranayama_sama_vritti_intro.m4a"
+      },
+      "durationSec": null,
+      "textSHA256": "d470ead31ca26e1c1a040919927b3e363ad8555b41efe0e6dcc65a6c5c53599e",
+      "audioBundled": false,
+      "reviewedBy": "Pending lineage teacher review",
+      "reviewedOn": null
+    },
+    {
+      "id": "pranayama_cyclic_sighing_intro",
+      "category": "pranayama",
+      "lineages": [
+        "all"
+      ],
+      "text": "For cyclic sighing... take a smooth nasal inhale, add a short second sip of air at the top, and let out a long, slow, unhurried exhale.",
+      "files": {
+        "maya": "female_pranayama_cyclic_sighing_intro.m4a",
+        "bodhi": "male_pranayama_cyclic_sighing_intro.m4a"
+      },
+      "durationSec": null,
+      "textSHA256": "6130feb46c018e6fe988bb532c9c3a302139767a6fbc4b69e41e2c1c95712a57",
+      "audioBundled": false,
+      "reviewedBy": "Pending lineage teacher review",
+      "reviewedOn": null
+    },
+    {
+      "id": "pranayama_resonance_intro",
+      "category": "pranayama",
+      "lineages": [
+        "all"
+      ],
+      "text": "For resonance breathing... rest into a steady rhythm of about six breaths per minute—soft five-second inhale, smooth five-second exhale.",
+      "files": {
+        "maya": "female_pranayama_resonance_intro.m4a",
+        "bodhi": "male_pranayama_resonance_intro.m4a"
+      },
+      "durationSec": null,
+      "textSHA256": "777f408b15c3d4f11d8eeb7db00d0c1d01ad279ae5f110db059c08821e910bfe",
+      "audioBundled": false,
+      "reviewedBy": "Pending lineage teacher review",
+      "reviewedOn": null
+    },
+    {
+      "id": "safety_grounding",
+      "category": "safety",
+      "lineages": [
+        "all"
+      ],
+      "text": "Open your eyes gently and let meditation go for now... feel both feet resting firmly on the floor... look around the room and quietly name five things you can see... take a slow, ordinary breath.",
+      "files": {
+        "maya": "female_safety_grounding.m4a",
+        "bodhi": "male_safety_grounding.m4a"
+      },
+      "durationSec": null,
+      "textSHA256": "96e8c43e684529c0bb9ae13e21ea07bf5d6c729fc39f83e678851412fd5aa691",
+      "audioBundled": false,
+      "reviewedBy": "Pending lineage teacher review",
+      "reviewedOn": null
+    }
+  ]
+}
