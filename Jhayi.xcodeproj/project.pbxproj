@@ -1,0 +1,741 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 56;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		D1550731406662425A339879 /* DayKey.swift in Sources */ = {isa = PBXBuildFile; fileRef = C3C6A8393176FCBC1F707716 /* DayKey.swift */; };
+		18A5AAC3A2F82F2B510B1C7A /* HindranceLexicon.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2822D8B41A5B7A35040588AB /* HindranceLexicon.swift */; };
+		5980A4979F89012D08DDDC56 /* PracticeStatsCalculator.swift in Sources */ = {isa = PBXBuildFile; fileRef = CD95CFBF258F1691ADAABC83 /* PracticeStatsCalculator.swift */; };
+		42709CE54FAFA47489F53D46 /* ReadinessEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 180BD4F9CAE292FF2A02A43C /* ReadinessEngine.swift */; };
+		66BB044C48E73D1A5A428CEB /* RewardPolicy.swift in Sources */ = {isa = PBXBuildFile; fileRef = DC2066B7594EA0289DBB2372 /* RewardPolicy.swift */; };
+		9A72C4618ECCBE20D88E8098 /* SessionClock.swift in Sources */ = {isa = PBXBuildFile; fileRef = D7736DA6FA8F676E4DA3A945 /* SessionClock.swift */; };
+		3E2C68AC6DE4C1BCEF36A54D /* ContentManifest.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1C5A1F7545D048478BF0E792 /* ContentManifest.swift */; };
+		5DB5CF5583D8EB958751D198 /* CurriculumData.swift in Sources */ = {isa = PBXBuildFile; fileRef = 650B6AC67F6C68490F98C10C /* CurriculumData.swift */; };
+		BAA8DAA6C01627D43B364F93 /* PranayamaCatalog.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1429133A2E02E0A028A2CAC6 /* PranayamaCatalog.swift */; };
+		737022DF720EC1BF67E72AA7 /* ZenModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A24FA4487C6D1C7412B9759 /* ZenModels.swift */; };
+		9F2C3C41011100710212AA63 /* BellScheduler.swift in Sources */ = {isa = PBXBuildFile; fileRef = 862E92AF47CE52B4D217FA82 /* BellScheduler.swift */; };
+		EB2F857197AE7352C0FD4904 /* HapticBreathEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 737C7B18B712DE491C36A28A /* HapticBreathEngine.swift */; };
+		8C07715C18F2BBCCF6F69293 /* HealthKitManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5FE4C9CB394F4BBD421F6DF7 /* HealthKitManager.swift */; };
+		234D070CF8446C9FDDBBCA3E /* NarrationVoiceService.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB818E6A74056FB927F2A1A0 /* NarrationVoiceService.swift */; };
+		4707C80F7468F9CBF95CB56D /* SessionController.swift in Sources */ = {isa = PBXBuildFile; fileRef = BEEEDC2A7413DB7D4D1FA1AD /* SessionController.swift */; };
+		70CBCF612D03DE8E81268D82 /* SoundscapeEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BF9953DEA955A3061621B23 /* SoundscapeEngine.swift */; };
+		18D2AD383D5CF822905A4D5A /* VoiceHindranceListener.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5E3CF248E62F736DE46CD490 /* VoiceHindranceListener.swift */; };
+		E9B3C4E9AAE853B485236322 /* ZenGameEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2C8BB6165FF70F748BB77ADE /* ZenGameEngine.swift */; };
+		3AC09E0B7A86E43EB50ACD33 /* ZenLogger.swift in Sources */ = {isa = PBXBuildFile; fileRef = 40AD7313D03C2017A36E6567 /* ZenLogger.swift */; };
+		CE8BA246B03FC4C7F602A534 /* ZenAtmosphereViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2DF0EB08241AB1755B655BE8 /* ZenAtmosphereViews.swift */; };
+		3A7E91020905089FF1473F81 /* ZenComponents.swift in Sources */ = {isa = PBXBuildFile; fileRef = 900014564012412FA735DDA4 /* ZenComponents.swift */; };
+		62993CD03F592EE18CEB964C /* ZenTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = C9D60197D15230E9E29CE60B /* ZenTheme.swift */; };
+		6A6D3796BF80AFF33BF3365F /* ZennyMascotView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 88E5315850BC2B729A364260 /* ZennyMascotView.swift */; };
+		070D70820A1373D1F1FED3D4 /* BreathLabView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AE3D2CC2468B7C0675C69089 /* BreathLabView.swift */; };
+		80549DEFBE8060A1EE2A834E /* PranayamaSessionView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 845CA420EAC87863A31C48A6 /* PranayamaSessionView.swift */; };
+		1F78AD4A8C4AFBA43D114098 /* CushionSetupView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9C0FD2C3A17748DBB674BC88 /* CushionSetupView.swift */; };
+		B8A61BDABEDF15971E9226BC /* JournalAndInsightsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1141435748267A1F76D6598 /* JournalAndInsightsView.swift */; };
+		862287142AAB5B5E09ABA865 /* OnboardingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3A51FA43F783544EA082CE56 /* OnboardingView.swift */; };
+		9410AE4B21FCE2D54D7B045A /* PaliGlossaryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 56751846CC6EA22CD5D605C1 /* PaliGlossaryView.swift */; };
+		511056B7BEC0A68E924AED2D /* PathHomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F535BC624DCA44D356B3E732 /* PathHomeView.swift */; };
+		BD4EE1CF15DF17E088FA848F /* UnitGuidebookView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3CCAC0148B490E7CE02BC84A /* UnitGuidebookView.swift */; };
+		D76715D74D8C801FCEDF31EA /* ProfileView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 72DD29BBFD28A74D411BFA15 /* ProfileView.swift */; };
+		DC3371ABDA2B968A25D14320 /* RootTabView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A658CB4734AA4EFBA65EED5 /* RootTabView.swift */; };
+		4DE04040B724C05A4906C669 /* ActiveSessionView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 97DC4FD21511F87C7C29BEE5 /* ActiveSessionView.swift */; };
+		06D6DEBA9E2AB75CC1831498 /* SessionCelebrationView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FE5F0EFCBC712CC9C8213E40 /* SessionCelebrationView.swift */; };
+		AB93792C0A4097B9EDA40288 /* SessionReflectionView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 32E8411F96434CF30ECAE148 /* SessionReflectionView.swift */; };
+		E28DABF1AED1AC074C0021B9 /* JhayiApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 51C492FF85E50D0751C1F565 /* JhayiApp.swift */; };
+		13328715770ABE7F6FDC45EB /* Voices in Resources */ = {isa = PBXBuildFile; fileRef = 7B576F5285BB793C396B07C3 /* Voices */; };
+		15EB804F6E43C1C977B041E1 /* content_manifest.json in Resources */ = {isa = PBXBuildFile; fileRef = AEF139A3778A0C910E66BFF9 /* content_manifest.json */; };
+		399F2FBA7C565DBA2609F1FB /* singing_bowl_bell.caf in Resources */ = {isa = PBXBuildFile; fileRef = A0DA8A518A8A3EF123C71D44 /* singing_bowl_bell.caf */; };
+		EEC4527B567CBBC73E5D41B5 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = E1EC874114976418FD075857 /* PrivacyInfo.xcprivacy */; };
+		C642997006ADEFAF37ED8988 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = A2943D0C55D55C4A453AED9D /* Localizable.xcstrings */; };
+		309F3A2294C74553AA7605D8 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = B732DAC755E11A3C5F732C4B /* Assets.xcassets */; };
+		A4CA0E74C3070239CF0995B4 /* JhayiFunctionalTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5F77A742DFC3FCF4753F667C /* JhayiFunctionalTests.swift */; };
+		85963BE46D57CB7C30029A02 /* JhayiUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3496800CEA9E15222492304E /* JhayiUITests.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		074D1CA4E8508225EC1D2829 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 98F54143AB4E86B28C3AFEE0 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 745330F1F1E2247145E6912F;
+			remoteInfo = Jhayi;
+		};
+		75BB2FD92830F1244BADBDF5 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 98F54143AB4E86B28C3AFEE0 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 745330F1F1E2247145E6912F;
+			remoteInfo = Jhayi;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		E63DF66B2D3E56DD0526BD74 /* Jhayi.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Jhayi.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		36E30CB752893AE88B38DEB6 /* JhayiTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = JhayiTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		C2A08AE894BEF25188845A0A /* JhayiUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = JhayiUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		C3C6A8393176FCBC1F707716 /* DayKey.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "DayKey.swift"; sourceTree = "<group>"; };
+		2822D8B41A5B7A35040588AB /* HindranceLexicon.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "HindranceLexicon.swift"; sourceTree = "<group>"; };
+		CD95CFBF258F1691ADAABC83 /* PracticeStatsCalculator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "PracticeStatsCalculator.swift"; sourceTree = "<group>"; };
+		180BD4F9CAE292FF2A02A43C /* ReadinessEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ReadinessEngine.swift"; sourceTree = "<group>"; };
+		DC2066B7594EA0289DBB2372 /* RewardPolicy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "RewardPolicy.swift"; sourceTree = "<group>"; };
+		D7736DA6FA8F676E4DA3A945 /* SessionClock.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "SessionClock.swift"; sourceTree = "<group>"; };
+		1C5A1F7545D048478BF0E792 /* ContentManifest.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ContentManifest.swift"; sourceTree = "<group>"; };
+		650B6AC67F6C68490F98C10C /* CurriculumData.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CurriculumData.swift"; sourceTree = "<group>"; };
+		1429133A2E02E0A028A2CAC6 /* PranayamaCatalog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "PranayamaCatalog.swift"; sourceTree = "<group>"; };
+		8A24FA4487C6D1C7412B9759 /* ZenModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ZenModels.swift"; sourceTree = "<group>"; };
+		862E92AF47CE52B4D217FA82 /* BellScheduler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "BellScheduler.swift"; sourceTree = "<group>"; };
+		737C7B18B712DE491C36A28A /* HapticBreathEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "HapticBreathEngine.swift"; sourceTree = "<group>"; };
+		5FE4C9CB394F4BBD421F6DF7 /* HealthKitManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "HealthKitManager.swift"; sourceTree = "<group>"; };
+		AB818E6A74056FB927F2A1A0 /* NarrationVoiceService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "NarrationVoiceService.swift"; sourceTree = "<group>"; };
+		BEEEDC2A7413DB7D4D1FA1AD /* SessionController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "SessionController.swift"; sourceTree = "<group>"; };
+		3BF9953DEA955A3061621B23 /* SoundscapeEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "SoundscapeEngine.swift"; sourceTree = "<group>"; };
+		5E3CF248E62F736DE46CD490 /* VoiceHindranceListener.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "VoiceHindranceListener.swift"; sourceTree = "<group>"; };
+		2C8BB6165FF70F748BB77ADE /* ZenGameEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ZenGameEngine.swift"; sourceTree = "<group>"; };
+		40AD7313D03C2017A36E6567 /* ZenLogger.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ZenLogger.swift"; sourceTree = "<group>"; };
+		2DF0EB08241AB1755B655BE8 /* ZenAtmosphereViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ZenAtmosphereViews.swift"; sourceTree = "<group>"; };
+		900014564012412FA735DDA4 /* ZenComponents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ZenComponents.swift"; sourceTree = "<group>"; };
+		C9D60197D15230E9E29CE60B /* ZenTheme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ZenTheme.swift"; sourceTree = "<group>"; };
+		88E5315850BC2B729A364260 /* ZennyMascotView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ZennyMascotView.swift"; sourceTree = "<group>"; };
+		AE3D2CC2468B7C0675C69089 /* BreathLabView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "BreathLabView.swift"; sourceTree = "<group>"; };
+		845CA420EAC87863A31C48A6 /* PranayamaSessionView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "PranayamaSessionView.swift"; sourceTree = "<group>"; };
+		9C0FD2C3A17748DBB674BC88 /* CushionSetupView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CushionSetupView.swift"; sourceTree = "<group>"; };
+		C1141435748267A1F76D6598 /* JournalAndInsightsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "JournalAndInsightsView.swift"; sourceTree = "<group>"; };
+		3A51FA43F783544EA082CE56 /* OnboardingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "OnboardingView.swift"; sourceTree = "<group>"; };
+		56751846CC6EA22CD5D605C1 /* PaliGlossaryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "PaliGlossaryView.swift"; sourceTree = "<group>"; };
+		F535BC624DCA44D356B3E732 /* PathHomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "PathHomeView.swift"; sourceTree = "<group>"; };
+		3CCAC0148B490E7CE02BC84A /* UnitGuidebookView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "UnitGuidebookView.swift"; sourceTree = "<group>"; };
+		72DD29BBFD28A74D411BFA15 /* ProfileView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ProfileView.swift"; sourceTree = "<group>"; };
+		8A658CB4734AA4EFBA65EED5 /* RootTabView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "RootTabView.swift"; sourceTree = "<group>"; };
+		97DC4FD21511F87C7C29BEE5 /* ActiveSessionView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ActiveSessionView.swift"; sourceTree = "<group>"; };
+		FE5F0EFCBC712CC9C8213E40 /* SessionCelebrationView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "SessionCelebrationView.swift"; sourceTree = "<group>"; };
+		32E8411F96434CF30ECAE148 /* SessionReflectionView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "SessionReflectionView.swift"; sourceTree = "<group>"; };
+		51C492FF85E50D0751C1F565 /* JhayiApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "JhayiApp.swift"; sourceTree = "<group>"; };
+		7B576F5285BB793C396B07C3 /* Voices */ = {isa = PBXFileReference; lastKnownFileType = folder; path = "Voices"; sourceTree = "<group>"; };
+		AEF139A3778A0C910E66BFF9 /* content_manifest.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "content_manifest.json"; sourceTree = "<group>"; };
+		A0DA8A518A8A3EF123C71D44 /* singing_bowl_bell.caf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "singing_bowl_bell.caf"; sourceTree = "<group>"; };
+		E1EC874114976418FD075857 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = "PrivacyInfo.xcprivacy"; sourceTree = "<group>"; };
+		A2943D0C55D55C4A453AED9D /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = "Localizable.xcstrings"; sourceTree = "<group>"; };
+		B732DAC755E11A3C5F732C4B /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = "Assets.xcassets"; sourceTree = "<group>"; };
+		576F15DFF61D004DB0AD17E4 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "Info.plist"; sourceTree = "<group>"; };
+		44F164F5DF90D9E70E35C7D1 /* Jhayi.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = "Jhayi.entitlements"; sourceTree = "<group>"; };
+		5F77A742DFC3FCF4753F667C /* JhayiFunctionalTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "JhayiFunctionalTests.swift"; sourceTree = "<group>"; };
+		3496800CEA9E15222492304E /* JhayiUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "JhayiUITests.swift"; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		68ED96E173B8E85EFF925036 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = ();
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		74C8044A3ADCFCFFA8C75199 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = ();
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		D6DAA2EA763AEF76D9285B03 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = ();
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		870B3294C0CBD48AF6BBCC1B = {
+			isa = PBXGroup;
+			children = (
+				907E4B0710F502C299604E6D /* Jhayi */,
+				7B9475B392CE55A44510CCF1 /* JhayiTests */,
+				ADE8FB2078CAFAFE42339486 /* JhayiUITests */,
+				615B463D1028E4E24B674CF7 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		615B463D1028E4E24B674CF7 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				E63DF66B2D3E56DD0526BD74 /* Jhayi.app */,
+				36E30CB752893AE88B38DEB6 /* JhayiTests.xctest */,
+				C2A08AE894BEF25188845A0A /* JhayiUITests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		7B9475B392CE55A44510CCF1 /* JhayiTests */ = {
+			isa = PBXGroup;
+			children = (
+				5F77A742DFC3FCF4753F667C /* JhayiFunctionalTests.swift */,
+			);
+			path = JhayiTests;
+			sourceTree = "<group>";
+		};
+		ADE8FB2078CAFAFE42339486 /* JhayiUITests */ = {
+			isa = PBXGroup;
+			children = (
+				3496800CEA9E15222492304E /* JhayiUITests.swift */,
+			);
+			path = JhayiUITests;
+			sourceTree = "<group>";
+		};
+		907E4B0710F502C299604E6D /* Jhayi */ = {
+			isa = PBXGroup;
+			children = (
+				2073822D18422089122A334A /* Domain */,
+				741E8D4300F44AD58CED8773 /* Models */,
+				3B32C2504EBB1F2E4E567DD6 /* Resources */,
+				03867295CF9DD6ECA3B13A1B /* Services */,
+				B480DE70E550774DDF27AA1B /* Theme */,
+				2C4CDB2F550D491C0DDDE517 /* Views */,
+				B732DAC755E11A3C5F732C4B /* Assets.xcassets */,
+				576F15DFF61D004DB0AD17E4 /* Info.plist */,
+				44F164F5DF90D9E70E35C7D1 /* Jhayi.entitlements */,
+				51C492FF85E50D0751C1F565 /* JhayiApp.swift */,
+			);
+			path = "Jhayi";
+			sourceTree = "<group>";
+		};
+		2073822D18422089122A334A /* Domain */ = {
+			isa = PBXGroup;
+			children = (
+				C3C6A8393176FCBC1F707716 /* DayKey.swift */,
+				2822D8B41A5B7A35040588AB /* HindranceLexicon.swift */,
+				CD95CFBF258F1691ADAABC83 /* PracticeStatsCalculator.swift */,
+				180BD4F9CAE292FF2A02A43C /* ReadinessEngine.swift */,
+				DC2066B7594EA0289DBB2372 /* RewardPolicy.swift */,
+				D7736DA6FA8F676E4DA3A945 /* SessionClock.swift */,
+			);
+			path = "Domain";
+			sourceTree = "<group>";
+		};
+		741E8D4300F44AD58CED8773 /* Models */ = {
+			isa = PBXGroup;
+			children = (
+				1C5A1F7545D048478BF0E792 /* ContentManifest.swift */,
+				650B6AC67F6C68490F98C10C /* CurriculumData.swift */,
+				1429133A2E02E0A028A2CAC6 /* PranayamaCatalog.swift */,
+				8A24FA4487C6D1C7412B9759 /* ZenModels.swift */,
+			);
+			path = "Models";
+			sourceTree = "<group>";
+		};
+		3B32C2504EBB1F2E4E567DD6 /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				A2943D0C55D55C4A453AED9D /* Localizable.xcstrings */,
+				E1EC874114976418FD075857 /* PrivacyInfo.xcprivacy */,
+				7B576F5285BB793C396B07C3 /* Voices */,
+				AEF139A3778A0C910E66BFF9 /* content_manifest.json */,
+				A0DA8A518A8A3EF123C71D44 /* singing_bowl_bell.caf */,
+			);
+			path = "Resources";
+			sourceTree = "<group>";
+		};
+		03867295CF9DD6ECA3B13A1B /* Services */ = {
+			isa = PBXGroup;
+			children = (
+				862E92AF47CE52B4D217FA82 /* BellScheduler.swift */,
+				737C7B18B712DE491C36A28A /* HapticBreathEngine.swift */,
+				5FE4C9CB394F4BBD421F6DF7 /* HealthKitManager.swift */,
+				AB818E6A74056FB927F2A1A0 /* NarrationVoiceService.swift */,
+				BEEEDC2A7413DB7D4D1FA1AD /* SessionController.swift */,
+				3BF9953DEA955A3061621B23 /* SoundscapeEngine.swift */,
+				5E3CF248E62F736DE46CD490 /* VoiceHindranceListener.swift */,
+				2C8BB6165FF70F748BB77ADE /* ZenGameEngine.swift */,
+				40AD7313D03C2017A36E6567 /* ZenLogger.swift */,
+			);
+			path = "Services";
+			sourceTree = "<group>";
+		};
+		B480DE70E550774DDF27AA1B /* Theme */ = {
+			isa = PBXGroup;
+			children = (
+				2DF0EB08241AB1755B655BE8 /* ZenAtmosphereViews.swift */,
+				900014564012412FA735DDA4 /* ZenComponents.swift */,
+				C9D60197D15230E9E29CE60B /* ZenTheme.swift */,
+				88E5315850BC2B729A364260 /* ZennyMascotView.swift */,
+			);
+			path = "Theme";
+			sourceTree = "<group>";
+		};
+		2C4CDB2F550D491C0DDDE517 /* Views */ = {
+			isa = PBXGroup;
+			children = (
+				C0A7D356DB3499169F49E3F1 /* BreathLab */,
+				8482431F75CADFF7EE56E6F1 /* Cushion */,
+				597DF70213847CC0FB44EB6E /* Journal */,
+				C0B07617DCB35FCB60FC962E /* Onboarding */,
+				8648560D86B9079A4E0465BF /* Path */,
+				C55C1DC9D418441B0317170C /* Profile */,
+				51664AEAC938EDCBFEA5A1B7 /* Session */,
+				8A658CB4734AA4EFBA65EED5 /* RootTabView.swift */,
+			);
+			path = "Views";
+			sourceTree = "<group>";
+		};
+		C0A7D356DB3499169F49E3F1 /* BreathLab */ = {
+			isa = PBXGroup;
+			children = (
+				AE3D2CC2468B7C0675C69089 /* BreathLabView.swift */,
+				845CA420EAC87863A31C48A6 /* PranayamaSessionView.swift */,
+			);
+			path = "BreathLab";
+			sourceTree = "<group>";
+		};
+		8482431F75CADFF7EE56E6F1 /* Cushion */ = {
+			isa = PBXGroup;
+			children = (
+				9C0FD2C3A17748DBB674BC88 /* CushionSetupView.swift */,
+			);
+			path = "Cushion";
+			sourceTree = "<group>";
+		};
+		597DF70213847CC0FB44EB6E /* Journal */ = {
+			isa = PBXGroup;
+			children = (
+				C1141435748267A1F76D6598 /* JournalAndInsightsView.swift */,
+			);
+			path = "Journal";
+			sourceTree = "<group>";
+		};
+		C0B07617DCB35FCB60FC962E /* Onboarding */ = {
+			isa = PBXGroup;
+			children = (
+				3A51FA43F783544EA082CE56 /* OnboardingView.swift */,
+			);
+			path = "Onboarding";
+			sourceTree = "<group>";
+		};
+		8648560D86B9079A4E0465BF /* Path */ = {
+			isa = PBXGroup;
+			children = (
+				56751846CC6EA22CD5D605C1 /* PaliGlossaryView.swift */,
+				F535BC624DCA44D356B3E732 /* PathHomeView.swift */,
+				3CCAC0148B490E7CE02BC84A /* UnitGuidebookView.swift */,
+			);
+			path = "Path";
+			sourceTree = "<group>";
+		};
+		C55C1DC9D418441B0317170C /* Profile */ = {
+			isa = PBXGroup;
+			children = (
+				72DD29BBFD28A74D411BFA15 /* ProfileView.swift */,
+			);
+			path = "Profile";
+			sourceTree = "<group>";
+		};
+		51664AEAC938EDCBFEA5A1B7 /* Session */ = {
+			isa = PBXGroup;
+			children = (
+				97DC4FD21511F87C7C29BEE5 /* ActiveSessionView.swift */,
+				FE5F0EFCBC712CC9C8213E40 /* SessionCelebrationView.swift */,
+				32E8411F96434CF30ECAE148 /* SessionReflectionView.swift */,
+			);
+			path = "Session";
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		745330F1F1E2247145E6912F /* Jhayi */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 7DE97F2CECB2601227982F09 /* Build configuration list for PBXNativeTarget "Jhayi" */;
+			buildPhases = (
+				2A976C55E781D531D45C10A3 /* Sources */,
+				68ED96E173B8E85EFF925036 /* Frameworks */,
+				D358F9953273580C5B97B1E2 /* Resources */,
+			);
+			buildRules = ();
+			dependencies = ();
+			name = Jhayi;
+			productName = Jhayi;
+			productReference = E63DF66B2D3E56DD0526BD74 /* Jhayi.app */;
+			productType = "com.apple.product-type.application";
+		};
+		3D57D906BD034F93420338C3 /* JhayiTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 5BF4472286C9ACD7371A3AB5 /* Build configuration list for PBXNativeTarget "JhayiTests" */;
+			buildPhases = (
+				81880C3B2ED2A86B0DB1B569 /* Sources */,
+				74C8044A3ADCFCFFA8C75199 /* Frameworks */,
+			);
+			buildRules = ();
+			dependencies = (
+				B832B9A2723AC9E9C7391E5B /* PBXTargetDependency */,
+			);
+			name = JhayiTests;
+			productName = JhayiTests;
+			productReference = 36E30CB752893AE88B38DEB6 /* JhayiTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		6B18A4DD7BA226B35AC6109E /* JhayiUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 49A6CD41A58AA10A9802997E /* Build configuration list for PBXNativeTarget "JhayiUITests" */;
+			buildPhases = (
+				95860E39B0F458EFF560D966 /* Sources */,
+				D6DAA2EA763AEF76D9285B03 /* Frameworks */,
+			);
+			buildRules = ();
+			dependencies = (
+				78D4D3B103AF9C6E20F8E04F /* PBXTargetDependency */,
+			);
+			name = JhayiUITests;
+			productName = JhayiUITests;
+			productReference = C2A08AE894BEF25188845A0A /* JhayiUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		98F54143AB4E86B28C3AFEE0 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 2600;
+				LastUpgradeCheck = 2600;
+				TargetAttributes = {
+					3D57D906BD034F93420338C3 = {
+						TestTargetID = 745330F1F1E2247145E6912F;
+					};
+					6B18A4DD7BA226B35AC6109E = {
+						TestTargetID = 745330F1F1E2247145E6912F;
+					};
+				};
+			};
+			buildConfigurationList = 27F4EB57710092A1BF452555 /* Build configuration list for PBXProject "Jhayi" */;
+			compatibilityVersion = "Xcode 15.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = 870B3294C0CBD48AF6BBCC1B;
+			productRefGroup = 615B463D1028E4E24B674CF7 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				745330F1F1E2247145E6912F /* Jhayi */,
+				3D57D906BD034F93420338C3 /* JhayiTests */,
+				6B18A4DD7BA226B35AC6109E /* JhayiUITests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		D358F9953273580C5B97B1E2 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				13328715770ABE7F6FDC45EB /* Voices in Resources */,
+				15EB804F6E43C1C977B041E1 /* content_manifest.json in Resources */,
+				399F2FBA7C565DBA2609F1FB /* singing_bowl_bell.caf in Resources */,
+				EEC4527B567CBBC73E5D41B5 /* PrivacyInfo.xcprivacy in Resources */,
+				C642997006ADEFAF37ED8988 /* Localizable.xcstrings in Resources */,
+				309F3A2294C74553AA7605D8 /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		2A976C55E781D531D45C10A3 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				D1550731406662425A339879 /* DayKey.swift in Sources */,
+				18A5AAC3A2F82F2B510B1C7A /* HindranceLexicon.swift in Sources */,
+				5980A4979F89012D08DDDC56 /* PracticeStatsCalculator.swift in Sources */,
+				42709CE54FAFA47489F53D46 /* ReadinessEngine.swift in Sources */,
+				66BB044C48E73D1A5A428CEB /* RewardPolicy.swift in Sources */,
+				9A72C4618ECCBE20D88E8098 /* SessionClock.swift in Sources */,
+				3E2C68AC6DE4C1BCEF36A54D /* ContentManifest.swift in Sources */,
+				5DB5CF5583D8EB958751D198 /* CurriculumData.swift in Sources */,
+				BAA8DAA6C01627D43B364F93 /* PranayamaCatalog.swift in Sources */,
+				737022DF720EC1BF67E72AA7 /* ZenModels.swift in Sources */,
+				9F2C3C41011100710212AA63 /* BellScheduler.swift in Sources */,
+				EB2F857197AE7352C0FD4904 /* HapticBreathEngine.swift in Sources */,
+				8C07715C18F2BBCCF6F69293 /* HealthKitManager.swift in Sources */,
+				234D070CF8446C9FDDBBCA3E /* NarrationVoiceService.swift in Sources */,
+				4707C80F7468F9CBF95CB56D /* SessionController.swift in Sources */,
+				70CBCF612D03DE8E81268D82 /* SoundscapeEngine.swift in Sources */,
+				18D2AD383D5CF822905A4D5A /* VoiceHindranceListener.swift in Sources */,
+				E9B3C4E9AAE853B485236322 /* ZenGameEngine.swift in Sources */,
+				3AC09E0B7A86E43EB50ACD33 /* ZenLogger.swift in Sources */,
+				CE8BA246B03FC4C7F602A534 /* ZenAtmosphereViews.swift in Sources */,
+				3A7E91020905089FF1473F81 /* ZenComponents.swift in Sources */,
+				62993CD03F592EE18CEB964C /* ZenTheme.swift in Sources */,
+				6A6D3796BF80AFF33BF3365F /* ZennyMascotView.swift in Sources */,
+				070D70820A1373D1F1FED3D4 /* BreathLabView.swift in Sources */,
+				80549DEFBE8060A1EE2A834E /* PranayamaSessionView.swift in Sources */,
+				1F78AD4A8C4AFBA43D114098 /* CushionSetupView.swift in Sources */,
+				B8A61BDABEDF15971E9226BC /* JournalAndInsightsView.swift in Sources */,
+				862287142AAB5B5E09ABA865 /* OnboardingView.swift in Sources */,
+				9410AE4B21FCE2D54D7B045A /* PaliGlossaryView.swift in Sources */,
+				511056B7BEC0A68E924AED2D /* PathHomeView.swift in Sources */,
+				BD4EE1CF15DF17E088FA848F /* UnitGuidebookView.swift in Sources */,
+				D76715D74D8C801FCEDF31EA /* ProfileView.swift in Sources */,
+				DC3371ABDA2B968A25D14320 /* RootTabView.swift in Sources */,
+				4DE04040B724C05A4906C669 /* ActiveSessionView.swift in Sources */,
+				06D6DEBA9E2AB75CC1831498 /* SessionCelebrationView.swift in Sources */,
+				AB93792C0A4097B9EDA40288 /* SessionReflectionView.swift in Sources */,
+				E28DABF1AED1AC074C0021B9 /* JhayiApp.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		81880C3B2ED2A86B0DB1B569 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A4CA0E74C3070239CF0995B4 /* JhayiFunctionalTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		95860E39B0F458EFF560D966 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				85963BE46D57CB7C30029A02 /* JhayiUITests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		B832B9A2723AC9E9C7391E5B /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 745330F1F1E2247145E6912F /* Jhayi */;
+			targetProxy = 074D1CA4E8508225EC1D2829 /* PBXContainerItemProxy */;
+		};
+		78D4D3B103AF9C6E20F8E04F /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 745330F1F1E2247145E6912F /* Jhayi */;
+			targetProxy = 75BB2FD92830F1244BADBDF5 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		7FCD0DA8B2954BD963D5B5C4 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_STRICT_CONCURRENCY = complete;
+				SWIFT_VERSION = 6.0;
+			};
+			name = Debug;
+		};
+		504B6810B36BF9ADE0C509C4 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_STRICT_CONCURRENCY = complete;
+				SWIFT_VERSION = 6.0;
+			};
+			name = Release;
+		};
+		E1698793B8B09B32821D3120 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = Jhayi/Jhayi.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = Jhayi/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.jhayi.app;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_STRICT_CONCURRENCY = complete;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		FFACE85B9B63AB569355131D /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = Jhayi/Jhayi.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = Jhayi/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.jhayi.app;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_STRICT_CONCURRENCY = complete;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		A0DA6A5CC9CDEF1826EC5A9A /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.jhayi.app.tests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_STRICT_CONCURRENCY = complete;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Jhayi.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Jhayi";
+			};
+			name = Debug;
+		};
+		E071781902BD14B6BDEF32C2 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.jhayi.app.tests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_STRICT_CONCURRENCY = complete;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Jhayi.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Jhayi";
+			};
+			name = Release;
+		};
+		B12C12ACDAD51B8D2185ACBA /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.jhayi.app.uitests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_STRICT_CONCURRENCY = complete;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = Jhayi;
+			};
+			name = Debug;
+		};
+		3F0A4C7B1031EEB4AE055161 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.jhayi.app.uitests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_STRICT_CONCURRENCY = complete;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = Jhayi;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		27F4EB57710092A1BF452555 /* Build configuration list for PBXProject "Jhayi" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				7FCD0DA8B2954BD963D5B5C4 /* Debug */,
+				504B6810B36BF9ADE0C509C4 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		7DE97F2CECB2601227982F09 /* Build configuration list for PBXNativeTarget "Jhayi" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				E1698793B8B09B32821D3120 /* Debug */,
+				FFACE85B9B63AB569355131D /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		5BF4472286C9ACD7371A3AB5 /* Build configuration list for PBXNativeTarget "JhayiTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A0DA6A5CC9CDEF1826EC5A9A /* Debug */,
+				E071781902BD14B6BDEF32C2 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		49A6CD41A58AA10A9802997E /* Build configuration list for PBXNativeTarget "JhayiUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				B12C12ACDAD51B8D2185ACBA /* Debug */,
+				3F0A4C7B1031EEB4AE055161 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 98F54143AB4E86B28C3AFEE0 /* Project object */;
+}

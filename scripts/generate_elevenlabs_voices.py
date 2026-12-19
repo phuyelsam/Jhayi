@@ -1,15 +1,15 @@
 #!/usr/bin/env python3
 """
-ZenPath — Manifest-Driven Dual-Teacher Studio Voice Pack Generator
+Jhayi — Manifest-Driven Dual-Teacher Studio Voice Pack Generator
 ------------------------------------------------------------------
-Reads `ZenPath/Resources/content_manifest.json` as the SINGLE source of truth for
+Reads `Jhayi/Resources/content_manifest.json` as the SINGLE source of truth for
 all spoken guidance cues, synthesizes missing or modified cues (checked via SHA-256),
 normalizes loudness to -18 LUFS (matching bells & ambience), transcodes to 64 kbps AAC `.m4a`,
 and writes exact measured durations back to `content_manifest.json`.
 
 COMMERCIAL LICENSING NOTICE:
   ElevenLabs' Free plan does NOT include a commercial license and requires attribution.
-  Before shipping ZenPath on the App Store, generate or regenerate all bundled voice clips
+  Before shipping Jhayi on the App Store, generate or regenerate all bundled voice clips
   while subscribed to a paid ElevenLabs plan that grants commercial rights (and keep billing
   records), or record licensed human voice talent.
 
@@ -42,8 +42,8 @@ load_dotenv(PROJECT_ROOT / ".env")
 
 from elevenlabs import ElevenLabs, VoiceSettings  # noqa: E402
 
-MANIFEST_PATH = PROJECT_ROOT / "ZenPath" / "Resources" / "content_manifest.json"
-OUT_DIR = PROJECT_ROOT / "ZenPath" / "Resources" / "Voices"
+MANIFEST_PATH = PROJECT_ROOT / "Jhayi" / "Resources" / "content_manifest.json"
+OUT_DIR = PROJECT_ROOT / "Jhayi" / "Resources" / "Voices"
 
 # Paid commercial ElevenLabs plan required before App Store distribution!
 DEFAULT_FEMALE_VOICE_ID = "EXAVITQu4vr4xnSDxMaL"  # Maya
@@ -145,7 +145,7 @@ def synthesize_with_retry(
 
 
 def parse_args() -> argparse.Namespace:
-    parser = argparse.ArgumentParser(description="Generate ZenPath offline voice clips from content_manifest.json.")
+    parser = argparse.ArgumentParser(description="Generate Jhayi offline voice clips from content_manifest.json.")
     parser.add_argument("--only", choices=["both", "female", "male"], default="both")
     parser.add_argument("--female-voice", default=DEFAULT_FEMALE_VOICE_ID)
     parser.add_argument("--male-voice", default=DEFAULT_MALE_VOICE_ID)
@@ -215,7 +215,7 @@ def main() -> int:
     settings = build_voice_settings(args.model, args.speed)
     reported_chars = 0
 
-    with tempfile.TemporaryDirectory(prefix="zenpath_voices_") as tmp_dir:
+    with tempfile.TemporaryDirectory(prefix="jhayi_voices_") as tmp_dir:
         tmp_root = Path(tmp_dir)
         for idx, (cue, label, key, voice_id, formatted, out_path) in enumerate(planned, start=1):
             mp3_path = tmp_root / f"{cue['id']}_{key}.mp3"

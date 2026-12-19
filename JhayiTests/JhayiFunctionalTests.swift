@@ -1,0 +1,708 @@
+import AVFoundation
+import HealthKit
+import SwiftData
+import UIKit
+import XCTest
+@testable import Jhayi
+
+@MainActor
+private final class MockHealthStore: HealthStoreProtocol {
+    var isAvailable: Bool = true
+    var isAuthorized: Bool = true
+    var lastStatusMessage: String = "Mock Authorized"
+
+    var savedIntervalsLog: [[DateInterval]] = []
+    var deletedIDsLog: [[String]] = []
+    var savedStateOfMindCount: Int = 0
+
+    func refreshAuthorizationStatus() {}
+    func requestAuthorization() async -> Bool { isAuthorized }
+
+    func saveMindfulIntervals(_ intervals: [DateInterval]) async -> [String] {
+        savedIntervalsLog.append(intervals)
+        return intervals.map { _ in UUID().uuidString }
+    }
+
+    func deleteMindfulSamples(ids: [String]) async {
+        deletedIDsLog.append(ids)
+    }
+
+    func saveStateOfMind(valence: Double, labels: [HKStateOfMind.Label], date: Date) async -> Bool {
+        savedStateOfMindCount += 1
+        return true
+    }
+}
+
+@MainActor
+private final class MockBellScheduler: BellSchedulerProtocol {
+    var scheduledDelays: [TimeInterval] = []
+    var cancelCount: Int = 0
+
+    func requestAuthorization() async -> Bool { true }
+    func scheduleEndBell(after seconds: TimeInterval, stageTitle: String) async {
+        scheduledDelays.append(seconds)
+    }
+    func cancelEndBell() async {
+        cancelCount += 1
+    }
+}
+
+private final class InMemoryDraftStore: SessionDraftStoreProtocol, Sendable {
+    func save(_ draft: SessionDraft) {}
+    func load() -> SessionDraft? { nil }
+    func clear() {}
+}
+
+@MainActor
+final class JhayiFunctionalTests: XCTestCase {
+
+    private func makeInMemoryContext() throws -> ModelContext {
+        let schema = Schema(versionedSchema: ZenSchemaV1.self)
+        let config = ModelConfiguration(schema: schema, isStoredInMemoryOnly: true)
+        let container = try ModelContainer(for: schema, migrationPlan: ZenMigrationPlan.self, configurations: [config])
+        return ModelContext(container)
+    }
+
+    // MARK: - 1. Manifest, Bundled Audio Integrity (AVAudioFile, Silent/Fast) & Zero Orphans
+
+    func testManifestAudioFilesDecodeCleanlyWithZeroOrphans() throws {
+        let manifest = ContentManifest.shared
+        XCTAssertGreaterThanOrEqual(manifest.bundledCues.count, 38)
+
+        let narration = StudioNarrationService(manifest: manifest)
+        XCTAssertEqual(narration.studioClipCount(for: .mayaWarmFemale), 38)
+        XCTAssertEqual(narration.studioClipCount(for: .bodhiCalmMale), 38)
+        XCTAssertEqual(narration.bundledClipCount, 76, "Legacy unprefixed clips must be removed (38 Maya + 38 Bodhi = 76)")
+
+        // Fast, silent validation via AVAudioFile (does not play speaker audio in CI!)
+        var expectedFiles = Set<String>()
+        for cue in manifest.bundledCues {
+            XCTAssertFalse(cue.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+            for guide in MeditationVoiceGuide.allCases {
+                let filename = try XCTUnwrap(cue.filename(for: guide))
+                expectedFiles.insert(filename)
+                let url = try XCTUnwrap(
+                    narration.clipURL(for: cue.id, guide: guide),
+                    "Missing studio audio clip for \(guide.shortName) / \(cue.id)"
+                )
+                let file = try AVAudioFile(forReading: url)
+                let duration = Double(file.length) / file.processingFormat.sampleRate
+                XCTAssertGreaterThan(duration, 1.5, "Clip \(filename) unexpectedly short (\(duration)s)")
+                if let manifestDur = cue.duration(for: guide) {
+                    XCTAssertEqual(duration, manifestDur, accuracy: 0.35, "Manifest duration drifted for \(filename)")
+                }
+            }
+        }
+
+        // Verify ZERO orphaned .m4a files exist in Voices/
+        let actualURLs = Bundle.main.urls(forResourcesWithExtension: "m4a", subdirectory: "Voices") ?? []
+        let actualNames = Set(actualURLs.map(\.lastPathComponent))
+        XCTAssertEqual(actualNames, expectedFiles, "Found orphaned or missing voice clips in Voices/")
+
+        // Verify every protocol cue across 6 stages x 4 lineages exists in manifest & all 38 bundled cues are used
+        var referencedCueIDs = Set<String>()
+        for stage in CurriculumCatalog.stages {
+            for lineage in JhanaLineage.allCases {
+                referencedCueIDs.insert(lineage.introVoiceCueID)
+                referencedCueIDs.insert(lineage.returnToObjectCueID)
+                let proto = stage.protocolFor(lineage: lineage)
+                XCTAssertFalse(proto.stepInstructions.isEmpty)
+                for cueID in proto.allCueIDs {
+                    XCTAssertNotNil(manifest.record(for: cueID), "Protocol references unknown cueID: \(cueID)")
+                    referencedCueIDs.insert(cueID)
+                }
+            }
+        }
+        for h in HindranceCategory.allCases {
+            for l in JhanaLineage.allCases {
+                referencedCueIDs.insert(h.antidoteCueID(for: l))
+            }
+        }
+        for w in [ContemplativeStateWhisper.pitiOrWarmth, .sukhaOrBliss, .nimittaArising, .dullnessCheck] {
+            referencedCueIDs.insert(w.voiceCueID)
+        }
+        for p in PranayamaCatalog.practices {
+            referencedCueIDs.insert(p.introVoiceCueID)
+        }
+        referencedCueIDs.insert("prep_to_sit_bridge")
+        referencedCueIDs.insert("session_return")
+        referencedCueIDs.insert("safety_grounding")
+
+        let bundledIDs = Set(manifest.bundledCues.map(\.id))
+        let unreferencedBundled = bundledIDs.subtracting(referencedCueIDs)
+        XCTAssertTrue(unreferencedBundled.isEmpty, "Bundled studio clips never referenced: \(unreferencedBundled)")
+
+        // Verify system notification bell CAF exists and is <= 30s
+        let bellURL = try XCTUnwrap(Bundle.main.url(forResource: "singing_bowl_bell", withExtension: "caf"))
+        let bellFile = try AVAudioFile(forReading: bellURL)
+        let bellDuration = Double(bellFile.length) / bellFile.processingFormat.sampleRate
+        XCTAssertGreaterThan(bellDuration, 1.0)
+        XCTAssertLessThanOrEqual(bellDuration, 30.0)
+    }
+
+    func testAllRequiredArtworkAssetsLoadCleanly() {
+        let requiredImages = [
+            "ZennyCelebrating", "ZennyIdle", "ZennySleepy",
+            "ZennyMedCloud", "ZennyMedBody", "ZennyMedSprout",
+            "BiomeMeadow", "BiomeBamboo", "BiomeTwilight",
+            "BiomeSpringLake", "BiomeLotusPond", "BiomeRadiantSky"
+        ]
+        for name in requiredImages {
+            let img = UIImage(named: name)
+            XCTAssertNotNil(img, "Asset '\(name)' failed to load")
+            if let img {
+                XCTAssertGreaterThan(img.size.width, 100)
+            }
+        }
+    }
+
+    // MARK: - 2. Content Accuracy, Lineage Fidelity & Zero Developer Jargon (§5 & §13 #5)
+
+    func testLineageFidelityTWIMHasNoBreathCuesAndBrahmHas7Stages() {
+        let manifest = ContentManifest.shared
+
+        // TWIM cues must NEVER instruct returning to the breath (fixes B5!)
+        for stage in CurriculumCatalog.stages {
+            let twimProto = stage.protocolFor(lineage: .twimMetta)
+            for cueID in twimProto.allCueIDs {
+                let text = manifest.cue(for: cueID).text.lowercased()
+                XCTAssertFalse(
+                    text.contains("return to the breath") || text.contains("return gently to the breath"),
+                    "TWIM cue '\(cueID)' must never tell practitioners to return to the breath"
+                )
+            }
+        }
+        for hindrance in HindranceCategory.allCases {
+            let text = hindrance.antidoteCue(for: .twimMetta).text.lowercased()
+            XCTAssertFalse(text.contains("breath"), "TWIM antidote must center on Mettā & 6Rs, not breath")
+        }
+
+        // Ajahn Brahm's 7-stage ladder must actually contain all 7 stages (fixes B6!)
+        let brahmSummary = JhanaLineage.forestBrahm.doorwaySummary
+        for n in 1...7 {
+            XCTAssertTrue(brahmSummary.contains("(\(n))"), "Ajahn Brahm doorwaySummary missing stage (\(n))")
+        }
+
+        // All 5 canonical Vasī must exist with accurate spelling (fixes B7!)
+        XCTAssertEqual(VasiMastery.allCases.count, 5)
+        XCTAssertEqual(VasiMastery.samapajjana.paliTitle, "Samāpajjana-vasī")
+        XCTAssertTrue(VasiMastery.allCases.contains(.avajjana))
+        XCTAssertTrue(VasiMastery.allCases.contains(.vutthana))
+
+        // Zero developer jargon in user-facing text (§5.7)
+        let forbidden = ["kokoro", "elevenlabs", "sfspeech", "nano banana", "duolingo"]
+        let narration = StudioNarrationService()
+        var userFacingTexts: [String] = [
+            narration.engineDisplayName,
+            MeditationVoiceGuide.mayaWarmFemale.displayName,
+            MeditationVoiceGuide.mayaWarmFemale.subtitle,
+            MeditationVoiceGuide.bodhiCalmMale.displayName,
+            MeditationVoiceGuide.bodhiCalmMale.subtitle
+        ]
+        userFacingTexts += MeditationVoiceGuide.allCases.map { narration.statusDescription(for: $0) }
+        userFacingTexts += JhanaLineage.allCases.map(\.doorwaySummary)
+        userFacingTexts += CurriculumCatalog.stages.map(\.guidebookSummary)
+        userFacingTexts += PranayamaCatalog.practices.map(\.benefitSummary)
+
+        for sample in userFacingTexts {
+            let lower = sample.lowercased()
+            for term in forbidden {
+                XCTAssertFalse(lower.contains(term), "Developer jargon '\(term)' leaked into UI text: \(sample)")
+            }
+        }
+    }
+
+    // MARK: - 3. Voice Lexicon Regression Suite (All 16 Phrases from Audit §2.2 + Negation + Confirmation)
+
+    func testVoiceLexiconAudit22RegressionFalsePositivesAndIntentRouting() {
+        // 14 everyday phrases that MUST NOT trigger any hindrance or sit control!
+        let mustNotTrigger = [
+            "the weekend sitting group",
+            "I'll attend sitting tomorrow",
+            "whatever",
+            "my teacher said",
+            "I reached a calm place",
+            "feeling attached",
+            "embracing this moment",
+            "this is intense",
+            "a painting on the wall",
+            "undoubtedly peaceful",
+            "heavy rain outside",
+            "Zenny the sloth",
+            "it's stuffy in here",
+            "that's a blessing"
+        ]
+        for phrase in mustNotTrigger {
+            XCTAssertNil(
+                HindranceLexicon.match(in: phrase),
+                "False positive! '\(phrase)' should NOT trigger any voice action"
+            )
+        }
+
+        // Misrouted intents from §2.2 now go to the exact right contemplative intent!
+        XCTAssertEqual(
+            HindranceLexicon.match(in: "dullness"),
+            .stateWhisper(.dullnessCheck, matchedPhrase: "dullness")
+        )
+        XCTAssertEqual(
+            HindranceLexicon.match(in: "pure bliss"),
+            .stateWhisper(.sukhaOrBliss, matchedPhrase: "bliss")
+        )
+
+        // Negation handling (§8.2 #2)
+        XCTAssertNil(HindranceLexicon.match(in: "I am not sleepy anymore"))
+        XCTAssertNil(HindranceLexicon.match(in: "no longer restless"))
+        XCTAssertNil(HindranceLexicon.match(in: "never frustrated here"))
+
+        // Long background conversation (> 8 words) ignored (§8.2 #4)
+        XCTAssertNil(HindranceLexicon.match(in: "I told my friend yesterday that I was very sleepy after dinner"))
+
+        // True positives for all 5 hindrances
+        for hindrance in HindranceCategory.allCases {
+            let res = HindranceLexicon.match(in: hindrance.displayName.lowercased())
+            if case .hindrance(let matched, _) = res {
+                XCTAssertEqual(matched, hindrance)
+            } else {
+                XCTFail("Expected '\(hindrance.displayName)' to match \(hindrance)")
+            }
+        }
+
+        // Grounding safety & confirmation flow
+        XCTAssertEqual(HindranceLexicon.match(in: "help"), .groundingHelp)
+        XCTAssertEqual(HindranceLexicon.match(in: "I need to stop"), .groundingHelp)
+        XCTAssertEqual(HindranceLexicon.match(in: "yes", awaitingConfirmation: true), .confirmAction)
+        XCTAssertEqual(HindranceLexicon.match(in: "no", awaitingConfirmation: true), .cancelAction)
+        XCTAssertEqual(HindranceLexicon.match(in: "finish sit"), .finishSit)
+        XCTAssertEqual(HindranceLexicon.match(in: "pause sit"), .pauseSit)
+        XCTAssertEqual(HindranceLexicon.match(in: "resume sit"), .resumeSit)
+        XCTAssertEqual(HindranceLexicon.match(in: "settled"), .markSettled)
+    }
+
+    // MARK: - 4. Time, Calendar & Locale Tests (Thai Buddhist, Arabic, DST, Midnight Rollover)
+
+    func testDayKeyIsImmuneToThaiBuddhistCalendarAndArabicNumerals() {
+        var greg = Calendar(identifier: .gregorian)
+        let utc = TimeZone(secondsFromGMT: 0)!
+        greg.timeZone = utc
+        let date = greg.date(from: DateComponents(year: 2026, month: 12, day: 18, hour: 10))!
+
+        let key = DayKey(date: date, timeZone: utc)
+        XCTAssertEqual(key.rawValue, "2026-12-18", "DayKey must always be Gregorian ASCII yyyy-MM-dd (not Thai 2569)")
+
+        // DST spring-forward test (America/New_York March 8, 2026)
+        let ny = TimeZone(identifier: "America/New_York")!
+        let beforeDST = DayKey(year: 2026, month: 3, day: 7)
+        let onDST = beforeDST.addingDays(1, timeZone: ny)
+        let afterDST = onDST.addingDays(1, timeZone: ny)
+        XCTAssertEqual(onDST.rawValue, "2026-03-08")
+        XCTAssertEqual(afterDST.rawValue, "2026-03-09")
+
+        // DST fall-back test (America/New_York November 1, 2026)
+        let fallBack = DayKey(year: 2026, month: 11, day: 1)
+        XCTAssertEqual(fallBack.addingDays(1, timeZone: ny).rawValue, "2026-11-02")
+        XCTAssertEqual(fallBack.addingDays(-1, timeZone: ny).rawValue, "2026-10-31")
+    }
+
+    func testMidnightRolloverResetsDailyCapsAndRefreshesIntentions() async throws {
+        let ctx = try makeInMemoryContext()
+        let utc = TimeZone(secondsFromGMT: 0)!
+        var greg = Calendar(identifier: .gregorian)
+        greg.timeZone = utc
+        let day1 = greg.date(from: DateComponents(year: 2026, month: 6, day: 10, hour: 23, minute: 50))!
+        let clock = MutableTestClock(start: day1)
+
+        ZenGameEngine.bootstrapIfNeeded(context: ctx, clock: clock, timeZone: utc)
+        let profile = try XCTUnwrap(try ctx.fetch(FetchDescriptor<UserProfile>()).first)
+        let mockHK = MockHealthStore()
+
+        // Complete a sit on Day 1
+        _ = await ZenGameEngine.recordCompletedSit(
+            stage: .foundation,
+            lineage: .suttaBrasington,
+            actualActiveSeconds: 1200,
+            plannedDurationSeconds: 1200,
+            clarityQuality: .calmAndClear,
+            factorTags: [.wholeBodyEase],
+            readinessSigns: [.steadyPosture],
+            vasiMasteries: [],
+            hindranceCounts: [:],
+            spokenVoiceTriggersCount: 0,
+            preSitPranayamaName: nil,
+            soundscape: .silence,
+            profile: profile,
+            context: ctx,
+            healthKit: mockHK,
+            clock: clock,
+            timeZone: utc
+        )
+        XCTAssertEqual(profile.todayCalmXP, 30)
+        XCTAssertEqual(profile.todaySeedsEarned, 30)
+
+        // Advance past midnight to Day 2
+        clock.advance(by: 20 * 60)
+        ZenGameEngine.refreshForCurrentDay(profile: profile, context: ctx, clock: clock, timeZone: utc)
+
+        XCTAssertEqual(profile.todayCalmXP, 0)
+        XCTAssertEqual(profile.todaySeedsEarned, 0)
+        XCTAssertEqual(profile.todayDayKey, "2026-06-11")
+    }
+
+    // MARK: - 5. Truthfulness Tests (Zero Fake Defaults, Exact HealthKit Intervals, Short Sits, Readiness)
+
+    func testFreshBootstrapStartsWithZeroFabricatedData() throws {
+        let ctx = try makeInMemoryContext()
+        ZenGameEngine.bootstrapIfNeeded(context: ctx)
+
+        let profiles = try ctx.fetch(FetchDescriptor<UserProfile>())
+        let sessions = try ctx.fetch(FetchDescriptor<SessionRecord>())
+
+        XCTAssertEqual(profiles.count, 1)
+        XCTAssertEqual(sessions.count, 0, "Fresh install must have ZERO seeded fake sits!")
+
+        let profile = try XCTUnwrap(profiles.first)
+        XCTAssertEqual(profile.lotusSeeds, 0)
+        XCTAssertEqual(profile.totalCalmXP, 0)
+        XCTAssertEqual(profile.todayCalmXP, 0)
+
+        let stats = PracticeStatsCalculator.compute(from: sessions)
+        XCTAssertEqual(stats.totalSits, 0)
+        XCTAssertEqual(stats.totalSeconds, 0)
+        XCTAssertEqual(stats.daysPracticedLast7, 0)
+    }
+
+    func testShortSitEarnsZeroRewardsAndWritesExactHealthIntervalWithoutInflation() async throws {
+        let ctx = try makeInMemoryContext()
+        let start = Date(timeIntervalSince1970: 1_800_000_000)
+        let clock = MutableTestClock(start: start)
+        ZenGameEngine.bootstrapIfNeeded(context: ctx, clock: clock)
+        let profile = try XCTUnwrap(try ctx.fetch(FetchDescriptor<UserProfile>()).first)
+        profile.healthKitSyncEnabled = true
+        let mockHK = MockHealthStore()
+
+        // 25-second sit on a 20-minute plan: must be recorded as 25s (NOT 60s!), earn 0 XP, 0 seeds!
+        let interval = DateInterval(start: start, duration: 25)
+        clock.advance(by: 25)
+
+        let outcome = await ZenGameEngine.recordCompletedSit(
+            stage: .foundation,
+            lineage: .suttaBrasington,
+            actualActiveSeconds: 25,
+            plannedDurationSeconds: 1200,
+            activeIntervals: [interval],
+            clarityQuality: .calmAndClear,
+            factorTags: [],
+            readinessSigns: [.steadyPosture],
+            vasiMasteries: [],
+            hindranceCounts: [:],
+            spokenVoiceTriggersCount: 0,
+            preSitPranayamaName: nil,
+            soundscape: .silence,
+            profile: profile,
+            context: ctx,
+            healthKit: mockHK,
+            clock: clock
+        )
+
+        XCTAssertTrue(outcome.isShortSit)
+        XCTAssertEqual(outcome.actualSeconds, 25)
+        XCTAssertEqual(outcome.xpEarned, 0)
+        XCTAssertEqual(outcome.seedsEarned, 0)
+
+        // Verify HealthKit got the exact 25-second interval, NOT 60 seconds!
+        XCTAssertEqual(mockHK.savedIntervalsLog.count, 1)
+        XCTAssertEqual(mockHK.savedIntervalsLog[0][0].duration, 25, accuracy: 0.01)
+
+        // Verify deleting the sit also deletes its saved Apple Health sample IDs!
+        let savedRecord = try XCTUnwrap(try ctx.fetch(FetchDescriptor<SessionRecord>()).first)
+        XCTAssertEqual(savedRecord.durationSeconds, 25)
+        XCTAssertEqual(savedRecord.healthKitSampleIDs.count, 1)
+        let expectedDeletedIDs = savedRecord.healthKitSampleIDs
+        _ = await ZenGameEngine.deleteSession(savedRecord, context: ctx, healthKit: mockHK)
+        XCTAssertEqual(mockHK.deletedIDsLog.last, expectedDeletedIDs)
+    }
+
+    func testReadinessRequiresStageMinimumDurationAndThreeDistinctDays() {
+        let utc = TimeZone(secondsFromGMT: 0)!
+        let base = Date(timeIntervalSince1970: 1_800_000_000)
+
+        // 5 long clear sits all on the SAME day must NOT pass readiness!
+        let sameDaySits = (0..<5).map { idx in
+            SessionSnapshot(
+                stage: .firstJhana,
+                date: base.addingTimeInterval(Double(idx * 300)),
+                durationSeconds: 1500, // 25 min (>= 20 min stage min)
+                clarityQuality: .vividAndBright,
+                vasiMasteries: [.avajjana, .samapajjana, .adhitthana]
+            )
+        }
+        let sameDayReport = ReadinessEngine.evaluate(stage: .firstJhana, sessions: sameDaySits, timeZone: utc)
+        XCTAssertEqual(sameDayReport.distinctDaysPracticed, 1)
+        XCTAssertFalse(sameDayReport.isReadyForNextStage, "Readiness requires sits across at least 3 separate days")
+
+        // 5 short sits (5 min) on 5 separate days must NOT pass Stage 3 (minimum 20 min)!
+        let tooShortSits = (0..<5).map { idx in
+            SessionSnapshot(
+                stage: .firstJhana,
+                date: base.addingTimeInterval(Double(idx * 86_400)),
+                durationSeconds: 300, // below 20 min stage minimum!
+                clarityQuality: .vividAndBright,
+                vasiMasteries: [.avajjana, .samapajjana, .adhitthana]
+            )
+        }
+        let shortReport = ReadinessEngine.evaluate(stage: .firstJhana, sessions: tooShortSits, timeZone: utc)
+        XCTAssertEqual(shortReport.qualifyingSitsCompleted, 0)
+        XCTAssertFalse(shortReport.isReadyForNextStage)
+
+        // 5 clear 25-min sits across 5 distinct days with canonical Vasī -> READY!
+        let validSits = (0..<5).map { idx in
+            SessionSnapshot(
+                stage: .firstJhana,
+                date: base.addingTimeInterval(Double(idx * 86_400)),
+                durationSeconds: 1500,
+                clarityQuality: .vividAndBright,
+                vasiMasteries: [.avajjana, .samapajjana, .adhitthana, .paccavekkhana]
+            )
+        }
+        let readyReport = ReadinessEngine.evaluate(stage: .firstJhana, sessions: validSits, timeZone: utc)
+        XCTAssertEqual(readyReport.distinctDaysPracticed, 5)
+        XCTAssertTrue(readyReport.isReadyForNextStage)
+    }
+
+    func testDailyXPAndSeedsCapsAreStrictlyEnforced() async throws {
+        let ctx = try makeInMemoryContext()
+        ZenGameEngine.bootstrapIfNeeded(context: ctx)
+        let profile = try XCTUnwrap(try ctx.fetch(FetchDescriptor<UserProfile>()).first)
+        let mockHK = MockHealthStore()
+
+        for _ in 0..<4 {
+            _ = await ZenGameEngine.recordCompletedSit(
+                stage: .foundation,
+                lineage: .suttaBrasington,
+                actualActiveSeconds: 1500,
+                plannedDurationSeconds: 1500,
+                clarityQuality: .calmAndClear,
+                factorTags: [.wholeBodyEase],
+                readinessSigns: [.steadyPosture],
+                vasiMasteries: [],
+                hindranceCounts: [:],
+                spokenVoiceTriggersCount: 0,
+                preSitPranayamaName: nil,
+                soundscape: .silence,
+                profile: profile,
+                context: ctx,
+                healthKit: mockHK
+            )
+        }
+
+        XCTAssertEqual(profile.todayCalmXP, RewardPolicy.dailyCalmXPCap, "Daily XP must cap at 40")
+        XCTAssertEqual(profile.todaySeedsEarned, RewardPolicy.dailySeedsCap, "Daily seeds must cap at 80")
+    }
+
+    // MARK: - 6. SessionClock, CueScheduler & SessionController State Machine Tests
+
+    func testSessionClockExcludesPausedIntervalsAccurately() {
+        let t0 = Date(timeIntervalSince1970: 1_800_000_000)
+        var clock = SessionClock(startedAt: t0, plannedDuration: 600)
+
+        // Sit 120s, pause 60s, sit 180s -> active elapsed = 300s, paused = 60s, 2 active DateIntervals
+        clock.pause(at: t0.addingTimeInterval(120))
+        clock.resume(at: t0.addingTimeInterval(180))
+        let end = t0.addingTimeInterval(360)
+
+        XCTAssertEqual(clock.elapsed(at: end), 300, accuracy: 0.01)
+        XCTAssertEqual(clock.totalPaused(at: end), 60, accuracy: 0.01)
+        XCTAssertEqual(clock.remaining(at: end), 300, accuracy: 0.01)
+
+        let intervals = clock.activeDateIntervals(endingAt: end)
+        XCTAssertEqual(intervals.count, 2)
+        XCTAssertEqual(intervals[0].duration, 120, accuracy: 0.01)
+        XCTAssertEqual(intervals[1].duration, 180, accuracy: 0.01)
+    }
+
+    func testCueSchedulerHonorsGuidanceDensityAndIntervalBells() {
+        let stage1Plan = CurriculumCatalog.curriculum(for: .foundation).protocolFor(lineage: .suttaBrasington)
+        let stage6Plan = CurriculumCatalog.curriculum(for: .fourthJhana).protocolFor(lineage: .suttaBrasington)
+
+        // B1 fix: .openingOnly with closingCueEnabled=false speaks ONLY ONCE!
+        let openingOnly = CueScheduler(
+            protocolPlan: stage1Plan,
+            plannedDuration: 1200,
+            guidanceDensity: .openingOnly,
+            closingCueEnabled: false,
+            intervalBell: .none,
+            startedFromPrepBridge: false
+        )
+        let voiceEvents = openingOnly.events.filter {
+            if case .voiceCue = $0.kind { return true }
+            return false
+        }
+        XCTAssertEqual(voiceEvents.count, 1, "Opening Pointer Only must speak exactly once")
+
+        // B2 fix: intervalBell = .none schedules ZERO interval bells; .every10Minutes schedules bells at 600s & 1200s
+        let bellNoneCount = openingOnly.events.filter { $0.kind == .intervalBell }.count
+        XCTAssertEqual(bellNoneCount, 0)
+
+        let periodicBells = CueScheduler(
+            protocolPlan: stage1Plan,
+            plannedDuration: 1800,
+            guidanceDensity: .bellsOnly,
+            closingCueEnabled: false,
+            intervalBell: .every10Minutes,
+            startedFromPrepBridge: false
+        )
+        XCTAssertEqual(periodicBells.events.filter { $0.kind == .intervalBell }.count, 2)
+        XCTAssertEqual(periodicBells.events.filter { if case .voiceCue = $0.kind { return true }; return false }.count, 0)
+
+        // B3 fix: .openingAndSparse schedules u2_clear (Stage 1 Brasington) and u7_insight_emerge (Stage 6)
+        let sparseS1 = CueScheduler(
+            protocolPlan: stage1Plan,
+            plannedDuration: 1200,
+            guidanceDensity: .openingAndSparse,
+            closingCueEnabled: true,
+            intervalBell: .none,
+            startedFromPrepBridge: false
+        )
+        let s1IDs = sparseS1.events.compactMap { event -> String? in
+            if case .voiceCue(let id) = event.kind { return id }
+            return nil
+        }
+        XCTAssertTrue(s1IDs.contains("u2_clear"), "u2_clear must be scheduled in Stage 1 sparse mode")
+
+        let sparseS6 = CueScheduler(
+            protocolPlan: stage6Plan,
+            plannedDuration: 1800,
+            guidanceDensity: .openingAndSparse,
+            closingCueEnabled: true,
+            intervalBell: .none,
+            startedFromPrepBridge: false
+        )
+        let s6IDs = sparseS6.events.compactMap { event -> String? in
+            if case .voiceCue(let id) = event.kind { return id }
+            return nil
+        }
+        XCTAssertTrue(s6IDs.contains("u7_insight_emerge"), "u7_insight_emerge must be scheduled in Stage 6")
+    }
+
+    func testSessionControllerVoiceConfirmationPauseResumeAndGrounding() {
+        let start = Date(timeIntervalSince1970: 1_800_000_000)
+        let clock = MutableTestClock(start: start)
+        let sound = SoundscapeEngine()
+        let haptics = HapticBreathEngine()
+        let bells = MockBellScheduler()
+        let profile = UserProfile()
+
+        let config = JhanaSitConfig(
+            stage: .foundation,
+            lineage: .suttaBrasington,
+            durationMinutes: 20,
+            guidanceDensity: .bellsOnly,
+            soundscape: .silence,
+            voiceListeningEnabled: false
+        )
+        let controller = SessionController(
+            config: config,
+            soundscapeEngine: sound,
+            hapticEngine: haptics,
+            bellScheduler: bells,
+            draftStore: InMemoryDraftStore(),
+            clockProvider: clock
+        )
+        controller.startIfSitting(profile: profile)
+
+        // "finish sit" MUST require confirmation and NOT end the sit immediately!
+        controller.handleVoiceEvent(.finishSit)
+        XCTAssertEqual(controller.pendingConfirmation, .finish)
+        XCTAssertEqual(controller.phase, .sitting)
+
+        // Cancelling returns cleanly to sitting
+        controller.handleVoiceEvent(.cancelAction)
+        XCTAssertNil(controller.pendingConfirmation)
+        XCTAssertEqual(controller.phase, .sitting)
+
+        // Pausing + voice "resume sit" works while paused (fixes B11!)
+        controller.pauseSit(reason: .userRequested)
+        XCTAssertEqual(controller.phase, .paused(.userRequested))
+        controller.handleVoiceEvent(.resumeSit)
+        XCTAssertEqual(controller.phase, .sitting)
+
+        // "help" enters grounding safety mode immediately
+        controller.handleVoiceEvent(.groundingHelp)
+        XCTAssertEqual(controller.phase, .grounding)
+        controller.cleanupAndDiscard()
+    }
+
+    // MARK: - 7. Pranayama Catalog Accuracy, Safety & Honest Credit
+
+    func testPranayamaCatalogAccuracyAndRoundGatedRewards() throws {
+        let ctx = try makeInMemoryContext()
+        ZenGameEngine.bootstrapIfNeeded(context: ctx)
+        let profile = try XCTUnwrap(try ctx.fetch(FetchDescriptor<UserProfile>()).first)
+
+        XCTAssertEqual(PranayamaCatalog.practices.count, 7)
+        XCTAssertNotNil(PranayamaCatalog.practice(withID: "cyclic-sighing"))
+        XCTAssertNotNil(PranayamaCatalog.practice(withID: "resonance-breathing"))
+
+        let b478 = try XCTUnwrap(PranayamaCatalog.practice(withID: "breath-478"))
+        XCTAssertEqual(b478.defaultRounds, 4, "4-7-8 must default to 4 rounds per Weil's guideline")
+        XCTAssertEqual(b478.maxRounds, 8)
+        XCTAssertFalse(b478.benefitSummary.lowercased().contains("tranquilizer"))
+
+        let nadi = try XCTUnwrap(PranayamaCatalog.practice(withID: "nadi-shodhana"))
+        XCTAssertFalse(nadi.benefitSummary.lowercased().contains("hemisphere"))
+
+        let sama = try XCTUnwrap(PranayamaCatalog.practice(withID: "sama-vritti"))
+        XCTAssertEqual(sama.introVoiceCueID, "pranayama_sama_vritti_intro", "Sama Vritti must have its own intro cue (B29)")
+
+        let kapal = try XCTUnwrap(PranayamaCatalog.practice(withID: "kapalabhati"))
+        let kapalSafety = try XCTUnwrap(kapal.safetyNotice).lowercased()
+        XCTAssertTrue(kapalSafety.contains("panic"))
+        XCTAssertTrue(kapalSafety.contains("tingling"))
+        XCTAssertFalse(kapal.completionMessage.lowercased().contains("nervous system is settled"))
+
+        // 0 completed rounds -> 0 seeds, no intention credit!
+        let zeroEval = ZenGameEngine.recordPranayamaSession(
+            practice: nadi,
+            actualElapsedSeconds: 5,
+            roundsCompleted: 0,
+            plannedRounds: 6,
+            chainedIntoSit: false,
+            profile: profile,
+            context: ctx
+        )
+        XCTAssertEqual(zeroEval.seedsEarned, 0)
+        XCTAssertFalse(zeroEval.qualifiesForIntention)
+        XCTAssertEqual(profile.lotusSeeds, 0)
+
+        // Completing 6/6 rounds earns proportional seeds & credits intention
+        let fullEval = ZenGameEngine.recordPranayamaSession(
+            practice: nadi,
+            actualElapsedSeconds: 96,
+            roundsCompleted: 6,
+            plannedRounds: 6,
+            chainedIntoSit: true,
+            profile: profile,
+            context: ctx
+        )
+        XCTAssertEqual(fullEval.seedsEarned, 10)
+        XCTAssertTrue(fullEval.qualifiesForIntention)
+        XCTAssertEqual(profile.lotusSeeds, 10)
+    }
+
+    // MARK: - 8. Export, Delete All & Subtle Dullness Stage Check
+
+    func testSubtleDullnessFlagRespectsStageAndExportProducesValidJSONAndCSV() async throws {
+        let stage1Fog = SessionRecord(stage: .foundation, title: "Foundation", durationSeconds: 600, clarityQuality: .slightlyFoggy)
+        let stage5Fog = SessionRecord(stage: .thirdJhana, title: "Third Jhāna", durationSeconds: 1800, clarityQuality: .slightlyFoggy)
+
+        XCTAssertFalse(stage1Fog.flaggedSubtleDullness, "B24: 3rd/4th jhāna fog flag must respect stage")
+        XCTAssertTrue(stage5Fog.flaggedSubtleDullness)
+
+        let json = PracticeDataExporter.jsonString(sessions: [stage1Fog, stage5Fog])
+        let decoded = try JSONDecoder().decode(PracticeDataExporter.ExportPayload.self, from: Data(json.utf8))
+        XCTAssertEqual(decoded.sits.count, 2)
+
+        let csv = PracticeDataExporter.csvString(sessions: [stage1Fog, stage5Fog])
+        XCTAssertTrue(csv.contains("date,stage,lineage"))
+        XCTAssertEqual(csv.split(separator: "\n").count, 3)
+    }
+}
