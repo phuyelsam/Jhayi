@@ -262,7 +262,7 @@ struct PranayamaSessionView: View {
                 }
                 .padding(.horizontal, 18)
                 .padding(.top, 8)
-                .duoReadableContainer(maxWidth: 920)
+                .duoReadableContainer(maxWidth: 1160)
 
                 DuoAdaptiveSplitPane { metrics in
                     let auraSize = 250 * metrics.centerpieceScale

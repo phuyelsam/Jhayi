@@ -133,6 +133,7 @@ struct RootTabView: View {
                         )
                     }
                 }
+                .tabViewStyle(.sidebarAdaptable)
                 .tint(ZenTheme.primaryAction)
                 .fullScreenCover(item: $activeModal, onDismiss: {
                     if let nextSit = pendingSitAfterModalDismiss {

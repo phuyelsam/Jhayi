@@ -37,6 +37,15 @@ struct PathHomeView: View {
     @State private var cachedReadiness: [JhanaStage: StageReadinessReport] = [:]
     @State private var cachedStats: PracticeRhythmStats = PracticeStatsCalculator.compute(from: [SessionSnapshot]())
     @State private var sheetSetupModel = SitSetupModel()
+    @State private var canvasWidth: CGFloat = 0
+
+    private var isWideLayout: Bool {
+        AdaptiveLayoutMetrics.isWideGrid(width: canvasWidth, dynamicTypeSize: dynamicTypeSize)
+    }
+
+    private var contentMaxWidth: CGFloat {
+        AdaptiveLayoutMetrics.containerMaxWidth(isWide: isWideLayout)
+    }
 
     var body: some View {
         ZStack {
@@ -59,19 +68,36 @@ struct PathHomeView: View {
                             }
                         }
 
-                        ForEach(CurriculumCatalog.stages) { stageSpec in
-                            let report = cachedReadiness[stageSpec.stage]
-                                ?? ReadinessEngine.evaluate(stage: stageSpec.stage, records: sessions)
-                            stageCard(spec: stageSpec, readiness: report)
+                        if isWideLayout {
+                            LazyVGrid(
+                                columns: [
+                                    GridItem(.flexible(), spacing: 16, alignment: .top),
+                                    GridItem(.flexible(), spacing: 16, alignment: .top)
+                                ],
+                                spacing: 16
+                            ) {
+                                ForEach(CurriculumCatalog.stages) { stageSpec in
+                                    let report = cachedReadiness[stageSpec.stage]
+                                        ?? ReadinessEngine.evaluate(stage: stageSpec.stage, records: sessions)
+                                    stageCard(spec: stageSpec, readiness: report, equalHeight: true)
+                                }
+                            }
+                        } else {
+                            ForEach(CurriculumCatalog.stages) { stageSpec in
+                                let report = cachedReadiness[stageSpec.stage]
+                                    ?? ReadinessEngine.evaluate(stage: stageSpec.stage, records: sessions)
+                                stageCard(spec: stageSpec, readiness: report, equalHeight: false)
+                            }
                         }
                     }
-                    .padding(.horizontal, 16)
+                    .padding(.horizontal, isWideLayout ? 24 : 16)
                     .padding(.top, 12)
                     .padding(.bottom, 28)
-                    .duoReadableContainer()
+                    .duoReadableContainer(maxWidth: contentMaxWidth)
                 }
             }
         }
+        .trackCanvasWidth($canvasWidth)
         .onAppear {
             recomputeCachedMetrics()
         }
@@ -98,10 +124,13 @@ struct PathHomeView: View {
                     _ = ZenGameEngine.saveContext(modelContext, operation: "save-lineage")
                     activeSheet = nil
                 }
+                .presentationSizing(.page)
             case .guidebook(let spec):
                 UnitGuidebookView(curriculum: spec, lineage: profile.selectedLineage)
+                    .presentationSizing(.page)
             case .glossary:
                 PaliGlossaryView()
+                    .presentationSizing(.page)
             case .launch(let spec):
                 NavigationStack {
                     ScrollView(showsIndicators: false) {
@@ -130,6 +159,7 @@ struct PathHomeView: View {
                 }
                 .presentationDetents([.large])
                 .presentationDragIndicator(.visible)
+                .presentationSizing(.page)
             }
         }
     }
@@ -186,15 +216,15 @@ struct PathHomeView: View {
                 }
             }
         }
-        .padding(.horizontal, 12)
+        .padding(.horizontal, isWideLayout ? 24 : 12)
         .padding(.vertical, 8)
-        .duoReadableContainer()
+        .duoReadableContainer(maxWidth: contentMaxWidth)
         .background(ZenTheme.parchmentBg)
         .overlay(alignment: .bottom) {
             Divider()
                 .overlay(ZenTheme.cardBorder)
-                .padding(.horizontal, 16)
-                .duoReadableContainer()
+                .padding(.horizontal, isWideLayout ? 24 : 16)
+                .duoReadableContainer(maxWidth: contentMaxWidth)
         }
     }
 
@@ -314,7 +344,7 @@ struct PathHomeView: View {
 
     // MARK: - Stage Card with Optimized Biome & Honest Readiness
 
-    private func stageCard(spec: JhanaStageCurriculum, readiness: StageReadinessReport) -> some View {
+    private func stageCard(spec: JhanaStageCurriculum, readiness: StageReadinessReport, equalHeight: Bool = false) -> some View {
         let isCurrentFocus = profile.activeStage == spec.stage
         let lineageProto = spec.protocolFor(lineage: profile.selectedLineage)
 
@@ -412,6 +442,10 @@ struct PathHomeView: View {
                     .font(ZenTheme.font(.footnote, weight: .medium))
                     .foregroundStyle(ZenTheme.inkSecondary)
 
+                if equalHeight {
+                    Spacer(minLength: 0)
+                }
+
                 HStack(spacing: 10) {
                     Button {
                         activeSheet = .guidebook(spec)
@@ -444,8 +478,10 @@ struct PathHomeView: View {
                 }
             }
             .padding(14)
+            .frame(maxHeight: equalHeight ? .infinity : nil, alignment: .top)
             .background(ZenTheme.cardBg)
         }
+        .frame(maxHeight: equalHeight ? .infinity : nil, alignment: .top)
         .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
         .overlay(
             RoundedRectangle(cornerRadius: 20, style: .continuous)

@@ -242,18 +242,54 @@ extension View {
             .frame(maxWidth: maxWidth)
             .frame(maxWidth: .infinity)
     }
+
+    /// Tracks the live container width without `GeometryReader` layout side effects,
+    /// so iPad 13-inch, Split View, Stage Manager, and iPhone Duo adapt cleanly on resize.
+    func trackCanvasWidth(_ width: Binding<CGFloat>) -> some View {
+        self.onGeometryChange(for: CGFloat.self) { proxy in
+            proxy.size.width
+        } action: { newWidth in
+            if abs(width.wrappedValue - newWidth) > 1 {
+                width.wrappedValue = newWidth
+            }
+        }
+    }
+}
+
+/// Shared width breakpoint for multi-column iPad 13-inch / wide layouts (iPad Pro 13-inch
+/// 1032pt portrait & 1376pt landscape, unfolded iPhone Duo landscape 951pt) while falling
+/// back to 1 column in iPad Split View, unfolded Duo portrait (669pt), and phones.
+enum AdaptiveLayoutMetrics {
+    static let wideGridBreakpoint: CGFloat = 840
+    static let wideContainerMaxWidth: CGFloat = 1040
+    static let compactReadableMaxWidth: CGFloat = 680
+
+    static func isWideGrid(width: CGFloat, dynamicTypeSize: DynamicTypeSize) -> Bool {
+        width >= wideGridBreakpoint && dynamicTypeSize < .xxLarge
+    }
+
+    static func containerMaxWidth(isWide: Bool) -> CGFloat {
+        isWide ? wideContainerMaxWidth : compactReadableMaxWidth
+    }
 }
 
 /// Layout metrics supplied to `DuoAdaptiveSplitPane` children so full-screen meditation and
 /// breathwork players scale cleanly across folded iPhone Duo (`466×678`), landscape (`678×466`),
-/// unfolded inner displays (`669×951` / `951×669`), and half-folded hinge postures.
+/// unfolded inner displays (`669×951` / `951×669`), half-folded hinge postures, and iPad 13-inch.
 struct DuoPaneLayoutMetrics: Equatable, Sendable {
     let availableSize: CGSize
     let isLandscape: Bool
     let isCompactHeight: Bool
     let isHingeSplit: Bool
 
+    var isLargeCanvas: Bool {
+        min(availableSize.width, availableSize.height) >= 720
+    }
+
     var centerpieceScale: CGFloat {
+        if isLargeCanvas {
+            return isLandscape ? 1.24 : 1.42
+        }
         if isHingeSplit || isLandscape {
             return min(1.0, max(0.60, (availableSize.height - 96) / 250))
         }
@@ -309,31 +345,37 @@ struct DuoAdaptiveSplitPane<Primary: View, Secondary: View>: View {
                     }
                     .arrangementViewStyle(.split)
                 } else if isLandscape {
-                    HStack(alignment: .center, spacing: 14) {
+                    HStack(alignment: .center, spacing: metrics.isLargeCanvas ? 32 : 14) {
                         primary(metrics)
                             .frame(maxWidth: .infinity, maxHeight: .infinity)
 
                         ScrollView(showsIndicators: false) {
-                            VStack(spacing: 10) {
+                            VStack(spacing: metrics.isLargeCanvas ? 16 : 10) {
                                 Spacer(minLength: 0)
                                 secondary(metrics)
                                 Spacer(minLength: 0)
                             }
-                            .frame(maxWidth: 460)
+                            .frame(maxWidth: metrics.isLargeCanvas ? 520 : 460)
                             .frame(maxWidth: .infinity, minHeight: max(0, size.height - 8))
                         }
                         .scrollBounceBehavior(.basedOnSize)
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
                     }
-                    .duoReadableContainer(maxWidth: 920)
+                    .duoReadableContainer(maxWidth: metrics.isLargeCanvas ? 1160 : 920)
                 } else {
                     ScrollView(showsIndicators: false) {
-                        VStack(spacing: isCompactHeight ? 8 : 12) {
+                        VStack(spacing: metrics.isLargeCanvas ? 24 : (isCompactHeight ? 8 : 12)) {
+                            if metrics.isLargeCanvas {
+                                Spacer(minLength: 24)
+                            }
                             primary(metrics)
                             Spacer(minLength: 4)
                             secondary(metrics)
+                            if metrics.isLargeCanvas {
+                                Spacer(minLength: 24)
+                            }
                         }
-                        .duoReadableContainer(maxWidth: 620)
+                        .duoReadableContainer(maxWidth: metrics.isLargeCanvas ? 720 : 620)
                         .frame(minHeight: size.height)
                     }
                     .scrollBounceBehavior(.basedOnSize)
