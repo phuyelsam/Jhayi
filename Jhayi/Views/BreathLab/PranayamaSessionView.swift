@@ -139,13 +139,14 @@ struct PranayamaSessionView: View {
                 }
             }
             .padding(20)
+            .duoReadableContainer()
         }
     }
 
     // MARK: - Intro View (Intro Audio Finishes Before Step 1 Begins — Fixes B18)
 
     private var introView: some View {
-        VStack(spacing: 20) {
+        VStack(spacing: 0) {
             HStack {
                 Button { onCancel() } label: {
                     Image(systemName: "xmark")
@@ -169,35 +170,47 @@ struct PranayamaSessionView: View {
             }
             .padding(.horizontal, 18)
             .padding(.top, 10)
+            .duoReadableContainer()
 
-            Spacer()
+            GeometryReader { proxy in
+                ScrollView(showsIndicators: false) {
+                    VStack(spacing: 16) {
+                        Spacer(minLength: 12)
 
-            ZennyMascotView(mood: .meditating, size: 120, showCloud: true)
+                        ZennyMascotView(mood: .meditating, size: proxy.size.height < 480 ? 84 : 116, showCloud: true)
 
-            Text("Preparing: \(practice.title)")
-                .font(ZenTheme.font(.title2, weight: .bold))
-                .foregroundStyle(ZenTheme.inkPrimary)
-                .accessibilityAddTraits(.isHeader)
+                        Text("Preparing: \(practice.title)")
+                            .font(ZenTheme.font(.title2, weight: .bold))
+                            .foregroundStyle(ZenTheme.inkPrimary)
+                            .multilineTextAlignment(.center)
+                            .accessibilityAddTraits(.isHeader)
 
-            Text(practice.preSitGuidance)
-                .font(ZenTheme.font(.body, weight: .medium))
-                .foregroundStyle(ZenTheme.inkSecondary)
-                .multilineTextAlignment(.center)
-                .padding(.horizontal, 26)
+                        Text(practice.preSitGuidance)
+                            .font(ZenTheme.font(.body, weight: .medium))
+                            .foregroundStyle(ZenTheme.inkSecondary)
+                            .multilineTextAlignment(.center)
+                            .padding(.horizontal, 26)
 
-            Text("Round 1 begins automatically after this brief introduction.")
-                .font(ZenTheme.font(.caption, weight: .semibold))
-                .foregroundStyle(ZenTheme.inkMuted)
+                        Text("Round 1 begins automatically after this brief introduction.")
+                            .font(ZenTheme.font(.caption, weight: .semibold))
+                            .foregroundStyle(ZenTheme.inkMuted)
+                            .multilineTextAlignment(.center)
 
-            Spacer()
+                        Spacer(minLength: 12)
 
-            ZenPrimaryButton(title: "Start Now", systemImage: "play.fill") {
-                introAutoAdvanceTask?.cancel()
-                soundscapeEngine.narrationEngine.stop()
-                startFirstRound()
+                        ZenPrimaryButton(title: "Start Now", systemImage: "play.fill") {
+                            introAutoAdvanceTask?.cancel()
+                            soundscapeEngine.narrationEngine.stop()
+                            startFirstRound()
+                        }
+                        .padding(.horizontal, 20)
+                        .padding(.bottom, 18)
+                    }
+                    .duoReadableContainer(maxWidth: 580)
+                    .frame(minHeight: proxy.size.height)
+                }
+                .scrollBounceBehavior(.basedOnSize)
             }
-            .padding(.horizontal, 20)
-            .padding(.bottom, 18)
         }
     }
 
@@ -209,7 +222,7 @@ struct PranayamaSessionView: View {
             let stepElapsed = currentStepElapsed(at: now)
             let stepRemaining = max(1, Int(ceil(TimeInterval(currentStep.durationSeconds) - stepElapsed)))
 
-            VStack(spacing: 14) {
+            VStack(spacing: 6) {
                 // Top bar
                 HStack {
                     Button { onCancel() } label: {
@@ -249,106 +262,116 @@ struct PranayamaSessionView: View {
                 }
                 .padding(.horizontal, 18)
                 .padding(.top, 8)
+                .duoReadableContainer(maxWidth: 920)
 
-                // Phase Label + Countdown
-                VStack(spacing: 4) {
-                    Text(isPaused ? "Paused" : "\(currentStep.label) · \(stepRemaining)s")
-                        .font(ZenTheme.font(.title, weight: .bold))
-                        .foregroundStyle(ZenTheme.inkPrimary)
-                        .monospacedDigit()
-                        .accessibilityAddTraits(.updatesFrequently)
+                DuoAdaptiveSplitPane { metrics in
+                    let auraSize = 250 * metrics.centerpieceScale
+                    let ringSize = 192 * metrics.centerpieceScale
+                    let mascotSize = 124 * metrics.centerpieceScale
 
-                    Text(currentStep.instruction)
-                        .font(ZenTheme.font(.subheadline, weight: .medium))
-                        .foregroundStyle(ZenTheme.inkSecondary)
-                        .multilineTextAlignment(.center)
-                        .padding(.horizontal, 24)
-                }
+                    VStack(spacing: metrics.isCompactHeight || metrics.isLandscape ? 8 : 12) {
+                        // Phase Label + Countdown
+                        VStack(spacing: 4) {
+                            Text(isPaused ? "Paused" : "\(currentStep.label) · \(stepRemaining)s")
+                                .font(ZenTheme.font(metrics.isCompactHeight ? .title2 : .title, weight: .bold))
+                                .foregroundStyle(ZenTheme.inkPrimary)
+                                .monospacedDigit()
+                                .accessibilityAddTraits(.updatesFrequently)
 
-                // Nostril or Hum Indicator
-                if practice.id == "nadi-shodhana" {
-                    HStack(spacing: 14) {
-                        nostrilBadge(title: "LEFT NOSTRIL", active: currentStep.nostril == .left)
-                        Image(systemName: "arrow.left.arrow.right")
-                            .font(ZenTheme.font(.caption, weight: .bold))
-                            .foregroundStyle(ZenTheme.inkSecondary)
-                            .accessibilityHidden(true)
-                        nostrilBadge(title: "RIGHT NOSTRIL", active: currentStep.nostril == .right)
-                    }
-                } else if currentStep.isHumming {
-                    Label("Soft Bhramari Hum Active", systemImage: "waveform")
-                        .font(ZenTheme.font(.caption, weight: .bold))
-                        .foregroundStyle(accentColor)
-                        .padding(.horizontal, 12)
-                        .padding(.vertical, 6)
-                        .background(Capsule().fill(accentColor.opacity(0.14)))
-                }
+                            Text(currentStep.instruction)
+                                .font(ZenTheme.font(.subheadline, weight: .medium))
+                                .foregroundStyle(ZenTheme.inkSecondary)
+                                .multilineTextAlignment(.center)
+                                .padding(.horizontal, 20)
+                        }
 
-                // Visual Breath Centerpiece
-                ZStack {
-                    let norm = max(0.0, min(1.0, (Double(breathScale) - 0.86) / 0.40))
-                    BreathAuroraView(
-                        breathIntensity: norm,
-                        isHolding: isHoldingSync || currentStep.isHumming,
-                        stage: practice.isHighEnergy ? .firstJhana : .foundation,
-                        isDeepSitMode: false
-                    )
-                    .frame(width: 260, height: 260)
+                        // Nostril or Hum Indicator
+                        if practice.id == "nadi-shodhana" {
+                            HStack(spacing: 14) {
+                                nostrilBadge(title: "LEFT NOSTRIL", active: currentStep.nostril == .left)
+                                Image(systemName: "arrow.left.arrow.right")
+                                    .font(ZenTheme.font(.caption, weight: .bold))
+                                    .foregroundStyle(ZenTheme.inkSecondary)
+                                    .accessibilityHidden(true)
+                                nostrilBadge(title: "RIGHT NOSTRIL", active: currentStep.nostril == .right)
+                            }
+                        } else if currentStep.isHumming {
+                            Label("Soft Bhramari Hum Active", systemImage: "waveform")
+                                .font(ZenTheme.font(.caption, weight: .bold))
+                                .foregroundStyle(accentColor)
+                                .padding(.horizontal, 12)
+                                .padding(.vertical, 6)
+                                .background(Capsule().fill(accentColor.opacity(0.14)))
+                        }
 
-                    Circle()
-                        .stroke(accentColor.opacity(0.45), lineWidth: 3)
-                        .frame(width: 200, height: 200)
-                        .scaleEffect(reduceMotion ? 1.0 : breathScale)
-                        .animation(reduceMotion ? nil : .easeInOut(duration: Double(max(1, currentStep.durationSeconds))), value: breathScale)
-                        .accessibilityHidden(true)
+                        // Visual Breath Centerpiece
+                        ZStack {
+                            let norm = max(0.0, min(1.0, (Double(breathScale) - 0.86) / 0.40))
+                            BreathAuroraView(
+                                breathIntensity: norm,
+                                isHolding: isHoldingSync || currentStep.isHumming,
+                                stage: practice.isHighEnergy ? .firstJhana : .foundation,
+                                isDeepSitMode: false
+                            )
+                            .frame(width: auraSize, height: auraSize)
 
-                    ZennyMascotView(
-                        mood: .meditating,
-                        breathScale: breathScale,
-                        size: 130,
-                        showCloud: true,
-                        stage: .foundation
-                    )
-                }
-                .frame(maxHeight: 250)
+                            Circle()
+                                .stroke(accentColor.opacity(0.45), lineWidth: 3)
+                                .frame(width: ringSize, height: ringSize)
+                                .scaleEffect(reduceMotion ? 1.0 : breathScale)
+                                .animation(reduceMotion ? nil : .easeInOut(duration: Double(max(1, currentStep.durationSeconds))), value: breathScale)
+                                .accessibilityHidden(true)
 
-                if let safety = practice.safetyNotice {
-                    Text(safety)
-                        .font(ZenTheme.font(.caption2, weight: .medium))
-                        .foregroundStyle(ZenTheme.inkSecondary)
-                        .multilineTextAlignment(.center)
-                        .padding(.horizontal, 22)
-                }
-
-                Spacer(minLength: 4)
-
-                // Pause + Tactile Hold Sync
-                HStack(spacing: 12) {
-                    ZenPrimaryButton(
-                        title: isPaused ? "Resume" : "Pause",
-                        color: ZenTheme.subtleSurface,
-                        bevelColor: ZenTheme.cardBorder,
-                        textColor: ZenTheme.inkPrimary,
-                        borderColor: ZenTheme.cardBorder
-                    ) {
-                        togglePause(at: now)
-                    }
-
-                    HoldToBreatheButton(
-                        title: isHoldingSync ? "In Rhythm" : "Feel Breath",
-                        isHolding: $isHoldingSync
-                    ) { holding in
-                        if holding {
-                            hapticEngine.playBreathPhase(
-                                isInhale: currentStep.isInhale,
-                                isHold: currentStep.isHold,
-                                duration: TimeInterval(max(1, stepRemaining))
+                            ZennyMascotView(
+                                mood: .meditating,
+                                breathScale: breathScale,
+                                size: mascotSize,
+                                showCloud: true,
+                                stage: .foundation
                             )
                         }
+                        .frame(maxHeight: auraSize)
+                    }
+                    .padding(.vertical, 4)
+                } secondary: { _ in
+                    VStack(spacing: 12) {
+                        if let safety = practice.safetyNotice {
+                            Text(safety)
+                                .font(ZenTheme.font(.caption2, weight: .medium))
+                                .foregroundStyle(ZenTheme.inkSecondary)
+                                .multilineTextAlignment(.center)
+                                .padding(.horizontal, 22)
+                        }
+
+                        // Pause + Tactile Hold Sync
+                        HStack(spacing: 12) {
+                            ZenPrimaryButton(
+                                title: isPaused ? "Resume" : "Pause",
+                                color: ZenTheme.subtleSurface,
+                                bevelColor: ZenTheme.cardBorder,
+                                textColor: ZenTheme.inkPrimary,
+                                borderColor: ZenTheme.cardBorder
+                            ) {
+                                togglePause(at: now)
+                            }
+
+                            HoldToBreatheButton(
+                                title: isHoldingSync ? "In Rhythm" : "Feel Breath",
+                                isHolding: $isHoldingSync
+                            ) { holding in
+                                if holding {
+                                    hapticEngine.playBreathPhase(
+                                        isInhale: currentStep.isInhale,
+                                        isHold: currentStep.isHold,
+                                        duration: TimeInterval(max(1, stepRemaining))
+                                    )
+                                }
+                            }
+                        }
+                        .padding(.horizontal, 18)
+                        .padding(.bottom, 14)
                     }
                 }
-                .padding(.horizontal, 18)
-                .padding(.bottom, 14)
             }
             .onChange(of: now) { _, tickTime in
                 guard !isPaused else { return }
@@ -374,51 +397,59 @@ struct PranayamaSessionView: View {
     // MARK: - Finished View (Per-Practice Completion Text — Fixes B17)
 
     private var finishedView: some View {
-        VStack(spacing: 18) {
-            Spacer()
-            ZennyMascotView(mood: .idle, size: 118)
+        GeometryReader { proxy in
+            ScrollView(showsIndicators: false) {
+                VStack(spacing: 16) {
+                    Spacer(minLength: 14)
+                    ZennyMascotView(mood: .idle, size: proxy.size.height < 520 ? 86 : 114)
 
-            Text(completedRounds > 0 ? "\(practice.title) Complete" : "\(practice.title) Ended Early")
-                .font(ZenTheme.font(.title2, weight: .bold))
-                .foregroundStyle(ZenTheme.inkPrimary)
-                .accessibilityAddTraits(.isHeader)
+                    Text(completedRounds > 0 ? "\(practice.title) Complete" : "\(practice.title) Ended Early")
+                        .font(ZenTheme.font(.title2, weight: .bold))
+                        .foregroundStyle(ZenTheme.inkPrimary)
+                        .multilineTextAlignment(.center)
+                        .accessibilityAddTraits(.isHeader)
 
-            Text(completedRounds > 0
-                 ? practice.completionMessage
-                 : "Even a brief pause with the breath settles the mind. Complete at least one round whenever you’d like a fuller warm-up.")
-                .font(ZenTheme.font(.body, weight: .medium))
-                .foregroundStyle(ZenTheme.inkSecondary)
-                .multilineTextAlignment(.center)
-                .padding(.horizontal, 26)
+                    Text(completedRounds > 0
+                         ? practice.completionMessage
+                         : "Even a brief pause with the breath settles the mind. Complete at least one round whenever you’d like a fuller warm-up.")
+                        .font(ZenTheme.font(.body, weight: .medium))
+                        .foregroundStyle(ZenTheme.inkSecondary)
+                        .multilineTextAlignment(.center)
+                        .padding(.horizontal, 26)
 
-            Text("Completed \(completedRounds) of \(plannedRounds) round\(plannedRounds == 1 ? "" : "s")")
-                .font(ZenTheme.font(.caption, weight: .bold))
-                .foregroundStyle(ZenTheme.inkMuted)
+                    Text("Completed \(completedRounds) of \(plannedRounds) round\(plannedRounds == 1 ? "" : "s")")
+                        .font(ZenTheme.font(.caption, weight: .bold))
+                        .foregroundStyle(ZenTheme.inkMuted)
 
-            Spacer()
+                    Spacer(minLength: 14)
 
-            VStack(spacing: 12) {
-                if let onChainIntoJhanaSit {
-                    ZenPrimaryButton(
-                        title: "Flow Into Eyes-Closed Sit",
-                        systemImage: "moon.stars.fill"
-                    ) {
-                        onChainIntoJhanaSit()
+                    VStack(spacing: 12) {
+                        if let onChainIntoJhanaSit {
+                            ZenPrimaryButton(
+                                title: "Flow Into Eyes-Closed Sit",
+                                systemImage: "moon.stars.fill"
+                            ) {
+                                onChainIntoJhanaSit()
+                            }
+                        }
+
+                        ZenPrimaryButton(
+                            title: "Done for Now",
+                            color: ZenTheme.subtleSurface,
+                            bevelColor: ZenTheme.cardBorder,
+                            textColor: ZenTheme.inkPrimary,
+                            borderColor: ZenTheme.cardBorder
+                        ) {
+                            onComplete()
+                        }
                     }
+                    .padding(.horizontal, 20)
+                    .padding(.bottom, 18)
                 }
-
-                ZenPrimaryButton(
-                    title: "Done for Now",
-                    color: ZenTheme.subtleSurface,
-                    bevelColor: ZenTheme.cardBorder,
-                    textColor: ZenTheme.inkPrimary,
-                    borderColor: ZenTheme.cardBorder
-                ) {
-                    onComplete()
-                }
+                .duoReadableContainer(maxWidth: 580)
+                .frame(minHeight: proxy.size.height)
             }
-            .padding(.horizontal, 20)
-            .padding(.bottom, 18)
+            .scrollBounceBehavior(.basedOnSize)
         }
     }
 

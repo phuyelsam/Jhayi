@@ -68,6 +68,7 @@ struct PathHomeView: View {
                     .padding(.horizontal, 16)
                     .padding(.top, 12)
                     .padding(.bottom, 28)
+                    .duoReadableContainer()
                 }
             }
         }
@@ -115,6 +116,7 @@ struct PathHomeView: View {
                             }
                         )
                         .padding(18)
+                        .duoReadableContainer()
                     }
                     .background(ZenTheme.parchmentBg.ignoresSafeArea())
                     .navigationTitle("Stage \(spec.stage.rawValue): \(spec.stage.shortTitle)")
@@ -186,8 +188,14 @@ struct PathHomeView: View {
         }
         .padding(.horizontal, 12)
         .padding(.vertical, 8)
+        .duoReadableContainer()
         .background(ZenTheme.parchmentBg)
-        .overlay(alignment: .bottom) { Divider().overlay(ZenTheme.cardBorder) }
+        .overlay(alignment: .bottom) {
+            Divider()
+                .overlay(ZenTheme.cardBorder)
+                .padding(.horizontal, 16)
+                .duoReadableContainer()
+        }
     }
 
     private var profileHeaderButton: some View {
@@ -533,6 +541,7 @@ private struct LineagePickerSheet: View {
                         }
                     }
                     .padding(18)
+                    .duoReadableContainer()
                 }
 
                 VStack(spacing: 0) {
@@ -544,6 +553,7 @@ private struct LineagePickerSheet: View {
                     .padding(.horizontal, 18)
                     .padding(.top, 12)
                     .padding(.bottom, 16)
+                    .duoReadableContainer()
                 }
                 .background(ZenTheme.parchmentBg.ignoresSafeArea(edges: .bottom))
             }

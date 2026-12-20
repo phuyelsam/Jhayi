@@ -2,7 +2,7 @@ import SwiftData
 import SwiftUI
 
 struct PersistentStoreBootstrap {
-    let container: ModelContainer
+    let container: ModelContainer?
     let recoveryNotice: String?
 
     static func makeContainer(arguments: [String] = ProcessInfo.processInfo.arguments) -> PersistentStoreBootstrap {
@@ -53,10 +53,16 @@ struct PersistentStoreBootstrap {
                     )
                 }
                 let inMemoryConfig = ModelConfiguration(schema: schema, isStoredInMemoryOnly: true)
-                let inMemory = try! ModelContainer(for: schema, configurations: [inMemoryConfig])
+                if let inMemory = try? ModelContainer(for: schema, configurations: [inMemoryConfig]) {
+                    return PersistentStoreBootstrap(
+                        container: inMemory,
+                        recoveryNotice: "Jhayi could not access persistent storage on this device. Sits recorded in this session may not persist until storage space is freed."
+                    )
+                }
+                ZenLogger.persistence.fault("In-memory SwiftData fallback also failed.")
                 return PersistentStoreBootstrap(
-                    container: inMemory,
-                    recoveryNotice: "Jhayi could not access persistent storage on this device. Sits recorded in this session may not persist until storage space is freed."
+                    container: nil,
+                    recoveryNotice: "Jhayi could not initialize storage on this device. Please free some storage space in iOS Settings and reopen the app."
                 )
             }
         }
@@ -92,15 +98,44 @@ struct JhayiApp: App {
         self.bootstrap = PersistentStoreBootstrap.makeContainer()
         ZenMetricsManager.shared.start()
         #if DEBUG
-        let ctx = ModelContext(bootstrap.container)
-        ZenGameEngine.seedDemoDataIfRequested(context: ctx)
+        if let container = bootstrap.container {
+            let ctx = ModelContext(container)
+            ZenGameEngine.seedDemoDataIfRequested(context: ctx)
+        }
         #endif
     }
 
     var body: some Scene {
         WindowGroup {
-            RootTabView(storageRecoveryNotice: bootstrap.recoveryNotice)
+            if let container = bootstrap.container {
+                RootTabView(storageRecoveryNotice: bootstrap.recoveryNotice)
+                    .modelContainer(container)
+            } else {
+                StorageUnavailableView(message: bootstrap.recoveryNotice)
+            }
         }
-        .modelContainer(bootstrap.container)
+    }
+}
+
+private struct StorageUnavailableView: View {
+    let message: String?
+
+    var body: some View {
+        ZStack {
+            ZenTheme.parchmentBg.ignoresSafeArea()
+            VStack(spacing: 16) {
+                ZennyMascotView(mood: .idle, size: 96)
+                Text("Storage Temporarily Unavailable")
+                    .font(ZenTheme.font(.title3, weight: .bold))
+                    .foregroundStyle(ZenTheme.inkPrimary)
+                    .multilineTextAlignment(.center)
+                Text(message ?? "Jhayi could not open local storage. Please free some device storage and reopen the app.")
+                    .font(ZenTheme.font(.body, weight: .medium))
+                    .foregroundStyle(ZenTheme.inkSecondary)
+                    .multilineTextAlignment(.center)
+            }
+            .padding(24)
+            .frame(maxWidth: 480)
+        }
     }
 }

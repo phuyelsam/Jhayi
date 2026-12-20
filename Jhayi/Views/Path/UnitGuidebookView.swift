@@ -227,6 +227,7 @@ struct UnitGuidebookView: View {
                     ZenPrimaryButton(title: "Back to Path") { dismiss() }
                 }
                 .padding(18)
+                .duoReadableContainer()
             }
             .background(ZenTheme.parchmentBg.ignoresSafeArea())
             .navigationTitle("Stage \(curriculum.stage.rawValue) Guide")

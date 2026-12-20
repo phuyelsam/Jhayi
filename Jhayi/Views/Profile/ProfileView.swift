@@ -537,6 +537,7 @@ struct ProfileView: View {
                 }
                 .padding(18)
                 .padding(.bottom, 24)
+                .duoReadableContainer()
             }
             .background(ZenTheme.parchmentBg.ignoresSafeArea())
             .navigationTitle("Profile")
@@ -730,6 +731,7 @@ private struct PrivacyPolicySheet: View {
                     )
                 }
                 .padding(20)
+                .duoReadableContainer()
             }
             .background(ZenTheme.parchmentBg.ignoresSafeArea())
             .navigationTitle("Privacy Policy")
@@ -819,6 +821,7 @@ private struct AboutJhayiSheet: View {
                     }
                 }
                 .padding(20)
+                .duoReadableContainer()
             }
             .background(ZenTheme.parchmentBg.ignoresSafeArea())
             .navigationTitle("About")

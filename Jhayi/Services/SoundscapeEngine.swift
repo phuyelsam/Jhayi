@@ -393,17 +393,7 @@ final class SoundscapeEngine {
 
             let hwRate = session.sampleRate > 0 ? session.sampleRate : 48_000.0
             if abs(hwRate - activeSampleRate) > 1.0 {
-                activeSampleRate = hwRate
-                bells = nil
-                if isGraphConfigured && abs(hwRate - graphSampleRate) > 1.0 {
-                    // Rebuild graph at the new hardware sample rate so all node formats match strictly
-                    if engine.isRunning { engine.stop() }
-                    engine.reset()
-                    ambientSourceNode = nil
-                    isGraphConfigured = false
-                    lastNarrationFormat = nil
-                }
-                preRenderBellsInBackground(sampleRate: hwRate)
+                rebuildEngineForSampleRate(hwRate)
             }
 
             configureVoiceProcessing(enabled: micEnabled)
@@ -539,6 +529,26 @@ final class SoundscapeEngine {
         chimeMixer.outputVolume = voiceVol
         voiceMixer.outputVolume = voiceVol
         isGraphConfigured = true
+    }
+
+    private func rebuildEngineForSampleRate(_ newRate: Double) {
+        activeSampleRate = newRate
+        bells = nil
+        if isGraphConfigured && abs(newRate - graphSampleRate) > 1.0 {
+            if engine.isRunning { engine.stop() }
+            removeMicTap()
+            engine = AVAudioEngine()
+            ambientMixer = AVAudioMixerNode()
+            chimeMixer = AVAudioMixerNode()
+            voiceMixer = AVAudioMixerNode()
+            chimePlayer = AVAudioPlayerNode()
+            narrationPlayer = AVAudioPlayerNode()
+            ambientSourceNode = nil
+            isGraphConfigured = false
+            isVoiceProcessingActive = false
+            lastNarrationFormat = nil
+        }
+        preRenderBellsInBackground(sampleRate: newRate)
     }
 
     private func rebuildGraphAfterMediaReset() {
@@ -1088,6 +1098,10 @@ final class SoundscapeEngine {
             Task { @MainActor [weak self] in
                 guard let self else { return }
                 ZenLogger.audio.info("AVAudioEngine configuration changed")
+                let hwRate = AVAudioSession.sharedInstance().sampleRate
+                if hwRate > 0 && abs(hwRate - self.graphSampleRate) > 1.0 {
+                    self.rebuildEngineForSampleRate(hwRate)
+                }
                 if self.isSessionConfiguredForSit && (self.currentSoundscape != .silence || self.isMicCaptureActive) {
                     self.ensureEngineRunning()
                 }

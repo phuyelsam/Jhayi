@@ -137,7 +137,7 @@ struct ActiveSessionFlowView: View {
         }
         .sheet(isPresented: $showAudioMixer) {
             CushionAudioMixerSheet(soundscapeEngine: soundscapeEngine, profile: profile)
-                .presentationDetents([.medium])
+                .presentationDetents([.medium, .large])
                 .presentationDragIndicator(.visible)
         }
         .sheet(isPresented: $showWhisperGuide) {
@@ -231,7 +231,7 @@ struct ActiveSessionFlowView: View {
     }
 
     private func sanctuaryControlsView(elapsed: Int, remaining: Int, isPaused: Bool) -> some View {
-        VStack(spacing: 14) {
+        VStack(spacing: 6) {
             // Top bar
             HStack(spacing: 12) {
                 Button {
@@ -271,251 +271,277 @@ struct ActiveSessionFlowView: View {
             }
             .padding(.horizontal, 18)
             .padding(.top, 10)
+            .duoReadableContainer(maxWidth: 920)
 
-            // Wall-clock timer display
-            VStack(spacing: 4) {
-                Text(config.emergencePracticeMode
-                     ? DurationFormatter.clockString(seconds: elapsed)
-                     : DurationFormatter.clockString(seconds: remaining))
-                    .font(.system(.largeTitle, design: .rounded).weight(.bold))
-                    .monospacedDigit()
-                    .foregroundStyle(ZenTheme.sitTextPrimary)
-                    .accessibilityLabel(config.emergencePracticeMode ? "Time elapsed" : "Time remaining")
-                    .accessibilityValue(DurationFormatter.honestShort(seconds: config.emergencePracticeMode ? elapsed : remaining))
-                    .accessibilityAddTraits(.updatesFrequently)
+            DuoAdaptiveSplitPane { metrics in
+                let auraSize = 232 * metrics.centerpieceScale
+                let mascotSize = 118 * metrics.centerpieceScale
 
-                Text(isPaused
-                     ? "Sit Paused — Rest Gently"
-                     : (config.emergencePracticeMode ? "Vuṭṭhāna Practice · Target \(config.durationMinutes)m" : "Eyes Closed · Hands-Free Stillness"))
-                    .font(ZenTheme.font(.footnote, weight: .semibold))
-                    .foregroundStyle(ZenTheme.sitTextSecondary)
-            }
-
-            // Pending Voice Confirmation Safety Banner (§8.2 #5)
-            if let pending = controller.pendingConfirmation {
-                HStack(spacing: 10) {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(pending == .finish ? "Finish this sit?" : "Pause this sit?")
-                            .font(ZenTheme.font(.subheadline, weight: .bold))
+                VStack(spacing: metrics.isCompactHeight || metrics.isLandscape ? 6 : 10) {
+                    // Wall-clock timer display
+                    VStack(spacing: 3) {
+                        Text(config.emergencePracticeMode
+                             ? DurationFormatter.clockString(seconds: elapsed)
+                             : DurationFormatter.clockString(seconds: remaining))
+                            .font(.system(.largeTitle, design: .rounded).weight(.bold))
+                            .monospacedDigit()
                             .foregroundStyle(ZenTheme.sitTextPrimary)
-                        Text("Say “yes” or tap Confirm — stays active if silent.")
-                            .font(ZenTheme.font(.caption, weight: .medium))
+                            .accessibilityLabel(config.emergencePracticeMode ? "Time elapsed" : "Time remaining")
+                            .accessibilityValue(DurationFormatter.honestShort(seconds: config.emergencePracticeMode ? elapsed : remaining))
+                            .accessibilityAddTraits(.updatesFrequently)
+
+                        Text(isPaused
+                             ? "Sit Paused — Rest Gently"
+                             : (config.emergencePracticeMode ? "Vuṭṭhāna Practice · Target \(config.durationMinutes)m" : "Eyes Closed · Hands-Free Stillness"))
+                            .font(ZenTheme.font(.footnote, weight: .semibold))
                             .foregroundStyle(ZenTheme.sitTextSecondary)
+                            .multilineTextAlignment(.center)
                     }
-                    Spacer()
-                    Button("Confirm") { controller.executePendingConfirmation() }
-                        .font(ZenTheme.font(.caption, weight: .bold))
-                        .foregroundStyle(.white)
-                        .padding(.horizontal, 12)
-                        .frame(minHeight: 44)
-                        .background(Capsule().fill(ZenTheme.primaryAction).padding(.vertical, 5))
-                        .contentShape(Rectangle())
-                    Button("Cancel") { controller.cancelPendingConfirmation(announce: true) }
-                        .font(ZenTheme.font(.caption, weight: .bold))
-                        .foregroundStyle(ZenTheme.sitTextPrimary)
-                        .padding(.horizontal, 10)
-                        .frame(minHeight: 44)
-                        .background(Capsule().fill(ZenTheme.sitBorder).padding(.vertical, 5))
-                        .contentShape(Rectangle())
-                }
-                .padding(12)
-                .background(RoundedRectangle(cornerRadius: 14).fill(ZenTheme.sitCard).overlay(RoundedRectangle(cornerRadius: 14).stroke(ZenTheme.lotusGold, lineWidth: 1.5)))
-                .padding(.horizontal, 18)
-            }
 
-            // Centerpiece Aura + Zenny
-            ZStack {
-                BreathAuroraView(
-                    breathIntensity: 0.55,
-                    isHolding: controller.voiceListener.inputAudioLevel > 0.12,
-                    stage: config.stage.visualStage,
-                    isDeepSitMode: true
-                )
-                .frame(width: 240, height: 240)
-
-                ZennyMascotView(
-                    mood: isPaused ? .idle : .meditating,
-                    breathScale: 1.04,
-                    size: 122,
-                    showCloud: true,
-                    stage: config.stage.visualStage
-                )
-                .opacity(0.84)
-            }
-            .frame(maxHeight: 220)
-
-            // Private On-Device Voice Status Card
-            VStack(spacing: 8) {
-                HStack(spacing: 10) {
+                    // Centerpiece Aura + Zenny
                     ZStack {
-                        Circle()
-                            .fill(micIndicatorColor.opacity(0.22))
-                            .frame(width: 36, height: 36)
-                            .scaleEffect(1.0 + CGFloat(controller.voiceListener.inputAudioLevel * 0.30))
-                        Image(systemName: controller.isMicEnabled ? (controller.voiceListener.isMicGatedForOutput ? "speaker.wave.2.fill" : "mic.fill") : "mic.slash.fill")
-                            .font(ZenTheme.font(.subheadline, weight: .bold))
-                            .foregroundStyle(micIndicatorColor)
-                            .accessibilityHidden(true)
-                    }
+                        BreathAuroraView(
+                            breathIntensity: 0.55,
+                            isHolding: controller.voiceListener.inputAudioLevel > 0.12,
+                            stage: config.stage.visualStage,
+                            isDeepSitMode: true
+                        )
+                        .frame(width: auraSize, height: auraSize)
 
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(micStatusTitle)
-                            .font(ZenTheme.font(.footnote, weight: .bold))
-                            .foregroundStyle(ZenTheme.sitTextPrimary)
-                        Text(micStatusSubtitle)
-                            .font(ZenTheme.font(.caption, weight: .medium))
-                            .foregroundStyle(ZenTheme.sitTextSecondary)
-                            .fixedSize(horizontal: false, vertical: true)
+                        ZennyMascotView(
+                            mood: isPaused ? .idle : .meditating,
+                            breathScale: 1.04,
+                            size: mascotSize,
+                            showCloud: true,
+                            stage: config.stage.visualStage
+                        )
+                        .opacity(0.84)
                     }
-
-                    Spacer(minLength: 4)
-
-                    Button {
-                        controller.registerUserInteraction()
-                        controller.toggleMic()
-                    } label: {
-                        Text(controller.isMicEnabled ? "Mute" : "Listen")
-                            .font(ZenTheme.font(.caption, weight: .bold))
-                            .foregroundStyle(controller.isMicEnabled ? ZenTheme.sitTextPrimary : .white)
-                            .padding(.horizontal, 14)
-                            .frame(minHeight: 44)
-                            .background(Capsule().fill(controller.isMicEnabled ? ZenTheme.sitBorder : ZenTheme.primaryAction).padding(.vertical, 5))
-                            .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
-                    .disabled(!controller.voiceListener.isOnDeviceAvailable && !controller.voiceListener.isSimulatorEnvironment && !controller.isMicEnabled)
+                    .frame(maxHeight: auraSize)
                 }
+                .padding(.vertical, 2)
+            } secondary: { metrics in
+                VStack(spacing: metrics.isLandscape ? 8 : (metrics.isCompactHeight ? 10 : 13)) {
+                    // Pending Voice Confirmation Safety Banner (§8.2 #5)
+                    if let pending = controller.pendingConfirmation {
+                        HStack(spacing: 10) {
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(pending == .finish ? "Finish this sit?" : "Pause this sit?")
+                                    .font(ZenTheme.font(.subheadline, weight: .bold))
+                                    .foregroundStyle(ZenTheme.sitTextPrimary)
+                                Text("Say “yes” or tap Confirm — stays active if silent.")
+                                    .font(ZenTheme.font(.caption, weight: .medium))
+                                    .foregroundStyle(ZenTheme.sitTextSecondary)
+                            }
+                            Spacer()
+                            Button("Confirm") { controller.executePendingConfirmation() }
+                                .font(ZenTheme.font(.caption, weight: .bold))
+                                .foregroundStyle(.white)
+                                .padding(.horizontal, 12)
+                                .frame(minHeight: 44)
+                                .background(Capsule().fill(ZenTheme.primaryAction).padding(.vertical, 5))
+                                .contentShape(Rectangle())
+                            Button("Cancel") { controller.cancelPendingConfirmation(announce: true) }
+                                .font(ZenTheme.font(.caption, weight: .bold))
+                                .foregroundStyle(ZenTheme.sitTextPrimary)
+                                .padding(.horizontal, 10)
+                                .frame(minHeight: 44)
+                                .background(Capsule().fill(ZenTheme.sitBorder).padding(.vertical, 5))
+                                .contentShape(Rectangle())
+                        }
+                        .padding(12)
+                        .background(RoundedRectangle(cornerRadius: 14).fill(ZenTheme.sitCard).overlay(RoundedRectangle(cornerRadius: 14).stroke(ZenTheme.lotusGold, lineWidth: 1.5)))
+                        .padding(.horizontal, 18)
+                    }
 
-                Text("Whisper: “sleepy” · “restless” · “frustrated” · “craving” · “doubt” · “settled” · “how much time” · “help”")
-                    .font(ZenTheme.font(.caption2, weight: .semibold))
-                    .foregroundStyle(ZenTheme.sitTextSecondary)
-                    .multilineTextAlignment(.center)
+                    // Private On-Device Voice Status Card
+                    VStack(spacing: 8) {
+                        HStack(spacing: 10) {
+                            ZStack {
+                                Circle()
+                                    .fill(micIndicatorColor.opacity(0.22))
+                                    .frame(width: 36, height: 36)
+                                    .scaleEffect(1.0 + CGFloat(controller.voiceListener.inputAudioLevel * 0.30))
+                                Image(systemName: controller.isMicEnabled ? (controller.voiceListener.isMicGatedForOutput ? "speaker.wave.2.fill" : "mic.fill") : "mic.slash.fill")
+                                    .font(ZenTheme.font(.subheadline, weight: .bold))
+                                    .foregroundStyle(micIndicatorColor)
+                                    .accessibilityHidden(true)
+                            }
+
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(micStatusTitle)
+                                    .font(ZenTheme.font(.footnote, weight: .bold))
+                                    .foregroundStyle(ZenTheme.sitTextPrimary)
+                                Text(micStatusSubtitle)
+                                    .font(ZenTheme.font(.caption, weight: .medium))
+                                    .foregroundStyle(ZenTheme.sitTextSecondary)
+                                    .fixedSize(horizontal: false, vertical: true)
+                            }
+
+                            Spacer(minLength: 4)
+
+                            Button {
+                                controller.registerUserInteraction()
+                                controller.toggleMic()
+                            } label: {
+                                Text(controller.isMicEnabled ? "Mute" : "Listen")
+                                    .font(ZenTheme.font(.caption, weight: .bold))
+                                    .foregroundStyle(controller.isMicEnabled ? ZenTheme.sitTextPrimary : .white)
+                                    .padding(.horizontal, 14)
+                                    .frame(minHeight: 44)
+                                    .background(Capsule().fill(controller.isMicEnabled ? ZenTheme.sitBorder : ZenTheme.primaryAction).padding(.vertical, 5))
+                                    .contentShape(Rectangle())
+                            }
+                            .buttonStyle(.plain)
+                            .disabled(!controller.voiceListener.isOnDeviceAvailable && !controller.voiceListener.isSimulatorEnvironment && !controller.isMicEnabled)
+                        }
+
+                        if !metrics.isLandscape {
+                            Text("Whisper: “sleepy” · “restless” · “frustrated” · “craving” · “doubt” · “settled” · “how much time” · “help”")
+                                .font(ZenTheme.font(.caption2, weight: .semibold))
+                                .foregroundStyle(ZenTheme.sitTextSecondary)
+                                .multilineTextAlignment(.center)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                    }
+                    .padding(metrics.isLandscape ? 11 : 14)
+                    .background(
+                        RoundedRectangle(cornerRadius: 18, style: .continuous)
+                            .fill(ZenTheme.sitCard)
+                            .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).stroke(ZenTheme.sitBorder, lineWidth: 1.2))
+                    )
+                    .padding(.horizontal, 18)
+
+                    // Latest Guidance Banner (exact manifest text matching audio!)
+                    Text(controller.activeBannerMessage)
+                        .font(ZenTheme.font(.footnote, weight: .medium))
+                        .foregroundStyle(ZenTheme.sitTextPrimary.opacity(0.9))
+                        .multilineTextAlignment(.center)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(.horizontal, 24)
+                        .lineLimit(3)
+
+                    // Vasī Lab & Grounding Quick Strip
+                    HStack(spacing: 10) {
+                        if config.stage.usesCanonicalVasi && controller.timeToSettleSeconds == nil {
+                            Button {
+                                controller.registerUserInteraction()
+                                controller.markSettled()
+                            } label: {
+                                Label("Mark Settled", systemImage: "scope")
+                                    .font(ZenTheme.font(.caption, weight: .bold))
+                                    .foregroundStyle(ZenTheme.sitTextPrimary)
+                                    .padding(.horizontal, 14)
+                                    .frame(minHeight: 44)
+                                    .background(Capsule().fill(ZenTheme.sitCard).overlay(Capsule().stroke(ZenTheme.sitBorder, lineWidth: 1)).padding(.vertical, 4))
+                                    .contentShape(Rectangle())
+                            }
+                            .buttonStyle(.plain)
+                        }
+
+                        if config.emergencePracticeMode {
+                            Button {
+                                controller.completeEmergencePractice()
+                            } label: {
+                                Label("Emerge Now", systemImage: "sunrise.fill")
+                                    .font(ZenTheme.font(.caption, weight: .bold))
+                                    .foregroundStyle(.white)
+                                    .padding(.horizontal, 14)
+                                    .frame(minHeight: 44)
+                                    .background(Capsule().fill(ZenTheme.primaryAction).padding(.vertical, 4))
+                                    .contentShape(Rectangle())
+                            }
+                            .buttonStyle(.plain)
+                        }
+
+                        Button {
+                            controller.triggerGroundingSupport()
+                        } label: {
+                            Label("Need Grounding", systemImage: "hand.raised.fill")
+                                .font(ZenTheme.font(.caption, weight: .bold))
+                                .foregroundStyle(ZenTheme.sitTextPrimary)
+                                .padding(.horizontal, 14)
+                                .frame(minHeight: 44)
+                                .background(Capsule().fill(ZenTheme.sitCard).overlay(Capsule().stroke(ZenTheme.sitBorder, lineWidth: 1)).padding(.vertical, 4))
+                                .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+                    }
+
+                    // Bottom Controls
+                    HStack(spacing: 12) {
+                        ZenPrimaryButton(
+                            title: isPaused ? "Resume" : "Pause",
+                            color: ZenTheme.sitCard,
+                            bevelColor: Color.black.opacity(0.4),
+                            textColor: ZenTheme.sitTextPrimary,
+                            borderColor: ZenTheme.sitBorder
+                        ) {
+                            controller.registerUserInteraction()
+                            controller.togglePause()
+                        }
+
+                        ZenPrimaryButton(
+                            title: "Voice Guide",
+                            systemImage: "waveform.badge.mic",
+                            color: ZenTheme.primaryAction,
+                            bevelColor: ZenTheme.primaryBevel
+                        ) {
+                            controller.registerUserInteraction()
+                            showWhisperGuide = true
+                        }
+                    }
+                    .padding(.horizontal, 18)
+                    .padding(.bottom, metrics.isLandscape ? 6 : 14)
+                }
             }
-            .padding(14)
-            .background(
-                RoundedRectangle(cornerRadius: 18, style: .continuous)
-                    .fill(ZenTheme.sitCard)
-                    .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).stroke(ZenTheme.sitBorder, lineWidth: 1.2))
-            )
-            .padding(.horizontal, 18)
-
-            // Latest Guidance Banner (exact manifest text matching audio!)
-            Text(controller.activeBannerMessage)
-                .font(ZenTheme.font(.footnote, weight: .medium))
-                .foregroundStyle(ZenTheme.sitTextPrimary.opacity(0.9))
-                .multilineTextAlignment(.center)
-                .padding(.horizontal, 24)
-                .lineLimit(3)
-
-            // Vasī Lab & Grounding Quick Strip
-            HStack(spacing: 10) {
-                if config.stage.usesCanonicalVasi && controller.timeToSettleSeconds == nil {
-                    Button {
-                        controller.registerUserInteraction()
-                        controller.markSettled()
-                    } label: {
-                        Label("Mark Settled", systemImage: "scope")
-                            .font(ZenTheme.font(.caption, weight: .bold))
-                            .foregroundStyle(ZenTheme.sitTextPrimary)
-                            .padding(.horizontal, 14)
-                            .frame(minHeight: 44)
-                            .background(Capsule().fill(ZenTheme.sitCard).overlay(Capsule().stroke(ZenTheme.sitBorder, lineWidth: 1)).padding(.vertical, 4))
-                            .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
-                }
-
-                if config.emergencePracticeMode {
-                    Button {
-                        controller.completeEmergencePractice()
-                    } label: {
-                        Label("Emerge Now", systemImage: "sunrise.fill")
-                            .font(ZenTheme.font(.caption, weight: .bold))
-                            .foregroundStyle(.white)
-                            .padding(.horizontal, 14)
-                            .frame(minHeight: 44)
-                            .background(Capsule().fill(ZenTheme.primaryAction).padding(.vertical, 4))
-                            .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
-                }
-
-                Button {
-                    controller.triggerGroundingSupport()
-                } label: {
-                    Label("Need Grounding", systemImage: "hand.raised.fill")
-                        .font(ZenTheme.font(.caption, weight: .bold))
-                        .foregroundStyle(ZenTheme.sitTextPrimary)
-                        .padding(.horizontal, 14)
-                        .frame(minHeight: 44)
-                        .background(Capsule().fill(ZenTheme.sitCard).overlay(Capsule().stroke(ZenTheme.sitBorder, lineWidth: 1)).padding(.vertical, 4))
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-            }
-
-            Spacer(minLength: 4)
-
-            // Bottom Controls
-            HStack(spacing: 12) {
-                ZenPrimaryButton(
-                    title: isPaused ? "Resume" : "Pause",
-                    color: ZenTheme.sitCard,
-                    bevelColor: Color.black.opacity(0.4),
-                    textColor: ZenTheme.sitTextPrimary,
-                    borderColor: ZenTheme.sitBorder
-                ) {
-                    controller.registerUserInteraction()
-                    controller.togglePause()
-                }
-
-                ZenPrimaryButton(
-                    title: "Voice Guide",
-                    systemImage: "waveform.badge.mic",
-                    color: ZenTheme.primaryAction,
-                    bevelColor: ZenTheme.primaryBevel
-                ) {
-                    controller.registerUserInteraction()
-                    showWhisperGuide = true
-                }
-            }
-            .padding(.horizontal, 18)
-            .padding(.bottom, 14)
         }
     }
 
     // MARK: - Gentle Emergence Screen (Calm, Zero Confetti — §10)
 
     private var gentleEmergenceView: some View {
-        VStack(spacing: 22) {
-            Spacer()
-            ZennyMascotView(mood: .meditating, size: 124, showCloud: true, stage: config.stage.visualStage)
+        GeometryReader { proxy in
+            ScrollView(showsIndicators: false) {
+                VStack(spacing: 20) {
+                    Spacer(minLength: 16)
+                    ZennyMascotView(
+                        mood: .meditating,
+                        size: proxy.size.height < 520 ? 88 : 120,
+                        showCloud: true,
+                        stage: config.stage.visualStage
+                    )
 
-            Text("Sit Complete")
-                .font(ZenTheme.font(.title, weight: .bold))
-                .foregroundStyle(ZenTheme.sitTextPrimary)
-                .accessibilityAddTraits(.isHeader)
+                    Text("Sit Complete")
+                        .font(ZenTheme.font(.title, weight: .bold))
+                        .foregroundStyle(ZenTheme.sitTextPrimary)
+                        .accessibilityAddTraits(.isHeader)
 
-            Text("Take an unhurried breath. Feel the weight of your hands and body before opening your eyes fully.")
-                .font(ZenTheme.font(.body, weight: .medium))
-                .foregroundStyle(ZenTheme.sitTextSecondary)
-                .multilineTextAlignment(.center)
-                .padding(.horizontal, 28)
+                    Text("Take an unhurried breath. Feel the weight of your hands and body before opening your eyes fully.")
+                        .font(ZenTheme.font(.body, weight: .medium))
+                        .foregroundStyle(ZenTheme.sitTextSecondary)
+                        .multilineTextAlignment(.center)
+                        .padding(.horizontal, 28)
 
-            Text("“May any calm cultivated here be shared for the well-being of all beings.”")
-                .font(ZenTheme.font(.footnote, weight: .medium))
-                .italic()
-                .foregroundStyle(ZenTheme.sitTextSecondary.opacity(0.9))
-                .multilineTextAlignment(.center)
-                .padding(.horizontal, 32)
+                    Text("“May any calm cultivated here be shared for the well-being of all beings.”")
+                        .font(ZenTheme.font(.footnote, weight: .medium))
+                        .italic()
+                        .foregroundStyle(ZenTheme.sitTextSecondary.opacity(0.9))
+                        .multilineTextAlignment(.center)
+                        .padding(.horizontal, 32)
 
-            Spacer()
+                    Spacer(minLength: 16)
 
-            ZenPrimaryButton(title: "Continue to Review", systemImage: "arrow.right") {
-                controller.proceedFromEmergenceToReflection()
+                    ZenPrimaryButton(title: "Continue to Review", systemImage: "arrow.right") {
+                        controller.proceedFromEmergenceToReflection()
+                    }
+                    .padding(.horizontal, 24)
+                    .padding(.bottom, 22)
+                }
+                .duoReadableContainer(maxWidth: 580)
+                .frame(minHeight: proxy.size.height)
             }
-            .padding(.horizontal, 24)
-            .padding(.bottom, 22)
+            .scrollBounceBehavior(.basedOnSize)
         }
     }
 
@@ -582,6 +608,7 @@ struct ActiveSessionFlowView: View {
                 }
             }
             .padding(20)
+            .duoReadableContainer()
         }
     }
 
@@ -705,6 +732,7 @@ private struct VoiceWhisperSheet: View {
                     }
                 }
                 .padding(18)
+                .duoReadableContainer()
             }
             .background(ZenTheme.parchmentBg.ignoresSafeArea())
             .navigationTitle("Hands-Free Voice Commands")
@@ -820,6 +848,7 @@ private struct CushionAudioMixerSheet: View {
                     }
                 }
                 .padding(18)
+                .duoReadableContainer()
             }
             .background(ZenTheme.parchmentBg.ignoresSafeArea())
             .navigationTitle("Sound & Voice")

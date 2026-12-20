@@ -37,6 +37,7 @@ struct JournalAndInsightsView: View {
                 .pickerStyle(.segmented)
                 .padding(.horizontal, 18)
                 .padding(.vertical, 10)
+                .duoReadableContainer()
 
                 ScrollView(showsIndicators: false) {
                     if selectedSegment == 0 {
@@ -168,6 +169,7 @@ struct JournalAndInsightsView: View {
         }
         .padding(18)
         .padding(.bottom, 24)
+        .duoReadableContainer()
     }
 
     private func sessionRowCard(_ sit: SessionRecord) -> some View {
@@ -430,6 +432,7 @@ struct JournalAndInsightsView: View {
         }
         .padding(18)
         .padding(.bottom, 24)
+        .duoReadableContainer()
     }
 
     private func rhythmMetric(value: String, label: String) -> some View {

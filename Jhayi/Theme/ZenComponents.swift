@@ -230,3 +230,116 @@ struct EmptyPracticeCard: View {
         }
     }
 }
+
+// MARK: - iPhone Duo & Wide-Display Adaptive Layout Primitives
+
+extension View {
+    /// Centers single-column reading and setup views at a comfortable readable width on
+    /// unfolded iPhone Duo (`669×951` / `951×669`), landscape iPhones, and iPads, while
+    /// keeping standard portrait phones identical and outer backgrounds edge-to-edge.
+    func duoReadableContainer(maxWidth: CGFloat = 680) -> some View {
+        self
+            .frame(maxWidth: maxWidth)
+            .frame(maxWidth: .infinity)
+    }
+}
+
+/// Layout metrics supplied to `DuoAdaptiveSplitPane` children so full-screen meditation and
+/// breathwork players scale cleanly across folded iPhone Duo (`466×678`), landscape (`678×466`),
+/// unfolded inner displays (`669×951` / `951×669`), and half-folded hinge postures.
+struct DuoPaneLayoutMetrics: Equatable, Sendable {
+    let availableSize: CGSize
+    let isLandscape: Bool
+    let isCompactHeight: Bool
+    let isHingeSplit: Bool
+
+    var centerpieceScale: CGFloat {
+        if isHingeSplit || isLandscape {
+            return min(1.0, max(0.60, (availableSize.height - 96) / 250))
+        }
+        if isCompactHeight {
+            return 0.74
+        }
+        return 1.0
+    }
+}
+
+/// Two-pane adaptive container for full-screen eyes-closed sits and breathwork:
+/// - On iOS 27.1+ with an active hardware fold/hinge division (`ReservedRegion.Kind.division`),
+///   uses native `ArrangementView(...).arrangementViewStyle(.split)` so visual focus and tactile
+///   controls sit cleanly on opposite sides of the hinge.
+/// - In flat landscape (`width > height`), arranges primary focus beside scrollable controls so
+///   nothing clips on compact heights (e.g. folded iPhone Duo landscape `678×466` pt).
+/// - In flat portrait, stacks vertically with compact-height scaling and size-based scroll fallback.
+struct DuoAdaptiveSplitPane<Primary: View, Secondary: View>: View {
+    @ViewBuilder let primary: (DuoPaneLayoutMetrics) -> Primary
+    @ViewBuilder let secondary: (DuoPaneLayoutMetrics) -> Secondary
+
+    var body: some View {
+        GeometryReader { proxy in
+            let size = proxy.size
+            let isLandscape = size.width > size.height * 1.08
+            let isCompactHeight = size.height < 640
+            let hasHingeDivision: Bool = {
+                if #available(iOS 27.1, *) {
+                    return !proxy.reservedRegions(kind: .division).isEmpty
+                }
+                return false
+            }()
+            let metrics = DuoPaneLayoutMetrics(
+                availableSize: size,
+                isLandscape: isLandscape,
+                isCompactHeight: isCompactHeight,
+                isHingeSplit: hasHingeDivision
+            )
+
+            Group {
+                if #available(iOS 27.1, *), hasHingeDivision {
+                    ArrangementView {
+                        primary(metrics)
+                            .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    } secondary: {
+                        ScrollView(showsIndicators: false) {
+                            secondary(metrics)
+                                .duoReadableContainer(maxWidth: 560)
+                                .padding(.vertical, 8)
+                        }
+                        .scrollBounceBehavior(.basedOnSize)
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    }
+                    .arrangementViewStyle(.split)
+                } else if isLandscape {
+                    HStack(alignment: .center, spacing: 14) {
+                        primary(metrics)
+                            .frame(maxWidth: .infinity, maxHeight: .infinity)
+
+                        ScrollView(showsIndicators: false) {
+                            VStack(spacing: 10) {
+                                Spacer(minLength: 0)
+                                secondary(metrics)
+                                Spacer(minLength: 0)
+                            }
+                            .frame(maxWidth: 460)
+                            .frame(maxWidth: .infinity, minHeight: max(0, size.height - 8))
+                        }
+                        .scrollBounceBehavior(.basedOnSize)
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    }
+                    .duoReadableContainer(maxWidth: 920)
+                } else {
+                    ScrollView(showsIndicators: false) {
+                        VStack(spacing: isCompactHeight ? 8 : 12) {
+                            primary(metrics)
+                            Spacer(minLength: 4)
+                            secondary(metrics)
+                        }
+                        .duoReadableContainer(maxWidth: 620)
+                        .frame(minHeight: size.height)
+                    }
+                    .scrollBounceBehavior(.basedOnSize)
+                }
+            }
+            .frame(width: size.width, height: size.height)
+        }
+    }
+}

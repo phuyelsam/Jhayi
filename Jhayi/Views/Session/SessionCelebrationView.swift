@@ -162,6 +162,7 @@ struct SessionCelebrationView: View {
                     Spacer(minLength: 84)
                 }
                 .padding(.horizontal, 20)
+                .duoReadableContainer()
             }
 
             VStack {
@@ -172,6 +173,7 @@ struct SessionCelebrationView: View {
                 .padding(.horizontal, 20)
                 .padding(.top, 10)
                 .padding(.bottom, 16)
+                .duoReadableContainer()
                 .background(
                     LinearGradient(
                         colors: [ZenTheme.parchmentBg.opacity(0), ZenTheme.parchmentBg],

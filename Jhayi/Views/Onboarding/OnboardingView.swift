@@ -38,6 +38,7 @@ struct OnboardingView: View {
                 }
                 .padding(.horizontal, 20)
                 .padding(.top, 12)
+                .duoReadableContainer()
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel("Onboarding step \(step + 1) of \(totalSteps)")
 
@@ -51,6 +52,7 @@ struct OnboardingView: View {
                         }
                     }
                     .padding(20)
+                    .duoReadableContainer()
                 }
 
                 VStack(spacing: 10) {
@@ -87,6 +89,7 @@ struct OnboardingView: View {
                     .padding(.horizontal, 20)
                     .padding(.top, 8)
                     .padding(.bottom, 16)
+                    .duoReadableContainer()
                 }
                 .background(ZenTheme.parchmentBg.ignoresSafeArea(edges: .bottom))
             }
@@ -383,7 +386,7 @@ struct OnboardingView: View {
                 Button(action: action) {
                     Text(buttonTitle)
                         .font(ZenTheme.font(.subheadline, weight: .bold))
-                        .foregroundStyle(isEnabled ? ZenTheme.primaryAction : .white)
+                        .foregroundStyle(isEnabled ? ZenTheme.primaryAction : (disabled ? ZenTheme.inkSecondary : .white))
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 10)
                         .background(

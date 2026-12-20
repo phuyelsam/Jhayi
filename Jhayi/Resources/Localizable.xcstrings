@@ -1,25 +1,278 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
-    "Path" : {
+    "— %@" : {
+
+    },
+    "“%@”" : {
+
+    },
+    "“May any calm cultivated here be shared for the well-being of all beings.”" : {
+
+    },
+    "%@ · %@" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
-            "state" : "translated",
-            "value" : "Path"
+            "state" : "new",
+            "value" : "%1$@ · %2$@"
           }
         }
       }
     },
-    "Cushion" : {
+    "%@ · %@ · %@" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cushion"
+            "state" : "new",
+            "value" : "%1$@ · %2$@ · %3$@"
           }
         }
       }
+    },
+    "%@ · %llds" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ · %2$llds"
+          }
+        }
+      }
+    },
+    "%@ · Stage %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ · Stage %2$lld"
+          }
+        }
+      }
+    },
+    "%@ · Typical sit: %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ · Typical sit: %2$@"
+          }
+        }
+      }
+    },
+    "%@ (%@)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ (%2$@)"
+          }
+        }
+      }
+    },
+    "%@ Complete" : {
+
+    },
+    "%@ Ended Early" : {
+
+    },
+    "%@ PROTOCOL" : {
+
+    },
+    "%@ Safety Check" : {
+
+    },
+    "%@: %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@: %2$@"
+          }
+        }
+      }
+    },
+    "%lld" : {
+
+    },
+    "%lld hindrance%@ eased hands-free" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld hindrance%2$@ eased hands-free"
+          }
+        }
+      }
+    },
+    "%lld min · %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld min · %2$@"
+          }
+        }
+      }
+    },
+    "%lld minutes" : {
+
+    },
+    "%lld of %lld qualifying sits across %lld of %lld days" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld of %2$lld qualifying sits across %3$lld of %4$lld days"
+          }
+        }
+      }
+    },
+    "%lld of 7 days · %lld of 30" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld of 7 days · %2$lld of 30"
+          }
+        }
+      }
+    },
+    "%lld sits · %@ on cushion" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld sits · %2$@ on cushion"
+          }
+        }
+      }
+    },
+    "%lld." : {
+
+    },
+    "%lld/%lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld/%2$lld"
+          }
+        }
+      }
+    },
+    "%lld/%lld days" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld/%2$lld days"
+          }
+        }
+      }
+    },
+    "%lld/%lld sits · %lld/%lld days" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld/%2$lld sits · %3$lld/%4$lld days"
+          }
+        }
+      }
+    },
+    "%lld/%lld sits · %lld/%lldd" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld/%2$lld sits · %3$lld/%4$lldd"
+          }
+        }
+      }
+    },
+    "%lld%%" : {
+
+    },
+    "%lldm" : {
+
+    },
+    "• %@" : {
+
+    },
+    "• Emergence offset (Vuṭṭhāna): %@%@ vs. %lldm target" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "• Emergence offset (Vuṭṭhāna): %1$@%2$@ vs. %3$lldm target"
+          }
+        }
+      }
+    },
+    "• International crisis helplines: findahelpline.com" : {
+
+    },
+    "• Median time to settle (Samāpajjana): %@" : {
+
+    },
+    "• Meditation-specific support: Cheetah House (cheetahhouse.org)" : {
+
+    },
+    "• Resolved sits completed (Adhiṭṭhāna): %lld of %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "• Resolved sits completed (Adhiṭṭhāna): %1$lld of %2$lld"
+          }
+        }
+      }
+    },
+    "• Sāmaññaphala Sutta (DN 2) quotations: translated by Bhikkhu Sujato, published on SuttaCentral under CC0 (public domain).\n• Cyclic Sighing: Balban et al., Cell Reports Medicine (2023).\n• Nasal Nitric Oxide in Humming (Bhramari): Weitzberg & Lundberg, Am J Respir Crit Care Med (2002).\n• Five Masteries (Pañca Vasī): Visuddhimagga XXIII.27 & Ven. H. Gunaratana." : {
+
+    },
+    "• Time to settle (Samāpajjana): %@" : {
+
+    },
+    "• US & Canada Crisis Line: Call or text 988 (24/7, free, confidential)" : {
+
+    },
+    "1. CLARITY & ALERTNESS (REQUIRED)" : {
+
+    },
+    "2. FACTORS NOTICED (OPTIONAL)" : {
+
+    },
+    "3. FIVE MASTERIES (PAÑCA VASĪ)" : {
+
+    },
+    "3. READINESS SIGNS OBSERVED (OPTIONAL)" : {
+
+    },
+    "4. SIT NOTES (OPTIONAL, STORED ON DEVICE)" : {
+
+    },
+    "About" : {
+
+    },
+    "ACTIVE LINEAGE" : {
+
+    },
+    "Add reflection notes…" : {
+
+    },
+    "Allow Mic & Speech" : {
+
+    },
+    "Ambient Volume" : {
+
+    },
+    "Answer honestly — reviewing clearly matters more than any label." : {
+
+    },
+    "Apple Health Mindful Minutes" : {
+
     },
     "Breath Lab" : {
       "localizations" : {
@@ -31,6 +284,291 @@
         }
       }
     },
+    "BREATHWORK & PRĀṆĀYĀMA" : {
+
+    },
+    "Bring a plain-text summary of your recent sits, clarity checks, and notes to a teacher check-in." : {
+
+    },
+    "Cancel" : {
+
+    },
+    "Cancel breathwork" : {
+
+    },
+    "Change" : {
+
+    },
+    "Check System End Bell Permission" : {
+
+    },
+    "Choose a Lineage Focus" : {
+
+    },
+    "Choose Lineage" : {
+
+    },
+    "Choose one coherent protocol and stay with it for 2–3 weeks so your mind learns one steady skill. Lineages honestly differ on how light or deep jhāna is." : {
+
+    },
+    "Close" : {
+
+    },
+    "COMMON PITFALLS & CLARITY CHECKS" : {
+
+    },
+    "Completed %lld of %lld round%@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Completed %1$lld of %2$lld round%3$@"
+          }
+        }
+      }
+    },
+    "Completed Breathwork Sessions" : {
+
+    },
+    "Concentration practice is generally gentle, yet research shows meditation can occasionally bring intense energy, anxiety, or disorientation. These optional questions stay strictly on this device and tailor gentle suggestions." : {
+
+    },
+    "Confirm" : {
+
+    },
+    "Consistency grows through kindness, not streak anxiety. Rest days are built right in." : {
+
+    },
+    "Contains breath holds — consider Resonance Breathing or Cyclic Sighing instead." : {
+
+    },
+    "CONTEMPLATIVE STATE & SIT COMMANDS" : {
+
+    },
+    "CONTRAINDICATIONS & SAFETY" : {
+
+    },
+    "Could Not Delete" : {
+
+    },
+    "Count" : {
+
+    },
+    "Currently pregnant, or history of seizures or uncontrolled high blood pressure" : {
+
+    },
+    "Cushion" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cushion"
+          }
+        }
+      }
+    },
+    "DATA, PRIVACY & ABOUT" : {
+
+    },
+    "Day" : {
+
+    },
+    "Deep-Stage Fog Check" : {
+
+    },
+    "Delete all local practice data?" : {
+
+    },
+    "Delete All Practice Data" : {
+
+    },
+    "Delete Everything Permanently" : {
+
+    },
+    "Delete Sit" : {
+
+    },
+    "Delete this sit?" : {
+
+    },
+    "Discard" : {
+
+    },
+    "Dismiss" : {
+
+    },
+    "Done" : {
+
+    },
+    "Double tap to choose %@." : {
+
+    },
+    "Double tap to choose a meditation stage." : {
+
+    },
+    "Double tap to switch meditation lineage." : {
+
+    },
+    "Edit display name" : {
+
+    },
+    "Edit Display Name" : {
+
+    },
+    "Edit Notes" : {
+
+    },
+    "Edit Sit Notes" : {
+
+    },
+    "Elapsed time" : {
+
+    },
+    "Emerge Gently" : {
+
+    },
+    "Emerge Now" : {
+
+    },
+    "Emerged %@%@ relative to your resolved time." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Emerged %1$@%2$@ relative to your resolved time."
+          }
+        }
+      }
+    },
+    "Empty stomach required · review contraindications before starting" : {
+
+    },
+    "End Sit" : {
+
+    },
+    "End this sit?" : {
+
+    },
+    "Every permission is optional. Enable only what serves your sit — you can change any of these later in Profile or iOS Settings." : {
+
+    },
+    "Exact active interval saved to Apple Health" : {
+
+    },
+    "Explore Sit" : {
+
+    },
+    "Export CSV" : {
+
+    },
+    "Export JSON" : {
+
+    },
+    "Export Teacher Summary" : {
+
+    },
+    "Eyes Closed · Hands-Free Stillness" : {
+
+    },
+    "EYES-CLOSED CUSHION" : {
+
+    },
+    "Fade active sit screen to pure black after 10 seconds to save OLED battery." : {
+
+    },
+    "Finish & Review Sit" : {
+
+    },
+    "Finish this sit?" : {
+
+    },
+    "FIVE HINDRANCES (PAÑCA NĪVARAṆĀNI)" : {
+
+    },
+    "FURTHER SUTTA READING" : {
+
+    },
+    "Gentle Adaptations Enabled" : {
+
+    },
+    "Gentle mode active: breath-hold and high-energy drills are flagged based on your safety preferences." : {
+
+    },
+    "Go Back" : {
+
+    },
+    "Hands-Free Voice Commands" : {
+
+    },
+    "Hands-Free Voice Whispers" : {
+
+    },
+    "Health & Safety Disclaimer" : {
+
+    },
+    "Hide counts, metrics, and progress bars for a purely contemplative view." : {
+
+    },
+    "Hindrance" : {
+
+    },
+    "Hindrances Noted Hands-Free" : {
+
+    },
+    "History of psychosis or bipolar episodes" : {
+
+    },
+    "History of trauma, PTSD, or dissociation" : {
+
+    },
+    "How did the sit unfold? What helped settle or disturbed stillness?" : {
+
+    },
+    "I Need Grounding Support" : {
+
+    },
+    "Insights & Rhythm" : {
+
+    },
+    "Inspired by the publicly available teachings of these teachers; Jhayi is independent and not affiliated with or endorsed by them." : {
+
+    },
+    "Jhāna Factors Observed" : {
+
+    },
+    "Jhayi" : {
+
+    },
+    "Jhāyī · Pāli for one who practices jhāna and abides in stillness" : {
+
+    },
+    "Jhāyī (Pāli) — one who practices jhāna and abides in stillness. An eyes-closed companion for Early Buddhist concentration practice — honest, lineage-aware, and private by design." : {
+
+    },
+    "Jhayi is a meditation practice tool — not medical advice, therapy, or clinical treatment. If you experience distressing symptoms, please stop practicing and consult a qualified clinician." : {
+
+    },
+    "Jhayi is designed for contemplative practice and personal reflection. It is not therapy, medical advice, diagnosis, or treatment. Meditation can occasionally surface difficult or intense experiences — if you feel distressed, please stop practicing and consult a qualified healthcare professional or reach out to support resources such as 988 (US/Canada), findahelpline.com, or Cheetah House." : {
+
+    },
+    "Jhayi Journal Export (CSV)" : {
+
+    },
+    "Jhayi Journal Export (JSON)" : {
+
+    },
+    "Jhayi Practice Summary" : {
+
+    },
+    "Jhayi processes whispered hindrances strictly on this iPhone so you can keep your eyes closed. Audio and transcripts are never stored or sent off-device." : {
+
+    },
+    "Jhayi_Practice_Export.csv" : {
+
+    },
+    "Jhayi_Practice_Export.json" : {
+
+    },
     "Journal" : {
       "localizations" : {
         "en" : {
@@ -41,6 +579,182 @@
         }
       }
     },
+    "Keep Sitting" : {
+
+    },
+    "Last 7 days" : {
+
+    },
+    "Leave Without Saving" : {
+
+    },
+    "LINEAGE & STAGE" : {
+
+    },
+    "Lineage & Teacher Non-Affiliation" : {
+
+    },
+    "Lineage tracks are inspired by the publicly available teachings of Leigh Brasington, Ven. Ayya Khema, Ajahn Brahm, Ṭhānissaro Bhikkhu, and Bhante Vimalaramsi. Jhayi is an independent practice tool and is not affiliated with or endorsed by these teachers or their organizations." : {
+
+    },
+    "Lineage: %@" : {
+
+    },
+    "Lineages genuinely describe jhāna differently — from lighter sutta-style absorption to deep stillness. Pick one to start; you can switch anytime." : {
+
+    },
+    "Listen" : {
+
+    },
+    "Listen to opening pointer" : {
+
+    },
+    "Log Sit Before Closing" : {
+
+    },
+    "Log State of Mind to Apple Health" : {
+
+    },
+    "Mark Settled" : {
+
+    },
+    "Matured" : {
+
+    },
+    "May the stillness and clarity of this practice benefit all beings everywhere." : {
+
+    },
+    "MERIT SHARING (PATTIDĀNA)" : {
+
+    },
+    "Minutes" : {
+
+    },
+    "Mix With Other Audio Apps" : {
+
+    },
+    "Mute" : {
+
+    },
+    "Need Grounding" : {
+
+    },
+    "No target bell (safety bell +10 min) — emerge when you resolved to and measure accuracy." : {
+
+    },
+    "None" : {
+
+    },
+    "Not Now" : {
+
+    },
+    "Note on Retreat-Style Absorption" : {
+
+    },
+    "Off by default so AirPods presses and Lock Screen controls work during sits." : {
+
+    },
+    "OK" : {
+
+    },
+    "On-Device Voice Mic by Default" : {
+
+    },
+    "Onboarding step %lld of %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Onboarding step %1$lld of %2$lld"
+          }
+        }
+      }
+    },
+    "Open Pāli Glossary" : {
+
+    },
+    "Open Profile" : {
+
+    },
+    "Opens lineage selector." : {
+
+    },
+    "Optional Features" : {
+
+    },
+    "Overall Tone: %@" : {
+
+    },
+    "Pāli Glossary" : {
+
+    },
+    "Path" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Path"
+          }
+        }
+      }
+    },
+    "Pause this sit?" : {
+
+    },
+    "Paused" : {
+
+    },
+    "Personal Notes" : {
+
+    },
+    "POST-SIT REVIEW (PACCAVEKKHAṆA)" : {
+
+    },
+    "Practice Rhythm" : {
+
+    },
+    "PRACTICE RHYTHM" : {
+
+    },
+    "Practice Safely" : {
+
+    },
+    "Practice Solo" : {
+
+    },
+    "PRACTICE, SENSORY & APPLE HEALTH" : {
+
+    },
+    "Pre-Sit Prep: %@" : {
+
+    },
+    "PRE-SIT SIDE PRACTICES" : {
+
+    },
+    "Prep → Sit" : {
+
+    },
+    "Preparing your cushion…" : {
+
+    },
+    "Preparing: %@" : {
+
+    },
+    "Press and hold to feel gentle breath rhythm haptics." : {
+
+    },
+    "Preview voice guidance" : {
+
+    },
+    "Privacy by Design" : {
+
+    },
+    "Privacy Policy" : {
+
+    },
+    "Private On-Device Voice Access" : {
+
+    },
     "Profile" : {
       "localizations" : {
         "en" : {
@@ -50,6 +764,315 @@
           }
         }
       }
+    },
+    "Protocol & Vasī" : {
+
+    },
+    "Quiet Mode" : {
+
+    },
+    "READINESS & PAÑCA VASĪ GUIDANCE" : {
+
+    },
+    "Readiness Matured" : {
+
+    },
+    "READINESS MATURED" : {
+
+    },
+    "RECENT SITS" : {
+
+    },
+    "Rest days are a natural part of steady practice." : {
+
+    },
+    "Retreat lineages such as the Pa-Auk Sayadaw tradition emphasize extended unbroken sits (often 1.5–3+ hours) and strict paṭibhāga-nimitta stabilization. For daily householder practice, the four lineages above provide clear protocols — select Forest / Ajahn Brahm with longer sits if practicing toward deep nimitta absorption." : {
+
+    },
+    "Round %lld of %lld · %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Round %1$lld of %2$lld · %3$@"
+          }
+        }
+      }
+    },
+    "Round 1 begins automatically after this brief introduction." : {
+
+    },
+    "Rounds: %lld (%@)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Rounds: %1$lld (%2$@)"
+          }
+        }
+      }
+    },
+    "S%lld" : {
+
+    },
+    "Save" : {
+
+    },
+    "Save as Short Sit (%@)" : {
+
+    },
+    "Save Sit (%@)" : {
+
+    },
+    "Say “yes” or tap Confirm — stays active if silent." : {
+
+    },
+    "Say: %@" : {
+
+    },
+    "Search terms (pīti, sukha, vasī…)" : {
+
+    },
+    "Section" : {
+
+    },
+    "Set Stage %lld as my active focus" : {
+
+    },
+    "Set your phone beside your cushion and close your eyes. Your end bell is scheduled with iOS." : {
+
+    },
+    "Settle First, Then Let Go" : {
+
+    },
+    "SHARE WITH A TEACHER" : {
+
+    },
+    "Short Sit" : {
+
+    },
+    "Short Sit Logged" : {
+
+    },
+    "Show All" : {
+
+    },
+    "Sit Complete" : {
+
+    },
+    "Sit Details" : {
+
+    },
+    "Sit duration in minutes" : {
+
+    },
+    "Sit Journal" : {
+
+    },
+    "Sit Length" : {
+
+    },
+    "Sit Logged" : {
+
+    },
+    "Sit Now" : {
+
+    },
+    "Sit options" : {
+
+    },
+    "Sit Paused — Rest Gently" : {
+
+    },
+    "Sits shorter than %@ can be saved honestly as a short sit (without readiness or reward credit), or you can leave without saving." : {
+
+    },
+    "Skip" : {
+
+    },
+    "Skip Intro" : {
+
+    },
+    "Soft Bhramari Hum Active" : {
+
+    },
+    "Sound & Voice" : {
+
+    },
+    "Sound and Voice Mixer" : {
+
+    },
+    "Source: %@" : {
+
+    },
+    "Speak any phrase softly with eyes closed — or tap below to test. All recognition stays on this iPhone and transcripts are never stored." : {
+
+    },
+    "Spoken closing pointer before end bell" : {
+
+    },
+    "Spoken Meditation Guidance" : {
+
+    },
+    "Stage %lld Guide" : {
+
+    },
+    "Stage %lld readiness" : {
+
+    },
+    "Stage %lld: %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Stage %1$lld: %2$@"
+          }
+        }
+      }
+    },
+    "Stage Focus" : {
+
+    },
+    "Stage Focus: Stage %lld, %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Stage Focus: Stage %1$lld, %2$@"
+          }
+        }
+      }
+    },
+    "Stage Only" : {
+
+    },
+    "Stage readiness" : {
+
+    },
+    "Stage Readiness" : {
+
+    },
+    "STAGE READINESS" : {
+
+    },
+    "STAGE READINESS (PAÑCA VASĪ)" : {
+
+    },
+    "Storage Recovery Notice" : {
+
+    },
+    "Subtle Dullness Note: Cozy dimness can feel peaceful, yet deeper stillness is typically bright and alert. Next sit, try sitting a little taller or practicing outdoors or with brighter light." : {
+
+    },
+    "SUPPORT RESOURCES" : {
+
+    },
+    "Sutta Translations & Scientific Citations" : {
+
+    },
+    "Tactile Breath Haptics" : {
+
+    },
+    "Take a Grounding Pause" : {
+
+    },
+    "Take an unhurried breath. Feel the weight of your hands and body before opening your eyes fully." : {
+
+    },
+    "Tap any phrase below to test the hands-free spoken guidance response:" : {
+
+    },
+    "Tap anywhere to wake controls" : {
+
+    },
+    "Teacher Voice & Bells" : {
+
+    },
+    "The Five Canonical Masteries (Visuddhimagga XXIII.27)" : {
+
+    },
+    "This permanently erases your sits, breathwork history, notes, and any Apple Health samples written by Jhayi. Export your data first if you want a backup." : {
+
+    },
+    "This permanently removes the sit from your journal and removes its linked Mindful Minutes sample from Apple Health (if synced)." : {
+
+    },
+    "Time elapsed" : {
+
+    },
+    "Time remaining" : {
+
+    },
+    "TODAY’S GENTLE INTENTIONS" : {
+
+    },
+    "True-Black Night Screen" : {
+
+    },
+    "Unfinished Sit Found" : {
+
+    },
+    "Use structured breathing briefly to settle restlessness before dropping breath control on the cushion." : {
+
+    },
+    "VASĪ LAB MEASUREMENTS" : {
+
+    },
+    "VASĪ LAB TRENDS" : {
+
+    },
+    "Vasī: %@" : {
+
+    },
+    "VUṬṬHĀNA EMERGENCE LAB" : {
+
+    },
+    "Vuṭṭhāna Emergence Practice" : {
+
+    },
+    "Vuṭṭhāna Practice · Target %lldm" : {
+
+    },
+    "We will highlight gentle, non-retention breathwork, recommend shorter or eyes-open grounding sits, and keep the “Need Grounding” button within reach during every sit. Consider practicing alongside a qualified teacher or clinician." : {
+
+    },
+    "Weekly Sit Minutes" : {
+
+    },
+    "Welcome to Jhayi" : {
+
+    },
+    "WHEN IT GETS INTENSE" : {
+
+    },
+    "Whisper: “sleepy” · “restless” · “frustrated” · “craving” · “doubt” · “settled” · “how much time” · “help”" : {
+
+    },
+    "You can finish now to complete your post-sit review, or remain in stillness." : {
+
+    },
+    "You had been sitting in %@ for %@ when Jhayi closed. Would you like to save this sit to your journal?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "You had been sitting in %1$@ for %2$@ when Jhayi closed. Would you like to save this sit to your journal?"
+          }
+        }
+      }
+    },
+    "You sat %@ in %@. Mind felt %@." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "You sat %1$@ in %2$@. Mind felt %3$@."
+          }
+        }
+      }
+    },
+    "Your name" : {
+
     }
   },
   "version" : "1.0"

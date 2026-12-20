@@ -14,14 +14,30 @@ final class JhayiUITests: XCTestCase {
         add(attachment)
     }
 
+    /// Finds a tab button cleanly across both standard bottom tab bars (iPhone 18 Pro)
+    /// and iOS 27.1 vertical side tab bars (iPhone Duo).
+    private func waitForTabButton(_ app: XCUIApplication, named name: String, timeout: TimeInterval = 8) -> XCUIElement {
+        let deadline = Date().addingTimeInterval(timeout)
+        while Date() < deadline {
+            let barBtn = app.tabBars.buttons[name].firstMatch
+            if barBtn.exists { return barBtn }
+            let anyBtn = app.buttons[name].firstMatch
+            if anyBtn.exists { return anyBtn }
+            RunLoop.current.run(until: Date().addingTimeInterval(0.2))
+        }
+        let barBtn = app.tabBars.buttons[name].firstMatch
+        return barBtn.exists ? barBtn : app.buttons[name].firstMatch
+    }
+
     func testCleanInstallEmptyStateAndCoreWalkthrough() throws {
+        XCUIDevice.shared.orientation = .portrait
         let app = XCUIApplication()
         app.launchArguments = ["-ZPCleanState", "-ZPSkipOnboarding"]
         app.launch()
 
         // 1. Tab 1: Path — Honest Empty State (zero fabricated sits!)
-        let pathTab = app.tabBars.buttons["Path"]
-        XCTAssertTrue(pathTab.waitForExistence(timeout: 8))
+        let pathTab = waitForTabButton(app, named: "Path")
+        XCTAssertTrue(pathTab.exists, "Expected Path tab button in hierarchy:\n\(app.debugDescription)")
         XCTAssertTrue(app.staticTexts["Your first sit plants the first seed"].waitForExistence(timeout: 5))
         attachScreenshot(app, named: "01_path_clean_empty_state")
 
@@ -44,19 +60,19 @@ final class JhayiUITests: XCTestCase {
         app.buttons["Done"].tap()
 
         // 2. Tab 3: Breath Lab — Verify 7 Practices Including Cyclic Sighing & Resonance Breathing
-        app.tabBars.buttons["Breath Lab"].tap()
+        waitForTabButton(app, named: "Breath Lab").tap()
         XCTAssertTrue(app.navigationBars["Breath Lab"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.staticTexts["Nāḍī Śodhana"].waitForExistence(timeout: 4))
         XCTAssertTrue(app.staticTexts["Cyclic Sighing"].waitForExistence(timeout: 4))
         attachScreenshot(app, named: "04_breath_lab")
 
         // 3. Tab 2: Cushion — Start Sit, Open Voice Guide & Grounding
-        app.tabBars.buttons["Cushion"].tap()
+        waitForTabButton(app, named: "Cushion").tap()
         XCTAssertTrue(app.navigationBars["Cushion"].waitForExistence(timeout: 5))
         attachScreenshot(app, named: "05_cushion_setup")
 
         // 4. Tab 4: Journal — Honest Empty State & Insights Segment (Zero Fake Bots!)
-        app.tabBars.buttons["Journal"].tap()
+        waitForTabButton(app, named: "Journal").tap()
         XCTAssertTrue(app.navigationBars["Journal"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.staticTexts["Your journal is ready"].waitForExistence(timeout: 4))
         app.buttons["Insights & Rhythm"].tap()
@@ -65,7 +81,7 @@ final class JhayiUITests: XCTestCase {
         attachScreenshot(app, named: "06_journal_insights")
 
         // 5. Tab 5: Profile — Clean Studio Voice Copy (Zero Vendor Jargon!)
-        app.tabBars.buttons["Profile"].tap()
+        waitForTabButton(app, named: "Profile").tap()
         XCTAssertTrue(app.navigationBars["Profile"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.staticTexts["Studio voices · available offline"].waitForExistence(timeout: 5))
         XCTAssertFalse(app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'ElevenLabs' OR label CONTAINS 'Kokoro'")).firstMatch.exists)
@@ -73,21 +89,23 @@ final class JhayiUITests: XCTestCase {
     }
 
     func testAccessibilityAuditAcrossMainTabs() throws {
+        XCUIDevice.shared.orientation = .portrait
         let app = XCUIApplication()
         app.launchArguments = ["-ZPCleanState", "-ZPSkipOnboarding"]
         app.launch()
 
         var allIssues: [String] = []
         let auditScreen: (String) throws -> Void = { screen in
-            let tabBarTop = app.tabBars.firstMatch.frame.minY
+            let tabBarFrame = app.tabBars.firstMatch.exists ? app.tabBars.firstMatch.frame : .zero
+            let isBottomBar = tabBarFrame.width > tabBarFrame.height && tabBarFrame.minY > 0
             try app.performAccessibilityAudit { issue in
                 // On iOS 26/27 Liquid Glass, native TabView floats a translucent glass capsule
-                // over scrollable content; scrolled rows partially behind the glass pill get
-                // frosted by system chrome, producing contrast false positives on those obscured
-                // pixels (sometimes surfaced as unresolved `SwiftUI.AccessibilityNode` with `element == nil`),
-                // while all unobstructed viewport elements are audited strictly.
+                // (bottom on standard iPhones, vertical trailing edge on iPhone Duo); scrolled
+                // rows partially behind the glass pill get frosted by system chrome, producing
+                // contrast false positives on those obscured pixels while unobstructed content
+                // is audited strictly.
                 if issue.auditType == .contrast {
-                    if let frame = issue.element?.frame, tabBarTop > 0, frame.maxY > (tabBarTop - 24) {
+                    if let frame = issue.element?.frame, isBottomBar, frame.maxY > (tabBarFrame.minY - 24) {
                         return true
                     }
                     if issue.element == nil && issue.detailedDescription.contains("SwiftUI.AccessibilityNode") {
@@ -99,22 +117,22 @@ final class JhayiUITests: XCTestCase {
             }
         }
 
-        XCTAssertTrue(app.tabBars.buttons["Path"].waitForExistence(timeout: 8))
+        XCTAssertTrue(waitForTabButton(app, named: "Path").exists)
         try auditScreen("Path")
 
-        app.tabBars.buttons["Cushion"].tap()
+        waitForTabButton(app, named: "Cushion").tap()
         XCTAssertTrue(app.navigationBars["Cushion"].waitForExistence(timeout: 5))
         try auditScreen("Cushion")
 
-        app.tabBars.buttons["Breath Lab"].tap()
+        waitForTabButton(app, named: "Breath Lab").tap()
         XCTAssertTrue(app.navigationBars["Breath Lab"].waitForExistence(timeout: 5))
         try auditScreen("Breath Lab")
 
-        app.tabBars.buttons["Journal"].tap()
+        waitForTabButton(app, named: "Journal").tap()
         XCTAssertTrue(app.navigationBars["Journal"].waitForExistence(timeout: 5))
         try auditScreen("Journal")
 
-        app.tabBars.buttons["Profile"].tap()
+        waitForTabButton(app, named: "Profile").tap()
         XCTAssertTrue(app.navigationBars["Profile"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.staticTexts["Weekly Sit Minutes"].waitForExistence(timeout: 5))
         try auditScreen("Profile")
@@ -123,12 +141,14 @@ final class JhayiUITests: XCTestCase {
     }
 
     func testCushionDropdownsCrossTabSyncAndActiveSitSheets() throws {
+        XCUIDevice.shared.orientation = .portrait
         let app = XCUIApplication()
         app.launchArguments = ["-ZPCleanState", "-ZPSkipOnboarding"]
         app.launch()
 
-        XCTAssertTrue(app.tabBars.buttons["Cushion"].waitForExistence(timeout: 8))
-        app.tabBars.buttons["Cushion"].tap()
+        let cushionTab = waitForTabButton(app, named: "Cushion")
+        XCTAssertTrue(cushionTab.exists)
+        cushionTab.tap()
         XCTAssertTrue(app.navigationBars["Cushion"].waitForExistence(timeout: 5))
         attachScreenshot(app, named: "08_fixed_cushion_top")
 
@@ -182,6 +202,23 @@ final class JhayiUITests: XCTestCase {
         app.buttons["Voice Guide"].tap()
         XCTAssertTrue(app.navigationBars["Hands-Free Voice Commands"].waitForExistence(timeout: 4))
         app.buttons["Done"].tap()
+
+        // Verify Active Sit adapts cleanly in Landscape (critical for iPhone Duo folded & unfolded!)
+        attachScreenshot(app, named: "11_active_sit_portrait")
+        XCUIDevice.shared.orientation = .landscapeLeft
+        RunLoop.current.run(until: Date().addingTimeInterval(1.0))
+        let pauseLandscape = app.buttons["Pause"]
+        let voiceLandscape = app.buttons["Voice Guide"]
+        let endLandscape = app.buttons["End Sit"]
+        XCTAssertTrue(pauseLandscape.waitForExistence(timeout: 4))
+        XCTAssertTrue(voiceLandscape.isHittable, "Voice Guide must remain hittable in landscape")
+        XCTAssertTrue(endLandscape.isHittable, "End Sit must remain hittable in landscape")
+        let windowFrame = app.windows.firstMatch.frame
+        XCTAssertGreaterThan(windowFrame.width, 300)
+        XCTAssertLessThanOrEqual(voiceLandscape.frame.maxY, windowFrame.maxY + 2, "Voice Guide must not clip below viewport in landscape: btn=\(voiceLandscape.frame) win=\(windowFrame)")
+        attachScreenshot(app, named: "12_active_sit_landscape")
+        XCUIDevice.shared.orientation = .portrait
+        RunLoop.current.run(until: Date().addingTimeInterval(0.6))
 
         app.buttons["End Sit"].tap()
         app.buttons["Leave Without Saving"].tap()

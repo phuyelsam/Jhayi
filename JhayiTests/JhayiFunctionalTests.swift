@@ -750,4 +750,42 @@ final class JhayiFunctionalTests: XCTestCase {
         // V4: Pāli Glossary includes Jhāyī
         XCTAssertTrue(PaliGlossary.entries.contains(where: { $0.id == "jhayi" && $0.term == "Jhāyī" }))
     }
+
+    // MARK: - 10. Pre-TestFlight & iPhone Duo Compatibility Tests
+
+    func testDuoPaneLayoutMetricsScalingAcrossFormFactors() {
+        // Folded iPhone Duo outer display (466x678 minus top bar -> ~380x590 content)
+        let duoFolded = DuoPaneLayoutMetrics(
+            availableSize: CGSize(width: 380, height: 590),
+            isLandscape: false,
+            isCompactHeight: true,
+            isHingeSplit: false
+        )
+        XCTAssertEqual(duoFolded.centerpieceScale, 0.74, accuracy: 0.001)
+
+        // Folded iPhone Duo landscape (678x466 minus chrome -> ~590x380 content)
+        let duoFoldedLandscape = DuoPaneLayoutMetrics(
+            availableSize: CGSize(width: 590, height: 380),
+            isLandscape: true,
+            isCompactHeight: true,
+            isHingeSplit: false
+        )
+        XCTAssertGreaterThanOrEqual(duoFoldedLandscape.centerpieceScale, 0.60)
+        XCTAssertLessThanOrEqual(duoFoldedLandscape.centerpieceScale, 1.0)
+
+        // Unfolded iPhone Duo inner display (669x951 minus chrome -> ~669x860 content)
+        let duoUnfolded = DuoPaneLayoutMetrics(
+            availableSize: CGSize(width: 669, height: 860),
+            isLandscape: false,
+            isCompactHeight: false,
+            isHingeSplit: false
+        )
+        XCTAssertEqual(duoUnfolded.centerpieceScale, 1.0, accuracy: 0.001)
+    }
+
+    func testCleanBootstrapReturnsContainerWithoutRecoveryNotice() {
+        let bootstrap = PersistentStoreBootstrap.makeContainer(arguments: ["-ZPCleanState"])
+        XCTAssertNotNil(bootstrap.container)
+        XCTAssertNil(bootstrap.recoveryNotice)
+    }
 }

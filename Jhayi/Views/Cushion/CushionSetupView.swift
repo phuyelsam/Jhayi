@@ -72,6 +72,7 @@ struct CushionSetupView: View {
                 )
                 .padding(18)
                 .padding(.bottom, 24)
+                .duoReadableContainer()
             }
             .background(ZenTheme.parchmentBg.ignoresSafeArea())
             .navigationTitle("Cushion")

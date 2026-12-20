@@ -44,6 +44,7 @@ struct PaliGlossaryView: View {
                     }
                 }
                 .padding(18)
+                .duoReadableContainer()
             }
             .background(ZenTheme.parchmentBg.ignoresSafeArea())
             .navigationTitle("Pāli Glossary")

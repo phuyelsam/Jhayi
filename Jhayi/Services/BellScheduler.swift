@@ -125,7 +125,7 @@ final class SystemBellScheduler: BellSchedulerProtocol {
         content.title = "Sit Complete"
         content.body = "\(stageTitle) — take one unhurried breath and emerge gently."
         content.sound = UNNotificationSound(named: UNNotificationSoundName("singing_bowl_bell.caf"))
-        content.interruptionLevel = .timeSensitive
+        content.interruptionLevel = settings.timeSensitiveSetting == .enabled ? .timeSensitive : .active
 
         let trigger = UNTimeIntervalNotificationTrigger(timeInterval: max(5, seconds), repeats: false)
         let request = UNNotificationRequest(identifier: Self.notificationIdentifier, content: content, trigger: trigger)

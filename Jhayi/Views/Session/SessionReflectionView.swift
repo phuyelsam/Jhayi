@@ -340,6 +340,7 @@ struct SessionReflectionView: View {
                 }
                 .padding(18)
                 .padding(.bottom, 18)
+                .duoReadableContainer()
             }
 
             VStack(spacing: 6) {
@@ -362,6 +363,7 @@ struct SessionReflectionView: View {
                 .padding(.horizontal, 20)
                 .padding(.top, 8)
                 .padding(.bottom, 16)
+                .duoReadableContainer()
             }
             .background(ZenTheme.parchmentBg.ignoresSafeArea(edges: .bottom))
         }
