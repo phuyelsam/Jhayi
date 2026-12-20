@@ -383,7 +383,32 @@ enum ZenGameEngine {
         for q in intentions { context.delete(q) }
 
         let profiles = (try? context.fetch(FetchDescriptor<UserProfile>())) ?? []
-        for p in profiles { context.delete(p) }
+        if let primary = profiles.first {
+            // Reset existing UserProfile in place so active SwiftUI bindings stay valid (fixes F10)
+            primary.displayName = "Practitioner"
+            primary.selectedLineage = .suttaBrasington
+            primary.activeStageNumber = 1
+            primary.totalCalmXP = 0
+            primary.todayCalmXP = 0
+            primary.todaySeedsEarned = 0
+            primary.todayDayKey = todayDayKey()
+            primary.lotusSeeds = 0
+            primary.preferredSoundscape = .silence
+            primary.preferredGuidance = .openingOnly
+            primary.selectedVoiceGuide = .mayaWarmFemale
+            primary.intervalBell = .none
+            primary.closingCueEnabled = false
+            primary.healthKitSyncEnabled = false
+            primary.avoidBreathHoldsAndHighEnergy = false
+            primary.preferGentleGroundedSits = false
+            primary.hasCompletedOnboarding = true
+            for extra in profiles.dropFirst() {
+                context.delete(extra)
+            }
+            ensureDailyIntentions(context: context)
+        } else {
+            _ = bootstrapIfNeeded(context: context)
+        }
 
         draftStore.clear()
         let warning = saveContext(context, operation: "delete-all")
@@ -391,9 +416,6 @@ enum ZenGameEngine {
         if !allSampleIDs.isEmpty {
             await healthKit.deleteMindfulSamples(ids: allSampleIDs)
         }
-
-        // Re-bootstrap a pristine empty profile
-        _ = bootstrapIfNeeded(context: context)
         return warning
     }
 

@@ -705,4 +705,49 @@ final class JhayiFunctionalTests: XCTestCase {
         XCTAssertTrue(csv.contains("date,stage,lineage"))
         XCTAssertEqual(csv.split(separator: "\n").count, 3)
     }
+
+    // MARK: - 9. Functional Audit Regression Tests (F1, F6, F10, V4)
+
+    func testMidSitSoundscapeSwitchFromSilenceRestartsAudioEngine() {
+        let engine = SoundscapeEngine()
+        engine.configureSessionForSit(micEnabled: false, mixWithOthers: false)
+        engine.start(soundscape: .silence)
+        XCTAssertFalse(engine.isRunning, "Pure Silence with mic off should not spin engine unnecessarily")
+
+        // Switching to Forest Rain mid-sit must wake the audio engine immediately (F1)
+        engine.currentSoundscape = .forestRain
+        XCTAssertTrue(engine.isRunning, "Switching from Pure Silence to Forest Rain mid-sit must start AVAudioEngine")
+        engine.stop()
+    }
+
+    func testSitSetupStageSyncDeleteAllInPlaceAndGlossaryEntry() async throws {
+        let ctx = try makeInMemoryContext()
+        ZenGameEngine.bootstrapIfNeeded(context: ctx)
+        let profile = try XCTUnwrap(try ctx.fetch(FetchDescriptor<UserProfile>()).first)
+        profile.hasCompletedOnboarding = true
+        profile.displayName = "Gautam"
+        profile.activeStage = .foundation
+
+        // F6: SitSetupModel initializes to Stage 1, then tracks external profile.activeStage updates
+        let setup = SitSetupModel()
+        setup.initializeIfNeeded(from: profile)
+        XCTAssertEqual(setup.selectedStage, .foundation)
+
+        profile.activeStage = .thirdJhana
+        setup.initializeIfNeeded(from: profile)
+        XCTAssertEqual(setup.selectedStage, .thirdJhana)
+        XCTAssertEqual(setup.durationMinutes, Double(JhanaStage.thirdJhana.defaultSitMinutes))
+
+        // F10: deleteAllUserData resets existing profile in place without un-completing onboarding
+        let mockHK = MockHealthStore()
+        _ = await ZenGameEngine.deleteAllUserData(context: ctx, healthKit: mockHK)
+        let profilesAfter = try ctx.fetch(FetchDescriptor<UserProfile>())
+        XCTAssertEqual(profilesAfter.count, 1)
+        XCTAssertEqual(profile.displayName, "Practitioner")
+        XCTAssertEqual(profile.activeStage, .foundation)
+        XCTAssertTrue(profile.hasCompletedOnboarding, "Delete All should keep onboarding completed and avoid stale-profile replacement")
+
+        // V4: Pāli Glossary includes Jhāyī
+        XCTAssertTrue(PaliGlossary.entries.contains(where: { $0.id == "jhayi" && $0.term == "Jhāyī" }))
+    }
 }

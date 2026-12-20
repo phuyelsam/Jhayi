@@ -269,7 +269,11 @@ final class SoundscapeEngine {
             guard currentSoundscape != oldValue else { return }
             control.soundscapeCode.store(RealtimeAudioControl.code(for: currentSoundscape), ordering: .relaxed)
             control.generation.wrappingAdd(1, ordering: .releasing)
-            evaluateEngineIdleState()
+            if currentSoundscape != .silence && isSessionConfiguredForSit {
+                ensureEngineRunning()
+            } else {
+                evaluateEngineIdleState()
+            }
         }
     }
 
@@ -308,6 +312,8 @@ final class SoundscapeEngine {
     private var isGraphConfigured = false
     private var isVoiceProcessingActive = false
     private var isSessionConfiguredForSit = false
+    private var lastConfiguredMicEnabled: Bool?
+    private var lastConfiguredMixWithOthers: Bool?
     private var isDuckedForVoice = false
     private var activeSampleRate: Double = 48_000.0
     private var graphSampleRate: Double = 48_000.0
@@ -355,8 +361,14 @@ final class SoundscapeEngine {
     // MARK: - Single Owner Audio Session Management
 
     func configureSessionForSit(micEnabled: Bool, mixWithOthers: Bool) {
+        let needsSessionUpdate = !isSessionConfiguredForSit
+            || lastConfiguredMicEnabled != micEnabled
+            || lastConfiguredMixWithOthers != mixWithOthers
+
         self.isMicCaptureActive = micEnabled
         self.mixWithOtherAudio = mixWithOthers
+
+        guard needsSessionUpdate else { return }
         let session = AVAudioSession.sharedInstance()
 
         do {
@@ -376,6 +388,8 @@ final class SoundscapeEngine {
             }
             try session.setActive(true)
             isSessionConfiguredForSit = true
+            lastConfiguredMicEnabled = micEnabled
+            lastConfiguredMixWithOthers = mixWithOthers
 
             let hwRate = session.sampleRate > 0 ? session.sampleRate : 48_000.0
             if abs(hwRate - activeSampleRate) > 1.0 {
@@ -630,6 +644,8 @@ final class SoundscapeEngine {
         }
         isRunning = false
         isSessionConfiguredForSit = false
+        lastConfiguredMicEnabled = nil
+        lastConfiguredMixWithOthers = nil
         removeRemoteCommands()
         clearNowPlayingInfo()
 
@@ -890,6 +906,21 @@ final class SoundscapeEngine {
             fallbackText: cue.text,
             volume: Float(min(1.0, chimeAndVoiceVolume)),
             onFinished: onFinished
+        )
+    }
+
+    /// Plays an explicit user-triggered sample preview (Onboarding, Lineage Picker, Profile)
+    /// regardless of whether spoken guidance is muted for silent sits (fixes F8).
+    @discardableResult
+    func previewGuidedCue(_ cue: GuidedVoiceCue, guide: MeditationVoiceGuide, volume: Double) -> TimeInterval {
+        activeVoiceGuide = guide
+        let previewVol = Float(max(0.35, min(1.0, volume)))
+        return narrationEngine.speak(
+            cueID: cue.id,
+            guide: guide,
+            fallbackText: cue.text,
+            volume: previewVol,
+            onFinished: nil
         )
     }
 

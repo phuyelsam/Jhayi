@@ -13,15 +13,23 @@ final class SitSetupModel {
     var voiceListening: Bool = false
     var emergencePracticeMode: Bool = false
     private var hasInitializedFromProfile = false
+    private var lastSyncedProfileStage: JhanaStage?
 
     func initializeIfNeeded(from profile: UserProfile) {
-        guard !hasInitializedFromProfile else { return }
-        hasInitializedFromProfile = true
-        selectedStage = profile.activeStage
-        durationMinutes = Double(profile.activeStage.defaultSitMinutes)
-        voiceListening = profile.voiceListeningEnabledByDefault
-        preSitPrepID = "none"
-        emergencePracticeMode = false
+        if !hasInitializedFromProfile {
+            hasInitializedFromProfile = true
+            selectedStage = profile.activeStage
+            lastSyncedProfileStage = profile.activeStage
+            durationMinutes = Double(profile.activeStage.defaultSitMinutes)
+            voiceListening = profile.voiceListeningEnabledByDefault
+            preSitPrepID = "none"
+            emergencePracticeMode = false
+        } else if lastSyncedProfileStage != profile.activeStage {
+            // Sync when user updates their active stage from Path (fixes F6)
+            selectedStage = profile.activeStage
+            lastSyncedProfileStage = profile.activeStage
+            durationMinutes = Double(profile.activeStage.defaultSitMinutes)
+        }
     }
 
     func buildConfig(
@@ -192,16 +200,54 @@ struct SitSetupFormView: View {
                             }
                         }
 
-                        adaptivePickerRow(title: "Stage Focus", systemImage: "map.fill") {
-                            Picker("Stage", selection: $setupModel.selectedStage) {
+                        Divider()
+
+                        VStack(alignment: .leading, spacing: 6) {
+                            Label("Stage Focus", systemImage: "map.fill")
+                                .font(ZenTheme.font(.subheadline, weight: .bold))
+                                .foregroundStyle(ZenTheme.inkPrimary)
+
+                            Menu {
                                 ForEach(JhanaStage.allCases) { st in
-                                    Text("Stage \(st.rawValue): \(st.shortTitle)").tag(st)
+                                    Button {
+                                        setupModel.selectedStage = st
+                                        setupModel.durationMinutes = Double(st.defaultSitMinutes)
+                                    } label: {
+                                        if setupModel.selectedStage == st {
+                                            Label("Stage \(st.rawValue): \(st.shortTitle)", systemImage: "checkmark")
+                                        } else {
+                                            Text("Stage \(st.rawValue): \(st.shortTitle)")
+                                        }
+                                    }
                                 }
+                            } label: {
+                                HStack(spacing: 8) {
+                                    Text("Stage \(setupModel.selectedStage.rawValue): \(setupModel.selectedStage.shortTitle)")
+                                        .font(ZenTheme.font(.subheadline, weight: .bold))
+                                        .foregroundStyle(ZenTheme.lineageGreen)
+                                        .multilineTextAlignment(.leading)
+                                        .fixedSize(horizontal: false, vertical: true)
+                                    Spacer(minLength: 6)
+                                    Image(systemName: "chevron.up.chevron.down")
+                                        .font(ZenTheme.font(.caption, weight: .bold))
+                                        .foregroundStyle(ZenTheme.lineageGreen)
+                                        .accessibilityHidden(true)
+                                }
+                                .padding(.horizontal, 14)
+                                .padding(.vertical, 10)
+                                .frame(maxWidth: .infinity, minHeight: 44)
+                                .background(
+                                    RoundedRectangle(cornerRadius: 12, style: .continuous)
+                                        .fill(ZenTheme.subtleSurface)
+                                        .overlay(
+                                            RoundedRectangle(cornerRadius: 12, style: .continuous)
+                                                .stroke(ZenTheme.cardBorder, lineWidth: 1)
+                                        )
+                                )
+                                .contentShape(Rectangle())
                             }
-                            .pickerStyle(.menu)
-                            .onChange(of: setupModel.selectedStage) { _, newStage in
-                                setupModel.durationMinutes = Double(newStage.defaultSitMinutes)
-                            }
+                            .accessibilityLabel("Stage Focus: Stage \(setupModel.selectedStage.rawValue), \(setupModel.selectedStage.shortTitle)")
+                            .accessibilityHint("Double tap to choose a meditation stage.")
                         }
                     }
                 }
@@ -288,40 +334,85 @@ struct SitSetupFormView: View {
 
                     Divider()
 
-                    adaptivePickerRow(title: "Pre-Sit Breathwork", systemImage: "wind") {
-                        Picker("Pre-Sit Warm-Up", selection: $setupModel.preSitPrepID) {
-                            Text("None").tag("none")
-                            ForEach(PranayamaCatalog.preSitRecommendedPractices) { p in
-                                Text("\(p.title) (\(p.formattedDuration()))").tag(p.id)
+                    menuSettingRow(
+                        title: "Pre-Sit Breathwork",
+                        systemImage: "wind",
+                        selectedLabel: selectedPreSitLabel
+                    ) {
+                        Button {
+                            setupModel.preSitPrepID = "none"
+                        } label: {
+                            if setupModel.preSitPrepID == "none" {
+                                Label("None", systemImage: "checkmark")
+                            } else {
+                                Text("None")
                             }
                         }
-                        .pickerStyle(.menu)
+                        ForEach(PranayamaCatalog.preSitRecommendedPractices) { p in
+                            let holdTag = (profile.avoidBreathHoldsAndHighEnergy && p.hasBreathHold) ? " · breath hold" : ""
+                            let optionLabel = "\(p.title) (\(p.formattedDuration()))\(holdTag)"
+                            Button {
+                                setupModel.preSitPrepID = p.id
+                            } label: {
+                                if setupModel.preSitPrepID == p.id {
+                                    Label(optionLabel, systemImage: "checkmark")
+                                } else {
+                                    Text(optionLabel)
+                                }
+                            }
+                        }
                     }
 
                     Divider()
 
-                    adaptivePickerRow(title: "Teacher Voice", systemImage: "person.wave.2.fill") {
-                        Picker("Teacher Voice", selection: $profile.selectedVoiceGuide) {
-                            ForEach(MeditationVoiceGuide.allCases) { guide in
-                                Text(guide.displayName).tag(guide)
+                    menuSettingRow(
+                        title: "Teacher Voice",
+                        systemImage: "person.wave.2.fill",
+                        selectedLabel: profile.selectedVoiceGuide.shortName
+                    ) {
+                        ForEach(MeditationVoiceGuide.allCases) { guide in
+                            Button {
+                                profile.selectedVoiceGuide = guide
+                                _ = ZenGameEngine.saveContext(modelContext, operation: "select-voice-guide")
+                            } label: {
+                                if profile.selectedVoiceGuide == guide {
+                                    Label(guide.displayName, systemImage: "checkmark")
+                                } else {
+                                    Text(guide.displayName)
+                                }
                             }
                         }
-                        .pickerStyle(.menu)
                     }
 
                     Divider()
 
-                    adaptivePickerRow(title: "Guidance", systemImage: "waveform") {
-                        Picker("Guidance", selection: $profile.preferredGuidance) {
-                            ForEach(GuidanceDensity.allCases) { mode in
-                                Text(mode.displayName).tag(mode)
+                    menuSettingRow(
+                        title: "Guidance",
+                        systemImage: "waveform",
+                        selectedLabel: profile.preferredGuidance.compactLabel
+                    ) {
+                        ForEach(GuidanceDensity.allCases) { mode in
+                            Button {
+                                profile.preferredGuidance = mode
+                                _ = ZenGameEngine.saveContext(modelContext, operation: "select-guidance")
+                            } label: {
+                                if profile.preferredGuidance == mode {
+                                    Label(mode.displayName, systemImage: "checkmark")
+                                } else {
+                                    Text(mode.displayName)
+                                }
                             }
                         }
-                        .pickerStyle(.menu)
                     }
 
                     if profile.preferredGuidance == .openingOnly {
-                        Toggle(isOn: $profile.closingCueEnabled) {
+                        Toggle(isOn: Binding(
+                            get: { profile.closingCueEnabled },
+                            set: { newValue in
+                                profile.closingCueEnabled = newValue
+                                _ = ZenGameEngine.saveContext(modelContext, operation: "toggle-closing-cue")
+                            }
+                        )) {
                             Text("Spoken closing pointer before end bell")
                                 .font(ZenTheme.font(.footnote, weight: .semibold))
                                 .foregroundStyle(ZenTheme.inkPrimary)
@@ -331,24 +422,44 @@ struct SitSetupFormView: View {
 
                     Divider()
 
-                    adaptivePickerRow(title: "Interval Bells", systemImage: "bell.fill") {
-                        Picker("Interval Bells", selection: $profile.intervalBell) {
-                            ForEach(IntervalBellSchedule.allCases) { bell in
-                                Text(bell.displayName).tag(bell)
+                    menuSettingRow(
+                        title: "Interval Bells",
+                        systemImage: "bell.fill",
+                        selectedLabel: profile.intervalBell.compactLabel
+                    ) {
+                        ForEach(IntervalBellSchedule.allCases) { bell in
+                            Button {
+                                profile.intervalBell = bell
+                                _ = ZenGameEngine.saveContext(modelContext, operation: "select-interval-bell")
+                            } label: {
+                                if profile.intervalBell == bell {
+                                    Label(bell.displayName, systemImage: "checkmark")
+                                } else {
+                                    Text(bell.displayName)
+                                }
                             }
                         }
-                        .pickerStyle(.menu)
                     }
 
                     Divider()
 
-                    adaptivePickerRow(title: "Soundscape", systemImage: "speaker.wave.2.fill") {
-                        Picker("Soundscape", selection: $profile.preferredSoundscape) {
-                            ForEach(AmbientSoundscape.allCases) { scape in
-                                Text(scape.displayName).tag(scape)
+                    menuSettingRow(
+                        title: "Soundscape",
+                        systemImage: "speaker.wave.2.fill",
+                        selectedLabel: profile.preferredSoundscape.displayName
+                    ) {
+                        ForEach(AmbientSoundscape.allCases) { scape in
+                            Button {
+                                profile.preferredSoundscape = scape
+                                _ = ZenGameEngine.saveContext(modelContext, operation: "select-soundscape")
+                            } label: {
+                                if profile.preferredSoundscape == scape {
+                                    Label(scape.displayName, systemImage: "checkmark")
+                                } else {
+                                    Text(scape.displayName)
+                                }
                             }
                         }
-                        .pickerStyle(.menu)
                     }
                 }
             }
@@ -419,29 +530,68 @@ struct SitSetupFormView: View {
         }
     }
 
+    private var selectedPreSitLabel: String {
+        if setupModel.preSitPrepID == "none" { return "None" }
+        return PranayamaCatalog.practice(withID: setupModel.preSitPrepID)?.title ?? "None"
+    }
+
     @ViewBuilder
-    private func adaptivePickerRow<Control: View>(
+    private func menuSettingRow<MenuContent: View>(
         title: String,
         systemImage: String,
-        @ViewBuilder control: () -> Control
+        selectedLabel: String,
+        @ViewBuilder menuContent: () -> MenuContent
     ) -> some View {
+        let menuTrigger = Menu {
+            menuContent()
+        } label: {
+            HStack(spacing: 6) {
+                Text(selectedLabel)
+                    .font(ZenTheme.font(.footnote, weight: .bold))
+                    .foregroundStyle(ZenTheme.lineageGreen)
+                    .multilineTextAlignment(dynamicTypeSize >= .xxLarge ? .leading : .trailing)
+                    .fixedSize(horizontal: false, vertical: true)
+                if dynamicTypeSize >= .xxLarge {
+                    Spacer(minLength: 6)
+                }
+                Image(systemName: "chevron.up.chevron.down")
+                    .font(ZenTheme.font(.caption, weight: .bold))
+                    .foregroundStyle(ZenTheme.lineageGreen)
+                    .accessibilityHidden(true)
+            }
+            .padding(.horizontal, 12)
+            .padding(.vertical, 8)
+            .frame(maxWidth: dynamicTypeSize >= .xxLarge ? .infinity : nil, minHeight: 44)
+            .background(
+                RoundedRectangle(cornerRadius: 12, style: .continuous)
+                    .fill(ZenTheme.subtleSurface)
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 12, style: .continuous)
+                            .stroke(ZenTheme.cardBorder, lineWidth: 1)
+                    )
+            )
+            .contentShape(Rectangle())
+        }
+        .accessibilityLabel("\(title): \(selectedLabel)")
+        .accessibilityHint("Double tap to choose \(title.lowercased()).")
+
         if dynamicTypeSize >= .xxLarge {
             VStack(alignment: .leading, spacing: 6) {
                 Label(title, systemImage: systemImage)
                     .font(ZenTheme.font(.subheadline, weight: .bold))
                     .foregroundStyle(ZenTheme.inkPrimary)
                     .fixedSize(horizontal: false, vertical: true)
-                control()
+                menuTrigger
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         } else {
-            HStack(spacing: 8) {
+            HStack(alignment: .center, spacing: 10) {
                 Label(title, systemImage: systemImage)
                     .font(ZenTheme.font(.subheadline, weight: .bold))
                     .foregroundStyle(ZenTheme.inkPrimary)
                     .fixedSize(horizontal: false, vertical: true)
-                Spacer(minLength: 8)
-                control()
+                Spacer(minLength: 6)
+                menuTrigger
             }
         }
     }

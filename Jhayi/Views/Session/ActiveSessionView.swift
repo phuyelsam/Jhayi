@@ -307,14 +307,16 @@ struct ActiveSessionFlowView: View {
                         .font(ZenTheme.font(.caption, weight: .bold))
                         .foregroundStyle(.white)
                         .padding(.horizontal, 12)
-                        .padding(.vertical, 7)
-                        .background(Capsule().fill(ZenTheme.primaryAction))
+                        .frame(minHeight: 44)
+                        .background(Capsule().fill(ZenTheme.primaryAction).padding(.vertical, 5))
+                        .contentShape(Rectangle())
                     Button("Cancel") { controller.cancelPendingConfirmation(announce: true) }
                         .font(ZenTheme.font(.caption, weight: .bold))
                         .foregroundStyle(ZenTheme.sitTextPrimary)
                         .padding(.horizontal, 10)
-                        .padding(.vertical, 7)
-                        .background(Capsule().fill(ZenTheme.sitBorder))
+                        .frame(minHeight: 44)
+                        .background(Capsule().fill(ZenTheme.sitBorder).padding(.vertical, 5))
+                        .contentShape(Rectangle())
                 }
                 .padding(12)
                 .background(RoundedRectangle(cornerRadius: 14).fill(ZenTheme.sitCard).overlay(RoundedRectangle(cornerRadius: 14).stroke(ZenTheme.lotusGold, lineWidth: 1.5)))
@@ -363,10 +365,10 @@ struct ActiveSessionFlowView: View {
                         Text(micStatusSubtitle)
                             .font(ZenTheme.font(.caption, weight: .medium))
                             .foregroundStyle(ZenTheme.sitTextSecondary)
-                            .lineLimit(2)
+                            .fixedSize(horizontal: false, vertical: true)
                     }
 
-                    Spacer(minLength: 0)
+                    Spacer(minLength: 4)
 
                     Button {
                         controller.registerUserInteraction()
@@ -375,9 +377,10 @@ struct ActiveSessionFlowView: View {
                         Text(controller.isMicEnabled ? "Mute" : "Listen")
                             .font(ZenTheme.font(.caption, weight: .bold))
                             .foregroundStyle(controller.isMicEnabled ? ZenTheme.sitTextPrimary : .white)
-                            .padding(.horizontal, 12)
-                            .padding(.vertical, 6)
-                            .background(Capsule().fill(controller.isMicEnabled ? ZenTheme.sitBorder : ZenTheme.primaryAction))
+                            .padding(.horizontal, 14)
+                            .frame(minHeight: 44)
+                            .background(Capsule().fill(controller.isMicEnabled ? ZenTheme.sitBorder : ZenTheme.primaryAction).padding(.vertical, 5))
+                            .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
                     .disabled(!controller.voiceListener.isOnDeviceAvailable && !controller.voiceListener.isSimulatorEnvironment && !controller.isMicEnabled)
@@ -414,9 +417,10 @@ struct ActiveSessionFlowView: View {
                         Label("Mark Settled", systemImage: "scope")
                             .font(ZenTheme.font(.caption, weight: .bold))
                             .foregroundStyle(ZenTheme.sitTextPrimary)
-                            .padding(.horizontal, 12)
-                            .padding(.vertical, 7)
-                            .background(Capsule().fill(ZenTheme.sitCard).overlay(Capsule().stroke(ZenTheme.sitBorder, lineWidth: 1)))
+                            .padding(.horizontal, 14)
+                            .frame(minHeight: 44)
+                            .background(Capsule().fill(ZenTheme.sitCard).overlay(Capsule().stroke(ZenTheme.sitBorder, lineWidth: 1)).padding(.vertical, 4))
+                            .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
                 }
@@ -428,9 +432,10 @@ struct ActiveSessionFlowView: View {
                         Label("Emerge Now", systemImage: "sunrise.fill")
                             .font(ZenTheme.font(.caption, weight: .bold))
                             .foregroundStyle(.white)
-                            .padding(.horizontal, 12)
-                            .padding(.vertical, 7)
-                            .background(Capsule().fill(ZenTheme.primaryAction))
+                            .padding(.horizontal, 14)
+                            .frame(minHeight: 44)
+                            .background(Capsule().fill(ZenTheme.primaryAction).padding(.vertical, 4))
+                            .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
                 }
@@ -441,9 +446,10 @@ struct ActiveSessionFlowView: View {
                     Label("Need Grounding", systemImage: "hand.raised.fill")
                         .font(ZenTheme.font(.caption, weight: .bold))
                         .foregroundStyle(ZenTheme.sitTextPrimary)
-                        .padding(.horizontal, 12)
-                        .padding(.vertical, 7)
-                        .background(Capsule().fill(ZenTheme.sitCard).overlay(Capsule().stroke(ZenTheme.sitBorder, lineWidth: 1)))
+                        .padding(.horizontal, 14)
+                        .frame(minHeight: 44)
+                        .background(Capsule().fill(ZenTheme.sitCard).overlay(Capsule().stroke(ZenTheme.sitBorder, lineWidth: 1)).padding(.vertical, 4))
+                        .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
             }
@@ -464,7 +470,7 @@ struct ActiveSessionFlowView: View {
                 }
 
                 ZenPrimaryButton(
-                    title: controller.voiceListener.isSimulatorEnvironment ? "Whisper" : "Voice Guide",
+                    title: "Voice Guide",
                     systemImage: "waveform.badge.mic",
                     color: ZenTheme.primaryAction,
                     bevelColor: ZenTheme.primaryBevel
@@ -612,6 +618,7 @@ private struct VoiceWhisperSheet: View {
     let lineage: JhanaLineage
     let isSimulator: Bool
     let onTriggerPhrase: (String) -> Void
+    @Environment(\.dismiss) private var dismiss
 
     private let stateWhispers: [(String, String, String)] = [
         ("“I feel pleasant warmth”", "Pīti / rapture stabilizing pointer", "pleasant warmth"),
@@ -702,6 +709,12 @@ private struct VoiceWhisperSheet: View {
             .background(ZenTheme.parchmentBg.ignoresSafeArea())
             .navigationTitle("Hands-Free Voice Commands")
             .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button("Done") { dismiss() }
+                        .font(ZenTheme.font(.body, weight: .bold))
+                }
+            }
         }
     }
 }
@@ -711,6 +724,8 @@ private struct VoiceWhisperSheet: View {
 private struct CushionAudioMixerSheet: View {
     @Bindable var soundscapeEngine: SoundscapeEngine
     let profile: UserProfile
+    @Environment(\.dismiss) private var dismiss
+    @Environment(\.modelContext) private var modelContext
 
     var body: some View {
         NavigationStack {
@@ -722,6 +737,7 @@ private struct CushionAudioMixerSheet: View {
                             Button {
                                 soundscapeEngine.activeVoiceGuide = guide
                                 profile.selectedVoiceGuide = guide
+                                _ = ZenGameEngine.saveContext(modelContext, operation: "mixer-voice-guide")
                             } label: {
                                 HStack(spacing: 6) {
                                     Image(systemName: guide.icon)
@@ -749,6 +765,7 @@ private struct CushionAudioMixerSheet: View {
                             Button {
                                 soundscapeEngine.currentSoundscape = scape
                                 profile.preferredSoundscape = scape
+                                _ = ZenGameEngine.saveContext(modelContext, operation: "mixer-soundscape")
                             } label: {
                                 HStack(spacing: 8) {
                                     Image(systemName: scape.systemImage)
@@ -807,6 +824,15 @@ private struct CushionAudioMixerSheet: View {
             .background(ZenTheme.parchmentBg.ignoresSafeArea())
             .navigationTitle("Sound & Voice")
             .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button("Done") {
+                        _ = ZenGameEngine.saveContext(modelContext, operation: "mixer-dismiss")
+                        dismiss()
+                    }
+                    .font(ZenTheme.font(.body, weight: .bold))
+                }
+            }
         }
     }
 }

@@ -45,6 +45,7 @@ struct PranayamaSessionView: View {
     @State private var introAutoAdvanceTask: Task<Void, Never>?
     @State private var lastPumpPulseSecond: Int = -1
     @State private var spokenNostrilCuesEnabled: Bool = true
+    @State private var didCompleteChainedTransition: Bool = false
 
     private var isPaused: Bool { pausedAt != nil }
 
@@ -81,8 +82,12 @@ struct PranayamaSessionView: View {
         }
         .onDisappear {
             introAutoAdvanceTask?.cancel()
-            UIApplication.shared.isIdleTimerDisabled = false
             hapticEngine.stop()
+            if didCompleteChainedTransition {
+                // Active sit has already taken ownership of audio & idle timer (fixes F2)
+                return
+            }
+            UIApplication.shared.isIdleTimerDisabled = false
             if chainedModeTitle == nil {
                 soundscapeEngine.stop()
             } else {
@@ -146,8 +151,9 @@ struct PranayamaSessionView: View {
                     Image(systemName: "xmark")
                         .font(ZenTheme.font(.body, weight: .bold))
                         .foregroundStyle(ZenTheme.inkSecondary)
-                        .frame(width: 38, height: 38)
-                        .background(Circle().fill(ZenTheme.cardBg).overlay(Circle().stroke(ZenTheme.cardBorder, lineWidth: 1.2)))
+                        .frame(width: 44, height: 44)
+                        .background(Circle().fill(ZenTheme.cardBg).overlay(Circle().stroke(ZenTheme.cardBorder, lineWidth: 1.2)).padding(2))
+                        .contentShape(Rectangle())
                 }
                 .accessibilityLabel("Cancel breathwork")
                 Spacer()
@@ -158,6 +164,8 @@ struct PranayamaSessionView: View {
                 }
                 .font(ZenTheme.font(.subheadline, weight: .bold))
                 .foregroundStyle(ZenTheme.primaryAction)
+                .frame(minHeight: 44)
+                .contentShape(Rectangle())
             }
             .padding(.horizontal, 18)
             .padding(.top, 10)
@@ -208,8 +216,9 @@ struct PranayamaSessionView: View {
                         Image(systemName: "xmark")
                             .font(ZenTheme.font(.body, weight: .bold))
                             .foregroundStyle(ZenTheme.inkSecondary)
-                            .frame(width: 38, height: 38)
-                            .background(Circle().fill(ZenTheme.cardBg).overlay(Circle().stroke(ZenTheme.cardBorder, lineWidth: 1.2)))
+                            .frame(width: 44, height: 44)
+                            .background(Circle().fill(ZenTheme.cardBg).overlay(Circle().stroke(ZenTheme.cardBorder, lineWidth: 1.2)).padding(2))
+                            .contentShape(Rectangle())
                     }
                     .accessibilityLabel("Cancel breathwork")
 
@@ -232,9 +241,10 @@ struct PranayamaSessionView: View {
                         Text(chainedModeTitle != nil ? "Skip" : "Done")
                             .font(ZenTheme.font(.footnote, weight: .bold))
                             .foregroundStyle(ZenTheme.primaryAction)
-                            .padding(.horizontal, 12)
-                            .padding(.vertical, 7)
-                            .background(Capsule().fill(ZenTheme.cardTinted))
+                            .padding(.horizontal, 14)
+                            .frame(minHeight: 44)
+                            .background(Capsule().fill(ZenTheme.cardTinted).padding(.vertical, 5))
+                            .contentShape(Rectangle())
                     }
                 }
                 .padding(.horizontal, 18)
@@ -368,12 +378,14 @@ struct PranayamaSessionView: View {
             Spacer()
             ZennyMascotView(mood: .idle, size: 118)
 
-            Text("\(practice.title) Complete")
+            Text(completedRounds > 0 ? "\(practice.title) Complete" : "\(practice.title) Ended Early")
                 .font(ZenTheme.font(.title2, weight: .bold))
                 .foregroundStyle(ZenTheme.inkPrimary)
                 .accessibilityAddTraits(.isHeader)
 
-            Text(practice.completionMessage)
+            Text(completedRounds > 0
+                 ? practice.completionMessage
+                 : "Even a brief pause with the breath settles the mind. Complete at least one round whenever you’d like a fuller warm-up.")
                 .font(ZenTheme.font(.body, weight: .medium))
                 .foregroundStyle(ZenTheme.inkSecondary)
                 .multilineTextAlignment(.center)
@@ -572,6 +584,7 @@ struct PranayamaSessionView: View {
         )
 
         if chainedModeTitle != nil {
+            didCompleteChainedTransition = true
             onComplete()
         } else {
             soundscapeEngine.playBell(.closing)

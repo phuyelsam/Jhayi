@@ -49,10 +49,17 @@ struct JournalAndInsightsView: View {
             .background(ZenTheme.parchmentBg.ignoresSafeArea())
             .navigationTitle("Journal")
             .sheet(item: $editingSession) { session in
-                EditSessionNotesSheet(session: session) {
-                    _ = ZenGameEngine.saveContext(modelContext, operation: "edit-session-notes")
-                    editingSession = nil
-                }
+                EditSessionNotesSheet(
+                    session: session,
+                    onSave: { updatedNotes in
+                        session.notes = updatedNotes
+                        _ = ZenGameEngine.saveContext(modelContext, operation: "edit-session-notes")
+                        editingSession = nil
+                    },
+                    onCancel: {
+                        editingSession = nil
+                    }
+                )
             }
             .confirmationDialog(
                 "Delete this sit?",
@@ -205,6 +212,7 @@ struct JournalAndInsightsView: View {
                             .frame(minWidth: 44, minHeight: 44)
                             .contentShape(Rectangle())
                     }
+                    .tint(nil)
                     .accessibilityLabel("Sit options")
                 }
 
@@ -438,27 +446,48 @@ struct JournalAndInsightsView: View {
 }
 
 private struct EditSessionNotesSheet: View {
-    @Bindable var session: SessionRecord
-    let onDone: () -> Void
+    let session: SessionRecord
+    let onSave: (String) -> Void
+    let onCancel: () -> Void
+
+    @State private var draftNotes: String
+
+    init(session: SessionRecord, onSave: @escaping (String) -> Void, onCancel: @escaping () -> Void) {
+        self.session = session
+        self.onSave = onSave
+        self.onCancel = onCancel
+        _draftNotes = State(initialValue: session.notes)
+    }
 
     var body: some View {
         NavigationStack {
             Form {
                 Section("Sit Details") {
                     Text("Stage \(session.stageNumber): \(session.title)")
+                        .foregroundStyle(ZenTheme.inkPrimary)
                     Text("\(session.lineage.displayName) · \(session.formattedDuration)")
                         .foregroundStyle(ZenTheme.inkSecondary)
                 }
+                .listRowBackground(ZenTheme.cardBg)
+
                 Section("Personal Notes") {
-                    TextField("Add reflection notes…", text: $session.notes, axis: .vertical)
+                    TextField("Add reflection notes…", text: $draftNotes, axis: .vertical)
                         .lineLimit(4...10)
+                        .foregroundStyle(ZenTheme.inkPrimary)
                 }
+                .listRowBackground(ZenTheme.cardBg)
             }
+            .scrollContentBackground(.hidden)
+            .background(ZenTheme.parchmentBg.ignoresSafeArea())
             .navigationTitle("Edit Sit Notes")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
+                ToolbarItem(placement: .topBarLeading) {
+                    Button("Cancel") { onCancel() }
+                        .font(ZenTheme.font(.body, weight: .semibold))
+                }
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button("Save") { onDone() }
+                    Button("Save") { onSave(draftNotes) }
                         .font(ZenTheme.font(.body, weight: .bold))
                 }
             }

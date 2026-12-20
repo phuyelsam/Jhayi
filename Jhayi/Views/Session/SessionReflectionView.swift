@@ -174,6 +174,8 @@ struct SessionReflectionView: View {
                             }
                             .font(ZenTheme.font(.caption, weight: .bold))
                             .foregroundStyle(ZenTheme.tranquilBlue)
+                            .frame(minHeight: 44)
+                            .contentShape(Rectangle())
                         }
 
                         LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 8) {
@@ -322,9 +324,10 @@ struct SessionReflectionView: View {
                                                     }
                                                     .font(ZenTheme.font(.caption, weight: .bold))
                                                     .foregroundStyle(active ? .white : ZenTheme.inkPrimary)
-                                                    .padding(.horizontal, 10)
-                                                    .padding(.vertical, 6)
-                                                    .background(Capsule().fill(active ? ZenTheme.primaryAction : ZenTheme.subtleSurface))
+                                                    .padding(.horizontal, 12)
+                                                    .frame(minHeight: 44)
+                                                    .background(Capsule().fill(active ? ZenTheme.primaryAction : ZenTheme.subtleSurface).padding(.vertical, 5))
+                                                    .contentShape(Rectangle())
                                                     .buttonStyle(.plain)
                                                 }
                                             }

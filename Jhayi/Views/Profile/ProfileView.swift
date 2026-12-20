@@ -1,6 +1,118 @@
 import Charts
 import SwiftData
 import SwiftUI
+import UniformTypeIdentifiers
+
+/// Lazily serialized file export so ProfileView never re-encodes JSON/CSV on every render
+/// and iOS Share Sheet receives a genuine `.json` or `.csv` file (fixes F10).
+private struct PracticeExportDocument: Sendable {
+    let snapshots: [SessionSnapshot]
+    let notesByIndex: [String]
+    let titlesByIndex: [String]
+    let datesByIndex: [Date]
+
+    @MainActor
+    init(sessions: [SessionRecord]) {
+        self.snapshots = sessions.map(SessionSnapshot.init(record:))
+        self.notesByIndex = sessions.map(\.notes)
+        self.titlesByIndex = sessions.map(\.title)
+        self.datesByIndex = sessions.map(\.date)
+    }
+
+    func serializeJSON() -> String {
+        struct Item: Encodable {
+            let dateISO8601: String
+            let stageNumber: Int
+            let stageTitle: String
+            let lineage: String
+            let durationSeconds: Int
+            let plannedDurationSeconds: Int
+            let isShortSit: Bool
+            let clarity: String
+            let factors: [String]
+            let vasiMasteries: [String]
+            let totalHindrancesNoted: Int
+            let notes: String
+        }
+        struct Payload: Encodable {
+            let exportedAtISO8601: String
+            let sits: [Item]
+        }
+        let iso = ISO8601DateFormatter()
+        let items = snapshots.indices.map { i -> Item in
+            let s = snapshots[i]
+            return Item(
+                dateISO8601: iso.string(from: datesByIndex[i]),
+                stageNumber: s.stage.rawValue,
+                stageTitle: titlesByIndex[i],
+                lineage: s.lineage.displayName,
+                durationSeconds: s.durationSeconds,
+                plannedDurationSeconds: s.plannedDurationSeconds,
+                isShortSit: s.isShortSit,
+                clarity: s.clarityQuality.displayName,
+                factors: s.factorTags.map(\.displayName),
+                vasiMasteries: s.vasiMasteries.map(\.shortLabel),
+                totalHindrancesNoted: s.totalHindrancesNoted,
+                notes: notesByIndex[i]
+            )
+        }
+        let encoder = JSONEncoder()
+        encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
+        guard let data = try? encoder.encode(Payload(exportedAtISO8601: iso.string(from: Date()), sits: items)),
+              let str = String(data: data, encoding: .utf8) else {
+            return "{}"
+        }
+        return str
+    }
+
+    func serializeCSV() -> String {
+        let iso = ISO8601DateFormatter()
+        func esc(_ text: String) -> String {
+            let q = text.replacingOccurrences(of: "\"", with: "\"\"")
+            return "\"\(q)\""
+        }
+        var lines = ["date,stage,title,lineage,duration_seconds,planned_seconds,is_short_sit,clarity,factors,vasi,hindrances,notes"]
+        for i in snapshots.indices {
+            let s = snapshots[i]
+            let row = [
+                esc(iso.string(from: datesByIndex[i])),
+                "\(s.stage.rawValue)",
+                esc(titlesByIndex[i]),
+                esc(s.lineage.displayName),
+                "\(s.durationSeconds)",
+                "\(s.plannedDurationSeconds)",
+                s.isShortSit ? "true" : "false",
+                esc(s.clarityQuality.displayName),
+                esc(s.factorTags.map(\.displayName).joined(separator: "; ")),
+                esc(s.vasiMasteries.map(\.shortLabel).joined(separator: "; ")),
+                "\(s.totalHindrancesNoted)",
+                esc(notesByIndex[i])
+            ].joined(separator: ",")
+            lines.append(row)
+        }
+        return lines.joined(separator: "\n")
+    }
+}
+
+private struct PracticeJSONFile: Transferable, Sendable {
+    let doc: PracticeExportDocument
+    static var transferRepresentation: some TransferRepresentation {
+        DataRepresentation(exportedContentType: .json) { item in
+            Data(item.doc.serializeJSON().utf8)
+        }
+        .suggestedFileName("Jhayi_Practice_Export.json")
+    }
+}
+
+private struct PracticeCSVFile: Transferable, Sendable {
+    let doc: PracticeExportDocument
+    static var transferRepresentation: some TransferRepresentation {
+        DataRepresentation(exportedContentType: .commaSeparatedText) { item in
+            Data(item.doc.serializeCSV().utf8)
+        }
+        .suggestedFileName("Jhayi_Practice_Export.csv")
+    }
+}
 
 /// Tab 5: Practitioner Profile — Derived Honest Stats, Dual-Teacher Studio Voices (zero vendor jargon),
 /// Quiet Mode, Night Blackout, Audio Mixing, Refreshed Apple Health Toggle, Export (JSON/CSV),
@@ -367,8 +479,9 @@ struct ProfileView: View {
 
                             HStack(spacing: 10) {
                                 ShareLink(
-                                    item: PracticeDataExporter.jsonString(sessions: sessions),
-                                    subject: Text("Jhayi Journal Export (JSON)")
+                                    item: PracticeJSONFile(doc: PracticeExportDocument(sessions: sessions)),
+                                    subject: Text("Jhayi Journal Export (JSON)"),
+                                    preview: SharePreview("Jhayi_Practice_Export.json", image: Image(systemName: "doc.text"))
                                 ) {
                                     Label("Export JSON", systemImage: "doc.text")
                                         .font(ZenTheme.font(.footnote, weight: .bold))
@@ -379,8 +492,9 @@ struct ProfileView: View {
                                 .buttonStyle(.plain)
 
                                 ShareLink(
-                                    item: PracticeDataExporter.csvString(sessions: sessions),
-                                    subject: Text("Jhayi Journal Export (CSV)")
+                                    item: PracticeCSVFile(doc: PracticeExportDocument(sessions: sessions)),
+                                    subject: Text("Jhayi Journal Export (CSV)"),
+                                    preview: SharePreview("Jhayi_Practice_Export.csv", image: Image(systemName: "tablecells"))
                                 ) {
                                     Label("Export CSV", systemImage: "tablecells")
                                         .font(ZenTheme.font(.footnote, weight: .bold))
@@ -483,8 +597,11 @@ struct ProfileView: View {
 
     private func sampleVoiceButton(title: String, cueID: String) -> some View {
         Button {
-            soundscapeEngine.activeVoiceGuide = profile.selectedVoiceGuide
-            soundscapeEngine.speakGuidedCue(ContentManifest.shared.cue(for: cueID, fallbackText: title))
+            soundscapeEngine.previewGuidedCue(
+                ContentManifest.shared.cue(for: cueID, fallbackText: title),
+                guide: profile.selectedVoiceGuide,
+                volume: profile.chimeAndVoiceVolume
+            )
         } label: {
             Label(title, systemImage: "play.fill")
                 .font(ZenTheme.font(.caption, weight: .bold))

@@ -630,6 +630,14 @@ enum GuidanceDensity: String, Codable, CaseIterable, Identifiable, Sendable {
         case .bellsOnly: return "Silent Cushion (Bells Only)"
         }
     }
+
+    var compactLabel: String {
+        switch self {
+        case .openingAndSparse: return "Sparse Pointers"
+        case .openingOnly: return "Opening Only"
+        case .bellsOnly: return "Bells Only"
+        }
+    }
 }
 
 enum AmbientSoundscape: String, Codable, CaseIterable, Identifiable, Sendable {
@@ -698,6 +706,16 @@ enum IntervalBellSchedule: String, Codable, CaseIterable, Identifiable, Sendable
         case .every5Minutes: return "Every 5 Minutes"
         case .every10Minutes: return "Every 10 Minutes"
         case .every15Minutes: return "Every 15 Minutes"
+        }
+    }
+
+    var compactLabel: String {
+        switch self {
+        case .none: return "None"
+        case .halfway: return "Halfway"
+        case .every5Minutes: return "Every 5 min"
+        case .every10Minutes: return "Every 10 min"
+        case .every15Minutes: return "Every 15 min"
         }
     }
 }

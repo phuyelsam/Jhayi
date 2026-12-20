@@ -91,6 +91,7 @@ struct PathHomeView: View {
                 LineagePickerSheet(
                     selectedLineage: $profile.selectedLineage,
                     voiceGuide: profile.selectedVoiceGuide,
+                    voiceVolume: profile.chimeAndVoiceVolume,
                     soundscapeEngine: soundscapeEngine
                 ) {
                     _ = ZenGameEngine.saveContext(modelContext, operation: "save-lineage")
@@ -451,6 +452,7 @@ struct PathHomeView: View {
 private struct LineagePickerSheet: View {
     @Binding var selectedLineage: JhanaLineage
     let voiceGuide: MeditationVoiceGuide
+    let voiceVolume: Double
     let soundscapeEngine: SoundscapeEngine
     let onDone: () -> Void
 
@@ -496,12 +498,17 @@ private struct LineagePickerSheet: View {
                                     .buttonStyle(.plain)
 
                                     Button {
-                                        soundscapeEngine.activeVoiceGuide = voiceGuide
-                                        soundscapeEngine.speakGuidedCue(ContentManifest.shared.cue(for: lineage.introVoiceCueID))
+                                        soundscapeEngine.previewGuidedCue(
+                                            ContentManifest.shared.cue(for: lineage.introVoiceCueID),
+                                            guide: voiceGuide,
+                                            volume: voiceVolume
+                                        )
                                     } label: {
                                         Label("Listen to opening pointer", systemImage: "play.circle.fill")
                                             .font(ZenTheme.font(.caption, weight: .bold))
                                             .foregroundStyle(ZenTheme.primaryAction)
+                                            .frame(minHeight: 44, alignment: .leading)
+                                            .contentShape(Rectangle())
                                     }
                                     .buttonStyle(.plain)
                                 }

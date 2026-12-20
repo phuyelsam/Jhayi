@@ -103,6 +103,13 @@ struct PaliGlossaryEntry: Identifiable, Hashable, Sendable {
 enum PaliGlossary {
     static let entries: [PaliGlossaryEntry] = [
         PaliGlossaryEntry(
+            id: "jhayi",
+            term: "Jhāyī",
+            pronunciation: "JAH-yee",
+            meaning: "One who practices jhāna and abides in stillness",
+            practiceNote: "Canonical Pāli term used across the Dhammapada and Majjhima Nikāya for a practitioner cultivating steady meditative absorption."
+        ),
+        PaliGlossaryEntry(
             id: "jhana",
             term: "Jhāna",
             pronunciation: "JAH-nah",

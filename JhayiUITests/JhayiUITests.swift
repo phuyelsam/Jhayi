@@ -116,8 +116,75 @@ final class JhayiUITests: XCTestCase {
 
         app.tabBars.buttons["Profile"].tap()
         XCTAssertTrue(app.navigationBars["Profile"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["Weekly Sit Minutes"].waitForExistence(timeout: 5))
         try auditScreen("Profile")
 
         XCTAssertTrue(allIssues.isEmpty, "Accessibility audit issues across tabs:\n" + allIssues.joined(separator: "\n"))
+    }
+
+    func testCushionDropdownsCrossTabSyncAndActiveSitSheets() throws {
+        let app = XCUIApplication()
+        app.launchArguments = ["-ZPCleanState", "-ZPSkipOnboarding"]
+        app.launch()
+
+        XCTAssertTrue(app.tabBars.buttons["Cushion"].waitForExistence(timeout: 8))
+        app.tabBars.buttons["Cushion"].tap()
+        XCTAssertTrue(app.navigationBars["Cushion"].waitForExistence(timeout: 5))
+        attachScreenshot(app, named: "08_fixed_cushion_top")
+
+        func pickFromDropdown(labelPrefix: String, option: String, expectedAfter: String) {
+            let trigger = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", labelPrefix)).firstMatch
+            for _ in 0..<4 where !trigger.isHittable { app.swipeUp() }
+            XCTAssertTrue(trigger.waitForExistence(timeout: 5), "Missing dropdown \(labelPrefix)")
+            XCTAssertGreaterThanOrEqual(trigger.frame.height, 43.5, "Dropdown \(labelPrefix) below 44pt hit target: \(trigger.frame)")
+            trigger.tap()
+
+            let optBtn = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", option)).firstMatch
+            XCTAssertTrue(optBtn.waitForExistence(timeout: 4), "Missing option \(option) for \(labelPrefix)")
+            optBtn.tap()
+
+            let updated = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@ AND label CONTAINS %@", labelPrefix, expectedAfter)).firstMatch
+            XCTAssertTrue(updated.waitForExistence(timeout: 4), "Dropdown \(labelPrefix) did not update to \(expectedAfter)")
+        }
+
+        // 1. Stage Focus -> Stage 3: First Jhāna (updates Sit Length to 40m & shows Vuṭṭhāna toggle)
+        pickFromDropdown(labelPrefix: "Stage Focus:", option: "Stage 3: First Jhāna", expectedAfter: "First Jhāna")
+        XCTAssertTrue(app.staticTexts["40 minutes"].waitForExistence(timeout: 3))
+        XCTAssertTrue(app.staticTexts["Vuṭṭhāna Emergence Practice"].waitForExistence(timeout: 3))
+
+        // Scroll to lower preferences card
+        app.swipeUp()
+        attachScreenshot(app, named: "09_fixed_cushion_lower_before")
+
+        // 2-6. All 5 Sit Preference dropdowns
+        pickFromDropdown(labelPrefix: "Pre-Sit Breathwork:", option: "Cyclic Sighing", expectedAfter: "Cyclic Sighing")
+        pickFromDropdown(labelPrefix: "Teacher Voice:", option: "Bodhi", expectedAfter: "Bodhi")
+        pickFromDropdown(labelPrefix: "Guidance:", option: "Silent Cushion", expectedAfter: "Bells Only")
+        pickFromDropdown(labelPrefix: "Interval Bells:", option: "Every 10 Minutes", expectedAfter: "Every 10 min")
+        pickFromDropdown(labelPrefix: "Soundscape:", option: "Forest Rain", expectedAfter: "Forest Rain")
+        attachScreenshot(app, named: "10_fixed_cushion_lower_after")
+
+        // Switch Pre-Sit back to None so Begin Sit launches straight into Active Sit
+        pickFromDropdown(labelPrefix: "Pre-Sit Breathwork:", option: "None", expectedAfter: "None")
+
+        // Verify Sound & Voice mixer and Voice Guide sheets both have Done buttons and dismiss cleanly (F3)
+        let beginBtn = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Begin'")).firstMatch
+        for _ in 0..<2 where !beginBtn.isHittable { app.swipeUp() }
+        XCTAssertTrue(beginBtn.waitForExistence(timeout: 4))
+        beginBtn.tap()
+        XCTAssertTrue(app.buttons["End Sit"].waitForExistence(timeout: 6))
+
+        app.buttons["Sound and Voice Mixer"].tap()
+        XCTAssertTrue(app.navigationBars["Sound & Voice"].waitForExistence(timeout: 4))
+        app.buttons["Done"].tap()
+        XCTAssertTrue(app.buttons["Pause"].waitForExistence(timeout: 4))
+
+        app.buttons["Voice Guide"].tap()
+        XCTAssertTrue(app.navigationBars["Hands-Free Voice Commands"].waitForExistence(timeout: 4))
+        app.buttons["Done"].tap()
+
+        app.buttons["End Sit"].tap()
+        app.buttons["Leave Without Saving"].tap()
+        XCTAssertTrue(app.navigationBars["Cushion"].waitForExistence(timeout: 5))
     }
 }

@@ -101,6 +101,11 @@ struct OnboardingView: View {
                     .foregroundStyle(ZenTheme.inkSecondary)
                 }
             }
+            .onAppear {
+                // Hydrate existing safety preferences when revisiting Onboarding from Profile (fixes F4)
+                historyTraumaOrDissociation = profile.preferGentleGroundedSits
+                historySeizuresOrPregnancy = profile.avoidBreathHoldsAndHighEnergy && !profile.preferGentleGroundedSits
+            }
         }
     }
 
@@ -129,6 +134,7 @@ struct OnboardingView: View {
                     principleRow(icon: "bell.badge.fill", title: "Built for eyes-closed sits", detail: "System-backed end bells, true-black night screen, headphone presses, and optional on-device whispers.")
                     principleRow(icon: "leaf.fill", title: "Calm rhythm, no streak guilt", detail: "Rest days are welcome. Readiness follows traditional mastery (vasī), never shortcuts.")
                 }
+                .frame(maxWidth: .infinity, alignment: .leading)
             }
         }
     }
@@ -178,12 +184,17 @@ struct OnboardingView: View {
                             .foregroundStyle(ZenTheme.inkSecondary)
 
                         Button {
-                            soundscapeEngine.activeVoiceGuide = profile.selectedVoiceGuide
-                            soundscapeEngine.speakGuidedCue(ContentManifest.shared.cue(for: lineage.introVoiceCueID))
+                            soundscapeEngine.previewGuidedCue(
+                                ContentManifest.shared.cue(for: lineage.introVoiceCueID),
+                                guide: profile.selectedVoiceGuide,
+                                volume: profile.chimeAndVoiceVolume
+                            )
                         } label: {
                             Label("Preview voice guidance", systemImage: "play.circle.fill")
                                 .font(ZenTheme.font(.caption, weight: .bold))
                                 .foregroundStyle(ZenTheme.primaryAction)
+                                .frame(minHeight: 44, alignment: .leading)
+                                .contentShape(Rectangle())
                         }
                         .buttonStyle(.plain)
                     }
@@ -248,6 +259,7 @@ struct OnboardingView: View {
                             .font(ZenTheme.font(.footnote, weight: .medium))
                             .foregroundStyle(ZenTheme.inkPrimary)
                     }
+                    .frame(maxWidth: .infinity, alignment: .leading)
                 }
             }
 
