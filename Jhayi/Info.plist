@@ -26,6 +26,8 @@
 	<true/>
 	<key>NSAlarmKitUsageDescription</key>
 	<string>Jhayi schedules a gentle system meditation bell so your sit ends reliably even if your iPhone locks or the app is in the background.</string>
+	<key>NSHealthShareUsageDescription</key>
+	<string>Jhayi only writes your completed meditation sessions to Apple Health and removes those entries if you delete a sit; it never reads your other Apple Health records.</string>
 	<key>NSHealthUpdateUsageDescription</key>
 	<string>Jhayi logs your exact active meditation intervals as Mindful Minutes (and optional post-sit State of Mind check-ins) in Apple Health.</string>
 	<key>NSMicrophoneUsageDescription</key>
