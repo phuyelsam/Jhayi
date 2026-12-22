@@ -136,6 +136,15 @@ struct ProfileView: View {
     @State private var showGlossarySheet = false
     @State private var showDeleteAllConfirm = false
     @State private var statusBanner: String?
+    @State private var canvasWidth: CGFloat = 0
+
+    private var isWideLayout: Bool {
+        AdaptiveLayoutMetrics.isWideGrid(width: canvasWidth, dynamicTypeSize: dynamicTypeSize)
+    }
+
+    private var contentMaxWidth: CGFloat {
+        AdaptiveLayoutMetrics.containerMaxWidth(isWide: isWideLayout)
+    }
 
     private var stats: PracticeRhythmStats {
         PracticeStatsCalculator.compute(from: sessions)
@@ -165,23 +174,17 @@ struct ProfileView: View {
 
                     // Practitioner Header Card (with Edit Name!)
                     ZenCard {
-                        let headerLayout = dynamicTypeSize >= .xxLarge
-                            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 10))
-                            : AnyLayout(HStackLayout(alignment: .center, spacing: 14))
-                        headerLayout {
-                            ZennyMascotView(mood: .idle, size: dynamicTypeSize >= .xxLarge ? 60 : 84, isInteractive: true)
-                            VStack(alignment: .leading, spacing: 4) {
-                                HStack(alignment: .center, spacing: 6) {
-                                    Text(profile.displayName)
-                                        .font(ZenTheme.font(.title3, weight: .bold))
-                                        .foregroundStyle(ZenTheme.inkPrimary)
-                                        .fixedSize(horizontal: false, vertical: true)
-                                    Spacer(minLength: 4)
-                                    editNameButton
-                                }
-                                practitionerHeaderSublines
+                        if dynamicTypeSize >= .xxLarge {
+                            VStack(alignment: .leading, spacing: 10) {
+                                ZennyMascotView(mood: .idle, size: 60, isInteractive: true)
+                                practitionerHeaderBody
                             }
                             .frame(maxWidth: .infinity, alignment: .leading)
+                        } else {
+                            HStack(alignment: .center, spacing: 14) {
+                                ZennyMascotView(mood: .idle, size: 84, isInteractive: true)
+                                practitionerHeaderBody
+                            }
                         }
                     }
 
@@ -189,6 +192,13 @@ struct ProfileView: View {
                     if !profile.quietModeEnabled {
                         if dynamicTypeSize >= .xxLarge {
                             VStack(spacing: 12) {
+                                statCard(icon: "calendar.badge.checkmark", tint: ZenTheme.primaryAction, value: "\(stats.daysPracticedLast7) of 7", label: "Last 7 Days")
+                                statCard(icon: "clock.fill", tint: ZenTheme.tranquilBlue, value: DurationFormatter.honestShort(seconds: stats.totalSeconds), label: "Time on Cushion")
+                                statCard(icon: "mic.fill", tint: ZenTheme.lineageGreen, value: "\(stats.totalHindrancesNoted)", label: "Hindrances Eased")
+                                statCard(icon: "calendar", tint: ZenTheme.lineageViolet, value: "\(stats.daysPracticedLast30) of 30", label: "Last 30 Days")
+                            }
+                        } else if isWideLayout {
+                            HStack(spacing: 14) {
                                 statCard(icon: "calendar.badge.checkmark", tint: ZenTheme.primaryAction, value: "\(stats.daysPracticedLast7) of 7", label: "Last 7 Days")
                                 statCard(icon: "clock.fill", tint: ZenTheme.tranquilBlue, value: DurationFormatter.honestShort(seconds: stats.totalSeconds), label: "Time on Cushion")
                                 statCard(icon: "mic.fill", tint: ZenTheme.lineageGreen, value: "\(stats.totalHindrancesNoted)", label: "Hindrances Eased")
@@ -207,6 +217,85 @@ struct ProfileView: View {
                             }
                         }
 
+                        if isWideLayout {
+                            HStack(alignment: .top, spacing: 18) {
+                                weeklyChartCard
+                                    .frame(maxWidth: .infinity)
+                                observedFactorsCard
+                                    .frame(maxWidth: .infinity)
+                            }
+                        } else {
+                            weeklyChartCard
+                            observedFactorsCard
+                        }
+                    }
+
+                    if isWideLayout {
+                        HStack(alignment: .top, spacing: 18) {
+                            VStack(spacing: 18) {
+                                studioVoicesCard
+                                dataPrivacyAboutCard
+                            }
+                            .frame(maxWidth: .infinity)
+
+                            practiceSettingsCard
+                                .frame(maxWidth: .infinity)
+                        }
+                    } else {
+                        studioVoicesCard
+                        practiceSettingsCard
+                        dataPrivacyAboutCard
+                    }
+                }
+                .padding(isWideLayout ? 24 : 18)
+                .padding(.bottom, 24)
+                .duoReadableContainer(maxWidth: contentMaxWidth)
+            }
+            .background(ZenTheme.parchmentBg.ignoresSafeArea())
+            .navigationTitle("Profile")
+            .trackCanvasWidth($canvasWidth)
+            .onAppear {
+                healthKitManager.refreshAuthorizationStatus()
+                voiceListener.refreshAvailabilityAndPermissions()
+            }
+            .alert("Edit Display Name", isPresented: $showEditNameAlert) {
+                TextField("Your name", text: $editedNameDraft)
+                Button("Save") {
+                    let trimmed = editedNameDraft.trimmingCharacters(in: .whitespacesAndNewlines)
+                    if !trimmed.isEmpty {
+                        profile.displayName = trimmed
+                        _ = ZenGameEngine.saveContext(modelContext, operation: "rename-profile")
+                    }
+                }
+                Button("Cancel", role: .cancel) {}
+            }
+            .confirmationDialog("Delete all local practice data?", isPresented: $showDeleteAllConfirm, titleVisibility: .visible) {
+                Button("Delete Everything Permanently", role: .destructive) {
+                    Task {
+                        let err = await ZenGameEngine.deleteAllUserData(context: modelContext, healthKit: healthKitManager)
+                        statusBanner = err ?? "All practice history and linked Apple Health samples have been deleted."
+                    }
+                }
+                Button("Cancel", role: .cancel) {}
+            } message: {
+                Text("This permanently erases your sits, breathwork history, notes, and any Apple Health samples written by Jhayi. Export your data first if you want a backup.")
+            }
+            .sheet(isPresented: $showPrivacySheet) {
+                PrivacyPolicySheet()
+                    .presentationSizing(.page)
+            }
+            .sheet(isPresented: $showAboutSheet) {
+                AboutJhayiSheet()
+                    .presentationSizing(.page)
+            }
+            .sheet(isPresented: $showGlossarySheet) {
+                PaliGlossaryView()
+                    .presentationSizing(.page)
+            }
+        }
+    }
+
+    private var weeklyChartCard: some View {
                         ZenCard {
                             VStack(alignment: .leading, spacing: 12) {
                                 HStack {
@@ -234,7 +323,9 @@ struct ProfileView: View {
                                 .accessibilityLabel(weeklyChartAccessibilitySummary)
                             }
                         }
+    }
 
+    private var observedFactorsCard: some View {
                         // Observed Factors
                         ZenCard {
                             VStack(alignment: .leading, spacing: 12) {
@@ -278,8 +369,9 @@ struct ProfileView: View {
                                 }
                             }
                         }
-                    }
+    }
 
+    private var studioVoicesCard: some View {
                     // Dual-Teacher Studio Voices (Zero Vendor Jargon — §5.7)
                     ZenCard(backgroundColor: ZenTheme.cardTinted) {
                         VStack(alignment: .leading, spacing: 12) {
@@ -338,17 +430,34 @@ struct ProfileView: View {
                                 }
                             }
 
-                            ScrollView(.horizontal, showsIndicators: false) {
-                                HStack(spacing: 8) {
-                                    sampleVoiceButton(title: "Active Lineage", cueID: profile.selectedLineage.introVoiceCueID)
-                                    sampleVoiceButton(title: "TWIM 6Rs", cueID: "twim_6rs_antidote")
-                                    sampleVoiceButton(title: "Nimitta Cue", cueID: "state_nimitta_stabilize")
-                                    sampleVoiceButton(title: "Clarity Check", cueID: "state_dullness_clarity")
+                            if isWideLayout {
+                                LazyVGrid(
+                                    columns: [
+                                        GridItem(.flexible(), spacing: 8),
+                                        GridItem(.flexible(), spacing: 8)
+                                    ],
+                                    spacing: 8
+                                ) {
+                                    sampleVoiceButton(title: "Active Lineage", cueID: profile.selectedLineage.introVoiceCueID, fullWidth: true)
+                                    sampleVoiceButton(title: "TWIM 6Rs", cueID: "twim_6rs_antidote", fullWidth: true)
+                                    sampleVoiceButton(title: "Nimitta Cue", cueID: "state_nimitta_stabilize", fullWidth: true)
+                                    sampleVoiceButton(title: "Clarity Check", cueID: "state_dullness_clarity", fullWidth: true)
+                                }
+                            } else {
+                                ScrollView(.horizontal, showsIndicators: false) {
+                                    HStack(spacing: 8) {
+                                        sampleVoiceButton(title: "Active Lineage", cueID: profile.selectedLineage.introVoiceCueID)
+                                        sampleVoiceButton(title: "TWIM 6Rs", cueID: "twim_6rs_antidote")
+                                        sampleVoiceButton(title: "Nimitta Cue", cueID: "state_nimitta_stabilize")
+                                        sampleVoiceButton(title: "Clarity Check", cueID: "state_dullness_clarity")
+                                    }
                                 }
                             }
                         }
                     }
+    }
 
+    private var practiceSettingsCard: some View {
                     // Practice, Audio & Privacy Settings
                     ZenCard {
                         VStack(alignment: .leading, spacing: 14) {
@@ -364,6 +473,7 @@ struct ProfileView: View {
                                     Text("Hide counts, metrics, and progress bars for a purely contemplative view.")
                                         .font(ZenTheme.font(.caption, weight: .medium))
                                         .foregroundStyle(ZenTheme.inkSecondary)
+                                        .fixedSize(horizontal: false, vertical: true)
                                 }
                             }
                             .tint(ZenTheme.primaryAction)
@@ -377,6 +487,7 @@ struct ProfileView: View {
                                     Text("Fade active sit screen to pure black after 10 seconds to save OLED battery.")
                                         .font(ZenTheme.font(.caption, weight: .medium))
                                         .foregroundStyle(ZenTheme.inkSecondary)
+                                        .fixedSize(horizontal: false, vertical: true)
                                 }
                             }
                             .tint(ZenTheme.primaryAction)
@@ -390,6 +501,7 @@ struct ProfileView: View {
                                     Text(voiceListener.permissionStatusText)
                                         .font(ZenTheme.font(.caption, weight: .medium))
                                         .foregroundStyle(ZenTheme.inkSecondary)
+                                        .fixedSize(horizontal: false, vertical: true)
                                 }
                             }
                             .tint(ZenTheme.primaryAction)
@@ -404,6 +516,7 @@ struct ProfileView: View {
                                     Text("Off by default so AirPods presses and Lock Screen controls work during sits.")
                                         .font(ZenTheme.font(.caption, weight: .medium))
                                         .foregroundStyle(ZenTheme.inkSecondary)
+                                        .fixedSize(horizontal: false, vertical: true)
                                 }
                             }
                             .tint(ZenTheme.primaryAction)
@@ -431,6 +544,7 @@ struct ProfileView: View {
                                     Text(healthKitManager.lastStatusMessage)
                                         .font(ZenTheme.font(.caption, weight: .medium))
                                         .foregroundStyle(ZenTheme.inkSecondary)
+                                        .fixedSize(horizontal: false, vertical: true)
                                 }
                             }
                             .tint(ZenTheme.primaryAction)
@@ -468,7 +582,9 @@ struct ProfileView: View {
                             .buttonStyle(.plain)
                         }
                     }
+    }
 
+    private var dataPrivacyAboutCard: some View {
                     // Data Control, Privacy Policy, Glossary & About (§1.8 & §12)
                     ZenCard {
                         VStack(alignment: .leading, spacing: 12) {
@@ -534,49 +650,6 @@ struct ProfileView: View {
                             .buttonStyle(.plain)
                         }
                     }
-                }
-                .padding(18)
-                .padding(.bottom, 24)
-                .duoReadableContainer()
-            }
-            .background(ZenTheme.parchmentBg.ignoresSafeArea())
-            .navigationTitle("Profile")
-            .onAppear {
-                healthKitManager.refreshAuthorizationStatus()
-                voiceListener.refreshAvailabilityAndPermissions()
-            }
-            .alert("Edit Display Name", isPresented: $showEditNameAlert) {
-                TextField("Your name", text: $editedNameDraft)
-                Button("Save") {
-                    let trimmed = editedNameDraft.trimmingCharacters(in: .whitespacesAndNewlines)
-                    if !trimmed.isEmpty {
-                        profile.displayName = trimmed
-                        _ = ZenGameEngine.saveContext(modelContext, operation: "rename-profile")
-                    }
-                }
-                Button("Cancel", role: .cancel) {}
-            }
-            .confirmationDialog("Delete all local practice data?", isPresented: $showDeleteAllConfirm, titleVisibility: .visible) {
-                Button("Delete Everything Permanently", role: .destructive) {
-                    Task {
-                        let err = await ZenGameEngine.deleteAllUserData(context: modelContext, healthKit: healthKitManager)
-                        statusBanner = err ?? "All practice history and linked Apple Health samples have been deleted."
-                    }
-                }
-                Button("Cancel", role: .cancel) {}
-            } message: {
-                Text("This permanently erases your sits, breathwork history, notes, and any Apple Health samples written by Jhayi. Export your data first if you want a backup.")
-            }
-            .sheet(isPresented: $showPrivacySheet) {
-                PrivacyPolicySheet()
-            }
-            .sheet(isPresented: $showAboutSheet) {
-                AboutJhayiSheet()
-            }
-            .sheet(isPresented: $showGlossarySheet) {
-                PaliGlossaryView()
-            }
-        }
     }
 
     private func profileNavButton(icon: String, title: String, action: @escaping () -> Void) -> some View {
@@ -596,7 +669,7 @@ struct ProfileView: View {
         .buttonStyle(.plain)
     }
 
-    private func sampleVoiceButton(title: String, cueID: String) -> some View {
+    private func sampleVoiceButton(title: String, cueID: String, fullWidth: Bool = false) -> some View {
         Button {
             soundscapeEngine.previewGuidedCue(
                 ContentManifest.shared.cue(for: cueID, fallbackText: title),
@@ -608,7 +681,7 @@ struct ProfileView: View {
                 .font(ZenTheme.font(.caption, weight: .bold))
                 .foregroundStyle(.white)
                 .padding(.horizontal, 14)
-                .frame(minHeight: 44)
+                .frame(maxWidth: fullWidth ? .infinity : nil, minHeight: 44)
                 .background(Capsule().fill(ZenTheme.primaryAction).padding(.vertical, 4))
                 .contentShape(Rectangle())
         }
@@ -628,6 +701,21 @@ struct ProfileView: View {
         }
         .buttonStyle(.plain)
         .accessibilityLabel("Edit display name")
+    }
+
+    private var practitionerHeaderBody: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            HStack(alignment: .center, spacing: 6) {
+                Text(profile.displayName)
+                    .font(ZenTheme.font(.title3, weight: .bold))
+                    .foregroundStyle(ZenTheme.inkPrimary)
+                    .fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: 4)
+                editNameButton
+            }
+            practitionerHeaderSublines
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     @ViewBuilder

@@ -10,6 +10,7 @@ struct JournalAndInsightsView: View {
     let onJumpToCushion: () -> Void
 
     @Environment(\.modelContext) private var modelContext
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Query(sort: \SessionRecord.date, order: .reverse) private var sessions: [SessionRecord]
     @Query private var allIntentions: [DailyIntentionState]
 
@@ -17,6 +18,15 @@ struct JournalAndInsightsView: View {
     @State private var editingSession: SessionRecord?
     @State private var sessionToDelete: SessionRecord?
     @State private var deletionError: String?
+    @State private var canvasWidth: CGFloat = 0
+
+    private var isWideLayout: Bool {
+        AdaptiveLayoutMetrics.isWideGrid(width: canvasWidth, dynamicTypeSize: dynamicTypeSize)
+    }
+
+    private var contentMaxWidth: CGFloat {
+        AdaptiveLayoutMetrics.containerMaxWidth(isWide: isWideLayout)
+    }
 
     private var todaysIntentions: [DailyIntentionState] {
         let key = ZenGameEngine.todayDayKey()
@@ -35,9 +45,9 @@ struct JournalAndInsightsView: View {
                     Text("Insights & Rhythm").tag(1)
                 }
                 .pickerStyle(.segmented)
-                .padding(.horizontal, 18)
+                .padding(.horizontal, isWideLayout ? 24 : 18)
                 .padding(.vertical, 10)
-                .duoReadableContainer()
+                .duoReadableContainer(maxWidth: contentMaxWidth)
 
                 ScrollView(showsIndicators: false) {
                     if selectedSegment == 0 {
@@ -49,6 +59,7 @@ struct JournalAndInsightsView: View {
             }
             .background(ZenTheme.parchmentBg.ignoresSafeArea())
             .navigationTitle("Journal")
+            .trackCanvasWidth($canvasWidth)
             .sheet(item: $editingSession) { session in
                 EditSessionNotesSheet(
                     session: session,
@@ -107,38 +118,25 @@ struct JournalAndInsightsView: View {
                     .foregroundStyle(ZenTheme.inkSecondary)
                     .accessibilityAddTraits(.isHeader)
 
-                ScrollView(.horizontal, showsIndicators: false) {
-                    HStack(spacing: 10) {
+                if isWideLayout {
+                    LazyVGrid(
+                        columns: [
+                            GridItem(.flexible(), spacing: 12),
+                            GridItem(.flexible(), spacing: 12),
+                            GridItem(.flexible(), spacing: 12)
+                        ],
+                        spacing: 12
+                    ) {
                         ForEach(JhanaStage.allCases) { st in
-                            let rep = ReadinessEngine.evaluate(stage: st, records: sessions)
-                            VStack(alignment: .leading, spacing: 6) {
-                                HStack {
-                                    Text("S\(st.rawValue)")
-                                        .font(ZenTheme.font(.caption2, weight: .bold))
-                                        .foregroundStyle(.white)
-                                        .padding(.horizontal, 7)
-                                        .padding(.vertical, 2)
-                                        .background(Capsule().fill(rep.isReadyForNextStage ? ZenTheme.primaryAction : ZenTheme.tranquilBlue))
-                                    Spacer()
-                                    Text("\(rep.qualifyingSitsCompleted)/\(rep.recommendedSits)")
-                                        .font(ZenTheme.font(.caption, weight: .bold))
-                                        .foregroundStyle(ZenTheme.inkPrimary)
-                                }
-                                Text(st.shortTitle)
-                                    .font(ZenTheme.font(.footnote, weight: .bold))
-                                    .foregroundStyle(ZenTheme.inkPrimary)
-                                Text(rep.isReadyForNextStage ? "Matured" : "\(rep.distinctDaysPracticed)/\(rep.requiredDistinctDays) days")
-                                    .font(ZenTheme.font(.caption, weight: .semibold))
-                                    .foregroundStyle(rep.isReadyForNextStage ? ZenTheme.lineageGreen : ZenTheme.inkMuted)
+                            stageReadinessTile(st, flexible: true)
+                        }
+                    }
+                } else {
+                    ScrollView(.horizontal, showsIndicators: false) {
+                        HStack(spacing: 10) {
+                            ForEach(JhanaStage.allCases) { st in
+                                stageReadinessTile(st, flexible: false)
                             }
-                            .padding(12)
-                            .frame(minWidth: 158)
-                            .background(
-                                RoundedRectangle(cornerRadius: 16, style: .continuous)
-                                    .fill(ZenTheme.cardBg)
-                                    .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(ZenTheme.cardBorder, lineWidth: 1.25))
-                            )
-                            .accessibilityElement(children: .combine)
                         }
                     }
                 }
@@ -158,6 +156,18 @@ struct JournalAndInsightsView: View {
                 ) {
                     onJumpToCushion()
                 }
+            } else if isWideLayout {
+                LazyVGrid(
+                    columns: [
+                        GridItem(.flexible(), spacing: 14, alignment: .top),
+                        GridItem(.flexible(), spacing: 14, alignment: .top)
+                    ],
+                    spacing: 14
+                ) {
+                    ForEach(sessions) { sit in
+                        sessionRowCard(sit)
+                    }
+                }
             } else {
                 // LazyVStack prevents memory/layout spikes with thousands of sits (§7)
                 LazyVStack(spacing: 12) {
@@ -167,9 +177,41 @@ struct JournalAndInsightsView: View {
                 }
             }
         }
-        .padding(18)
+        .padding(isWideLayout ? 24 : 18)
         .padding(.bottom, 24)
-        .duoReadableContainer()
+        .duoReadableContainer(maxWidth: contentMaxWidth)
+    }
+
+    private func stageReadinessTile(_ st: JhanaStage, flexible: Bool) -> some View {
+        let rep = ReadinessEngine.evaluate(stage: st, records: sessions)
+        return VStack(alignment: .leading, spacing: 6) {
+            HStack {
+                Text("S\(st.rawValue)")
+                    .font(ZenTheme.font(.caption2, weight: .bold))
+                    .foregroundStyle(.white)
+                    .padding(.horizontal, 7)
+                    .padding(.vertical, 2)
+                    .background(Capsule().fill(rep.isReadyForNextStage ? ZenTheme.primaryAction : ZenTheme.tranquilBlue))
+                Spacer()
+                Text("\(rep.qualifyingSitsCompleted)/\(rep.recommendedSits)")
+                    .font(ZenTheme.font(.caption, weight: .bold))
+                    .foregroundStyle(ZenTheme.inkPrimary)
+            }
+            Text(st.shortTitle)
+                .font(ZenTheme.font(.footnote, weight: .bold))
+                .foregroundStyle(ZenTheme.inkPrimary)
+            Text(rep.isReadyForNextStage ? "Matured" : "\(rep.distinctDaysPracticed)/\(rep.requiredDistinctDays) days")
+                .font(ZenTheme.font(.caption, weight: .semibold))
+                .foregroundStyle(rep.isReadyForNextStage ? ZenTheme.lineageGreen : ZenTheme.inkMuted)
+        }
+        .padding(12)
+        .frame(minWidth: flexible ? nil : 158, maxWidth: flexible ? .infinity : nil, alignment: .leading)
+        .background(
+            RoundedRectangle(cornerRadius: 16, style: .continuous)
+                .fill(ZenTheme.cardBg)
+                .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(ZenTheme.cardBorder, lineWidth: 1.25))
+        )
+        .accessibilityElement(children: .combine)
     }
 
     private func sessionRowCard(_ sit: SessionRecord) -> some View {
@@ -279,7 +321,36 @@ struct JournalAndInsightsView: View {
     // MARK: - Segment 1: Honest Insights, Vasī Lab & Gentle Intentions (Zero Fake Bots!)
 
     private var insightsAndRhythmSection: some View {
-        VStack(alignment: .leading, spacing: 16) {
+        Group {
+            if isWideLayout {
+                HStack(alignment: .top, spacing: 18) {
+                    VStack(alignment: .leading, spacing: 16) {
+                        practiceRhythmCard
+                        todaysIntentionsBlock
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+
+                    VStack(alignment: .leading, spacing: 16) {
+                        hindrancesAndVasiCards
+                        teacherExportCard
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                }
+            } else {
+                VStack(alignment: .leading, spacing: 16) {
+                    practiceRhythmCard
+                    todaysIntentionsBlock
+                    hindrancesAndVasiCards
+                    teacherExportCard
+                }
+            }
+        }
+        .padding(isWideLayout ? 24 : 18)
+        .padding(.bottom, 24)
+        .duoReadableContainer(maxWidth: contentMaxWidth)
+    }
+
+    private var practiceRhythmCard: some View {
             // Practice Rhythm Card
             ZenCard {
                 VStack(alignment: .leading, spacing: 12) {
@@ -315,7 +386,10 @@ struct JournalAndInsightsView: View {
                         .foregroundStyle(ZenTheme.inkMuted)
                 }
             }
+    }
 
+    @ViewBuilder
+    private var todaysIntentionsBlock: some View {
             // Today's Gentle Intentions (auto-credited, no expiring penalty!)
             if !todaysIntentions.isEmpty {
                 Text("TODAY’S GENTLE INTENTIONS")
@@ -347,7 +421,10 @@ struct JournalAndInsightsView: View {
                     .accessibilityElement(children: .combine)
                 }
             }
+    }
 
+    @ViewBuilder
+    private var hindrancesAndVasiCards: some View {
             // Hindrance Pattern Insights (Swift Charts — §11.3)
             if stats.totalHindrancesNoted > 0 {
                 ZenCard {
@@ -405,7 +482,9 @@ struct JournalAndInsightsView: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                 }
             }
+    }
 
+    private var teacherExportCard: some View {
             // Teacher Interview Export Card
             ZenCard {
                 VStack(alignment: .leading, spacing: 8) {
@@ -429,10 +508,6 @@ struct JournalAndInsightsView: View {
                     .buttonStyle(.plain)
                 }
             }
-        }
-        .padding(18)
-        .padding(.bottom, 24)
-        .duoReadableContainer()
     }
 
     private func rhythmMetric(value: String, label: String) -> some View {

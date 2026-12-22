@@ -890,6 +890,20 @@ final class JhayiFunctionalTests: XCTestCase {
             isHingeSplit: false
         )
         XCTAssertEqual(duoUnfolded.centerpieceScale, 1.0, accuracy: 0.001)
+        XCTAssertFalse(AdaptiveLayoutMetrics.isWideGrid(width: 669, dynamicTypeSize: .large))
+
+        // iPad Pro 13-inch Portrait (1032x1376) and Landscape (1376x1032)
+        let ipad13Portrait = DuoPaneLayoutMetrics(
+            availableSize: CGSize(width: 1032, height: 1280),
+            isLandscape: false,
+            isCompactHeight: false,
+            isHingeSplit: false
+        )
+        XCTAssertTrue(ipad13Portrait.isLargeCanvas)
+        XCTAssertEqual(ipad13Portrait.centerpieceScale, 1.42, accuracy: 0.001)
+        XCTAssertTrue(AdaptiveLayoutMetrics.isWideGrid(width: 1032, dynamicTypeSize: .large))
+        XCTAssertTrue(AdaptiveLayoutMetrics.isWideGrid(width: 1376, dynamicTypeSize: .large))
+        XCTAssertFalse(AdaptiveLayoutMetrics.isWideGrid(width: 1032, dynamicTypeSize: .xxLarge))
     }
 
     func testCleanBootstrapReturnsContainerWithoutRecoveryNotice() {

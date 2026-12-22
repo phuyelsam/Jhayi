@@ -8,8 +8,18 @@ struct BreathLabView: View {
     let onLaunchPranayama: (PranayamaPractice, Int) -> Void
     let onLaunchPrepAndSit: (PranayamaPractice) -> Void
 
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Query(sort: \PranayamaRecord.date, order: .reverse) private var pranayamaHistory: [PranayamaRecord]
     @State private var customRoundsByPracticeID: [String: Int] = [:]
+    @State private var canvasWidth: CGFloat = 0
+
+    private var isWideLayout: Bool {
+        AdaptiveLayoutMetrics.isWideGrid(width: canvasWidth, dynamicTypeSize: dynamicTypeSize)
+    }
+
+    private var contentMaxWidth: CGFloat {
+        AdaptiveLayoutMetrics.containerMaxWidth(isWide: isWideLayout)
+    }
 
     private func rounds(for practice: PranayamaPractice) -> Int {
         customRoundsByPracticeID[practice.id] ?? practice.defaultRounds
@@ -51,9 +61,23 @@ struct BreathLabView: View {
                         .foregroundStyle(ZenTheme.inkSecondary)
                         .accessibilityAddTraits(.isHeader)
 
-                    VStack(spacing: 14) {
-                        ForEach(PranayamaCatalog.practices) { practice in
-                            practiceCard(practice)
+                    if isWideLayout {
+                        LazyVGrid(
+                            columns: [
+                                GridItem(.flexible(), spacing: 16, alignment: .top),
+                                GridItem(.flexible(), spacing: 16, alignment: .top)
+                            ],
+                            spacing: 16
+                        ) {
+                            ForEach(PranayamaCatalog.practices) { practice in
+                                practiceCard(practice, equalHeight: true)
+                            }
+                        }
+                    } else {
+                        VStack(spacing: 14) {
+                            ForEach(PranayamaCatalog.practices) { practice in
+                                practiceCard(practice, equalHeight: false)
+                            }
                         }
                     }
 
@@ -71,16 +95,17 @@ struct BreathLabView: View {
                         }
                     }
                 }
-                .padding(18)
+                .padding(isWideLayout ? 24 : 18)
                 .padding(.bottom, 24)
-                .duoReadableContainer()
+                .duoReadableContainer(maxWidth: contentMaxWidth)
             }
             .background(ZenTheme.parchmentBg.ignoresSafeArea())
             .navigationTitle("Breath Lab")
+            .trackCanvasWidth($canvasWidth)
         }
     }
 
-    private func practiceCard(_ practice: PranayamaPractice) -> some View {
+    private func practiceCard(_ practice: PranayamaPractice, equalHeight: Bool = false) -> some View {
         let accent = ZenTheme.named(practice.accentColorName)
         let currentRounds = rounds(for: practice)
         let flaggedForSafety = profile.avoidBreathHoldsAndHighEnergy && (practice.hasBreathHold || practice.isHighEnergy)
@@ -102,10 +127,14 @@ struct BreathLabView: View {
                                 .foregroundStyle(ZenTheme.inkPrimary)
                             Text(practice.ratioBadge)
                                 .font(ZenTheme.font(.caption2, weight: .bold))
-                                .foregroundStyle(accent)
-                                .padding(.horizontal, 7)
+                                .foregroundStyle(ZenTheme.inkPrimary)
+                                .padding(.horizontal, 8)
                                 .padding(.vertical, 3)
-                                .background(Capsule().fill(accent.opacity(0.14)))
+                                .background(
+                                    Capsule()
+                                        .fill(ZenTheme.subtleSurface)
+                                        .overlay(Capsule().stroke(accent.opacity(0.45), lineWidth: 1))
+                                )
                         }
                         Text("\(practice.subtitle) · \(practice.formattedDuration(rounds: currentRounds))")
                             .font(ZenTheme.font(.caption, weight: .semibold))
@@ -136,6 +165,10 @@ struct BreathLabView: View {
                     Label("Contains breath holds — consider Resonance Breathing or Cyclic Sighing instead.", systemImage: "info.circle.fill")
                         .font(ZenTheme.font(.caption, weight: .semibold))
                         .foregroundStyle(ZenTheme.lineageAmber)
+                }
+
+                if equalHeight {
+                    Spacer(minLength: 0)
                 }
 
                 // Adjustable rounds within safe limits (§11.9)
@@ -181,6 +214,8 @@ struct BreathLabView: View {
                     }
                 }
             }
+            .frame(maxHeight: equalHeight ? .infinity : nil, alignment: .top)
         }
+        .frame(maxHeight: equalHeight ? .infinity : nil, alignment: .top)
     }
 }

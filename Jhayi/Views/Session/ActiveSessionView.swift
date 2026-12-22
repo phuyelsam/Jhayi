@@ -140,6 +140,7 @@ struct ActiveSessionFlowView: View {
             CushionAudioMixerSheet(soundscapeEngine: soundscapeEngine, profile: profile)
                 .presentationDetents([.medium, .large])
                 .presentationDragIndicator(.visible)
+                .presentationSizing(.page)
         }
         .sheet(isPresented: $showWhisperGuide) {
             VoiceWhisperSheet(
@@ -152,6 +153,7 @@ struct ActiveSessionFlowView: View {
             )
             .presentationDetents([.medium, .large])
             .presentationDragIndicator(.visible)
+            .presentationSizing(.page)
         }
         .confirmationDialog("End this sit?", isPresented: $showExitConfirm, titleVisibility: .visible) {
             if controller.hasReachedMinimumEffort {
@@ -269,7 +271,7 @@ struct ActiveSessionFlowView: View {
             }
             .padding(.horizontal, 18)
             .padding(.top, 10)
-            .duoReadableContainer(maxWidth: 920)
+            .duoReadableContainer(maxWidth: 1160)
 
             DuoAdaptiveSplitPane { metrics in
                 let auraSize = 232 * metrics.centerpieceScale
@@ -396,7 +398,7 @@ struct ActiveSessionFlowView: View {
                             .disabled(!controller.voiceListener.isOnDeviceAvailable && !controller.voiceListener.isSimulatorEnvironment && !controller.isMicEnabled)
                         }
 
-                        if !metrics.isLandscape {
+                        if !metrics.isLandscape || metrics.isLargeCanvas {
                             Text("Whisper: “sleepy” · “restless” · “frustrated” · “craving” · “doubt” · “settled” · “how much time” · “help”")
                                 .font(ZenTheme.font(.caption2, weight: .semibold))
                                 .foregroundStyle(ZenTheme.sitTextSecondary)

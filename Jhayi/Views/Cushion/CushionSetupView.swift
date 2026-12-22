@@ -60,6 +60,13 @@ struct CushionSetupView: View {
     let voiceListener: VoiceHindranceListener
     let onBeginSit: (JhanaSitConfig) -> Void
 
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @State private var canvasWidth: CGFloat = 0
+
+    private var isWideLayout: Bool {
+        AdaptiveLayoutMetrics.isWideGrid(width: canvasWidth, dynamicTypeSize: dynamicTypeSize)
+    }
+
     var body: some View {
         NavigationStack {
             ScrollView(showsIndicators: false) {
@@ -68,14 +75,16 @@ struct CushionSetupView: View {
                     setupModel: setupModel,
                     lockedStage: nil,
                     voiceListener: voiceListener,
+                    useTwoColumnLayout: isWideLayout,
                     onBeginSit: onBeginSit
                 )
-                .padding(18)
+                .padding(isWideLayout ? 24 : 18)
                 .padding(.bottom, 24)
-                .duoReadableContainer()
+                .duoReadableContainer(maxWidth: AdaptiveLayoutMetrics.containerMaxWidth(isWide: isWideLayout))
             }
             .background(ZenTheme.parchmentBg.ignoresSafeArea())
             .navigationTitle("Cushion")
+            .trackCanvasWidth($canvasWidth)
             .onAppear {
                 setupModel.initializeIfNeeded(from: profile)
                 voiceListener.refreshAvailabilityAndPermissions()
@@ -93,6 +102,7 @@ struct SitSetupFormView: View {
     @Bindable var setupModel: SitSetupModel
     let lockedStage: JhanaStage?
     let voiceListener: VoiceHindranceListener
+    var useTwoColumnLayout: Bool = false
     let onBeginSit: (JhanaSitConfig) -> Void
 
     @Environment(\.modelContext) private var modelContext
@@ -147,6 +157,44 @@ struct SitSetupFormView: View {
                 }
             }
 
+            if useTwoColumnLayout {
+                HStack(alignment: .top, spacing: 18) {
+                    VStack(spacing: 16) {
+                        stageAndLineageSection
+                        sitDurationCard
+                    }
+                    .frame(maxWidth: .infinity)
+
+                    VStack(spacing: 16) {
+                        sitPreferencesCard
+                        beginSitButton
+                    }
+                    .frame(maxWidth: .infinity)
+                }
+            } else {
+                stageAndLineageSection
+                sitDurationCard
+                sitPreferencesCard
+                beginSitButton
+            }
+        }
+        .alert("Private On-Device Voice Access", isPresented: $showVoicePermissionPrompt) {
+            Button("Allow Mic & Speech") {
+                Task {
+                    let granted = await voiceListener.requestPermissionsUpfront()
+                    setupModel.voiceListening = granted
+                }
+            }
+            Button("Not Now", role: .cancel) {
+                setupModel.voiceListening = false
+            }
+        } message: {
+            Text("Jhayi processes whispered hindrances strictly on this device so you can keep your eyes closed. Audio and transcripts are never stored or sent off-device.")
+        }
+    }
+
+    @ViewBuilder
+    private var stageAndLineageSection: some View {
             // Protocol preview when opened from a specific stage on Path
             if let lockedStage {
                 let proto = stageCurriculum.protocolFor(lineage: profile.selectedLineage)
@@ -264,7 +312,9 @@ struct SitSetupFormView: View {
                     }
                 }
             }
+    }
 
+    private var sitDurationCard: some View {
             // Sit Duration (5–90 min)
             ZenCard {
                 VStack(alignment: .leading, spacing: 10) {
@@ -318,7 +368,9 @@ struct SitSetupFormView: View {
                     }
                 }
             }
+    }
 
+    private var sitPreferencesCard: some View {
             // Guidance, Bells, Pre-Sit Breathwork & Private Voice Mic
             ZenCard {
                 VStack(alignment: .leading, spacing: 14) {
@@ -475,7 +527,9 @@ struct SitSetupFormView: View {
                     }
                 }
             }
+    }
 
+    private var beginSitButton: some View {
             ZenPrimaryButton(
                 title: setupModel.preSitPrepID == "none"
                     ? "Begin \(Int(setupModel.durationMinutes))-Min Eyes-Closed Sit"
@@ -486,20 +540,6 @@ struct SitSetupFormView: View {
                 onBeginSit(setupModel.buildConfig(stage: lockedStage, profile: profile))
             }
             .padding(.top, 4)
-        }
-        .alert("Private On-Device Voice Access", isPresented: $showVoicePermissionPrompt) {
-            Button("Allow Mic & Speech") {
-                Task {
-                    let granted = await voiceListener.requestPermissionsUpfront()
-                    setupModel.voiceListening = granted
-                }
-            }
-            Button("Not Now", role: .cancel) {
-                setupModel.voiceListening = false
-            }
-        } message: {
-            Text("Jhayi processes whispered hindrances strictly on this iPhone so you can keep your eyes closed. Audio and transcripts are never stored or sent off-device.")
-        }
     }
 
     private func lineagePillButton(_ lineage: JhanaLineage) -> some View {
