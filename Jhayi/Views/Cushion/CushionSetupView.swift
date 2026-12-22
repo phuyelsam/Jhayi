@@ -193,15 +193,20 @@ struct SitSetupFormView: View {
 
                         if lockedStage != profile.activeStage {
                             Divider()
+                            Text("Every stage is open. Sit here once, or make it your stage.")
+                                .font(ZenTheme.font(.footnote, weight: .medium))
+                                .foregroundStyle(ZenTheme.inkSecondary)
                             Button {
                                 profile.activeStage = lockedStage
                                 _ = ZenGameEngine.saveContext(modelContext, operation: "set-active-stage")
                             } label: {
-                                Label("Set Stage \(lockedStage.rawValue) as my active focus", systemImage: "flag.fill")
-                                    .font(ZenTheme.font(.footnote, weight: .bold))
+                                Label("Make Stage \(lockedStage.rawValue) my stage", systemImage: "signpost.right.fill")
+                                    .font(ZenTheme.font(.subheadline, weight: .bold))
                                     .foregroundStyle(ZenTheme.actionInk)
+                                    .padding(.horizontal, 12)
+                                    .frame(maxWidth: .infinity, minHeight: 44)
                             }
-                            .buttonStyle(.plain)
+                            .buttonStyle(.zenSecondary)
                         }
                     }
                 }

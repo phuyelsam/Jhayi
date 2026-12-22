@@ -107,12 +107,12 @@ struct JournalAndInsightsView: View {
         }
     }
 
-    // MARK: - Segment 0: Lazy Sit Journal & Stage Readiness Strip
+    // MARK: - Segment 0: Lazy Sit Journal & Sits by Stage
 
     private var sitJournalSection: some View {
         VStack(alignment: .leading, spacing: 14) {
             if !profile.quietModeEnabled {
-                ZenSectionTitle("Stage readiness")
+                ZenSectionTitle("Your sits by stage")
 
                 if isWideLayout {
                     LazyVGrid(
@@ -124,14 +124,14 @@ struct JournalAndInsightsView: View {
                         spacing: 12
                     ) {
                         ForEach(JhanaStage.allCases) { st in
-                            stageReadinessTile(st, flexible: true)
+                            stagePracticeTile(st, flexible: true)
                         }
                     }
                 } else {
                     ScrollView(.horizontal, showsIndicators: false) {
                         HStack(spacing: 10) {
                             ForEach(JhanaStage.allCases) { st in
-                                stageReadinessTile(st, flexible: false)
+                                stagePracticeTile(st, flexible: false)
                             }
                         }
                     }
@@ -175,8 +175,8 @@ struct JournalAndInsightsView: View {
         .duoReadableContainer(maxWidth: contentMaxWidth)
     }
 
-    private func stageReadinessTile(_ st: JhanaStage, flexible: Bool) -> some View {
-        let rep = ReadinessEngine.evaluate(stage: st, records: sessions)
+    private func stagePracticeTile(_ st: JhanaStage, flexible: Bool) -> some View {
+        let practice = StagePracticeEngine.summarize(stage: st, records: sessions)
         return VStack(alignment: .leading, spacing: 6) {
             HStack {
                 Text("S\(st.rawValue)")
@@ -186,17 +186,13 @@ struct JournalAndInsightsView: View {
                     .padding(.vertical, 2)
                     .background(Capsule().fill(ZenTone.stage(st.rawValue).fill))
                 Spacer()
-                Text("\(rep.qualifyingSitsCompleted)/\(rep.recommendedSits)")
-                    .font(ZenTheme.font(.caption, weight: .bold))
-                    .foregroundStyle(ZenTheme.inkPrimary)
             }
             Text(st.shortTitle)
                 .font(ZenTheme.font(.footnote, weight: .bold))
                 .foregroundStyle(ZenTheme.inkPrimary)
-            ZenProgressBar(value: rep.sitProgressFraction, tint: ZenTone.stage(st.rawValue).fill, height: 12)
-            Text(rep.isReadyForNextStage ? "Matured" : "\(rep.distinctDaysPracticed)/\(rep.requiredDistinctDays) days")
+            Text(practice.sits == 0 ? "No sits yet" : practice.countText)
                 .font(ZenTheme.font(.caption, weight: .semibold))
-                .foregroundStyle(rep.isReadyForNextStage ? ZenTheme.lineageGreen : ZenTheme.inkMuted)
+                .foregroundStyle(ZenTheme.inkSecondary)
         }
         .padding(12)
         .frame(minWidth: flexible ? nil : 168, maxWidth: flexible ? .infinity : nil, alignment: .leading)

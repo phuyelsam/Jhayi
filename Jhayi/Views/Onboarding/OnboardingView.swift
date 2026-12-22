@@ -175,7 +175,7 @@ struct OnboardingView: View {
                 VStack(alignment: .leading, spacing: 14) {
                     principleRow(icon: "lock.shield.fill", title: "Private on your iPhone", detail: "No account, no analytics, no cloud voice transcripts. Export or delete anytime.")
                     principleRow(icon: "bell.badge.fill", color: ZenTheme.tranquilBlue, title: "Built for eyes-closed sits", detail: "System-backed end bells, true-black night screen, headphone presses, and optional on-device whispers.")
-                    principleRow(icon: "leaf.fill", color: ZenTone.stage(2).fill, title: "Calm rhythm, no streak guilt", detail: "Rest days are welcome. Readiness follows traditional mastery (vasī), never shortcuts.")
+                    principleRow(icon: "leaf.fill", color: ZenTone.stage(2).fill, title: "Calm rhythm, no streak guilt", detail: "Rest days are welcome. Every stage is open, and you decide when to move.")
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
             }

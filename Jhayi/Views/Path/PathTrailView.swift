@@ -1,267 +1,381 @@
 import SwiftUI
 
-/// One stage of the path: a bold banner, then a winding trail with one stone for each recommended sit and a golden
-/// stone at the end. Every stone can be opened at any time. Nothing on the path is ever locked.
-struct PathStageSection: View {
-    let spec: JhanaStageCurriculum
-    let readiness: StageReadinessReport
-    let isActive: Bool
-    let hidesProgress: Bool
-    let onOpenGuide: () -> Void
-    let onSit: () -> Void
-
-    private var tone: ZenTone { .stage(spec.stage.rawValue) }
+/// The six stages as places along a winding path. All of them are open, in any order, and nothing on the path counts
+/// toward the next one. Zenny stands at the stage the meditator has chosen.
+struct StageTrail: View {
+    let activeStage: JhanaStage
+    let onOpen: (JhanaStageCurriculum) -> Void
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
-        VStack(spacing: 18) {
-            banner
-            PathTrail(
-                spec: spec,
-                readiness: readiness,
-                tone: tone,
-                isActive: isActive,
-                hidesProgress: hidesProgress,
-                onOpenGuide: onOpenGuide,
-                onSit: onSit
-            )
+        let stages = CurriculumCatalog.stages
+        VStack(spacing: 0) {
+            ForEach(Array(stages.enumerated()), id: \.element.id) { index, spec in
+                StagePlace(
+                    spec: spec,
+                    isActive: spec.stage == activeStage,
+                    isOnLeft: dynamicTypeSize >= .xxLarge || index.isMultiple(of: 2),
+                    isStraight: dynamicTypeSize >= .xxLarge,
+                    isFirst: index == 0,
+                    isLast: index == stages.count - 1,
+                    onOpen: { onOpen(spec) }
+                )
+            }
         }
-    }
-
-    private var banner: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            VStack(alignment: .leading, spacing: 4) {
-                Text(spec.title)
-                    .font(ZenTheme.font(.caption, weight: .heavy))
-                Text(spec.paliTitle)
-                    .font(ZenTheme.font(.title2, weight: .heavy))
-                    .accessibilityAddTraits(.isHeader)
-                Text("\(spec.simileTitle) · \(spec.recommendedDurationRange)")
-                    .font(ZenTheme.font(.footnote, weight: .semibold))
-            }
-            .foregroundStyle(.white)
-            .fixedSize(horizontal: false, vertical: true)
-
-            if !hidesProgress {
-                VStack(alignment: .leading, spacing: 6) {
-                    ZenProgressBar(value: readiness.sitProgressFraction, tint: ZenTheme.lotusGold)
-                    Text("\(readiness.qualifyingSitsCompleted)/\(readiness.recommendedSits) sits · \(readiness.distinctDaysPracticed)/\(readiness.requiredDistinctDays) days")
-                        .font(ZenTheme.font(.caption, weight: .bold))
-                        .foregroundStyle(.white)
-                }
-                .accessibilityElement(children: .ignore)
-                .accessibilityLabel("Stage \(spec.stage.rawValue) readiness")
-                .accessibilityValue("\(readiness.qualifyingSitsCompleted) of \(readiness.recommendedSits) qualifying sits across \(readiness.distinctDaysPracticed) of \(readiness.requiredDistinctDays) days")
-            }
-
-            Button(action: onOpenGuide) {
-                Label("Protocol & Vasī", systemImage: "book.closed.fill")
-                    .font(ZenTheme.font(.subheadline, weight: .bold))
-                    .foregroundStyle(ZenTheme.inkPrimary)
-                    .padding(.horizontal, 12)
-                    .padding(.vertical, 8)
-                    .frame(maxWidth: .infinity, minHeight: 44)
-            }
-            .buttonStyle(ZenChunkyButtonStyle(
-                fill: ZenTheme.cardBg, lip: ZenTheme.cardBorder, radius: 14, depth: 4
-            ))
-        }
-        .padding(16)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .zenRaised(fill: tone.fill, lip: tone.lip, radius: 22, depth: 6)
     }
 }
 
-// MARK: - Winding Trail
-
-private struct PathTrail: View {
+private struct StagePlace: View {
     let spec: JhanaStageCurriculum
-    let readiness: StageReadinessReport
-    let tone: ZenTone
     let isActive: Bool
-    let hidesProgress: Bool
-    let onOpenGuide: () -> Void
-    let onSit: () -> Void
+    let isOnLeft: Bool
+    let isStraight: Bool
+    let isFirst: Bool
+    let isLast: Bool
+    let onOpen: () -> Void
 
-    @Environment(\.colorScheme) private var colorScheme
-
-    private static let slot: CGFloat = 96
-    private static let sway: CGFloat = 68
-    private static let width: CGFloat = 330
-
-    private var sitCount: Int { readiness.recommendedSits }
-    private var sitsDone: Int { hidesProgress ? 0 : min(readiness.qualifyingSitsCompleted, sitCount) }
-    private var nextSit: Int { min(sitsDone, sitCount - 1) }
-    private var height: CGFloat { CGFloat(sitCount + 1) * Self.slot }
-
-    /// Alternate stages bend opposite ways, so the whole path snakes down the screen.
-    private var bend: CGFloat { spec.stage.rawValue.isMultiple(of: 2) ? -1 : 1 }
-
-    private var stones: [CGPoint] {
-        (0...sitCount).map { index in
-            CGPoint(
-                x: Self.width / 2 + bend * Self.sway * CGFloat(sin(Double(index) * .pi / 3)),
-                y: Self.slot * (CGFloat(index) + 0.5)
-            )
-        }
-    }
+    private static let side: CGFloat = 112
+    private var tone: ZenTone { .stage(spec.stage.rawValue) }
 
     var body: some View {
-        let stones = self.stones
-        ZStack(alignment: .topLeading) {
-            PathTrailLine(points: stones)
-                .stroke(ZenTheme.cardBorder, style: StrokeStyle(lineWidth: 14, lineCap: .round, lineJoin: .round))
-            if sitsDone > 0 {
-                PathTrailLine(points: Array(stones.prefix(sitsDone + 1)))
-                    .stroke(tone.fill, style: StrokeStyle(lineWidth: 14, lineCap: .round, lineJoin: .round))
+        Button(action: onOpen) {
+            HStack(spacing: 18) {
+                if isOnLeft {
+                    landmark
+                    words(alignment: .leading)
+                } else {
+                    words(alignment: .trailing)
+                    landmark
+                }
             }
-
-            scenery
-                .position(x: Self.width / 2 - bend * 92, y: Self.slot * 2)
-
-            ForEach(0..<sitCount, id: \.self) { index in
-                let isNext = isActive && index == nextSit
-                PathStone(
-                    symbol: symbol(for: index, isNext: isNext),
-                    fill: index < sitsDone || isNext ? tone.fill : ZenTheme.cardBg,
-                    lip: index < sitsDone || isNext ? tone.lip : ZenTheme.cardBorder,
-                    ink: index < sitsDone || isNext ? .white : ZenTheme.inkMuted,
-                    stroke: index < sitsDone || isNext ? nil : ZenTheme.cardBorder,
-                    callsOut: isNext,
-                    action: onSit
+            .padding(.vertical, 24)
+            .background {
+                StageTrailLine(
+                    landmarkX: isOnLeft ? Self.side / 2 : nil,
+                    side: Self.side,
+                    isStraight: isStraight,
+                    startsHere: isFirst,
+                    endsHere: isLast
                 )
-                .accessibilityLabel(label(for: index, isNext: isNext))
-                .accessibilityHint("Opens the sit setup for this stage.")
-                .zenPopIn(index)
-                .position(stones[index])
+                .stroke(ZenTheme.cardBorder, style: StrokeStyle(lineWidth: 14, lineCap: .round))
             }
-
-            PathStone(
-                symbol: "sparkles",
-                fill: isMature ? ZenTheme.lotusGold : ZenTheme.cardWarm,
-                lip: isMature ? ZenTheme.lotusGoldBevel : ZenTheme.lotusGold,
-                ink: isMature ? ZenTheme.lotusGoldInk : ZenTheme.lineageAmber,
-                stroke: ZenTheme.lotusGold,
-                callsOut: false,
-                action: onOpenGuide
-            )
-            .accessibilityLabel(isMature ? "Stage \(spec.stage.rawValue) readiness matured" : "Stage \(spec.stage.rawValue) readiness signs")
-            .accessibilityHint("Opens the stage guide.")
-            .zenPopIn(sitCount)
-            .position(stones[sitCount])
+            .contentShape(Rectangle())
         }
-        .frame(width: Self.width, height: height)
-        .frame(maxWidth: .infinity)
+        .buttonStyle(StagePlaceButtonStyle())
+        .accessibilityLabel("Stage \(spec.stage.rawValue), \(spec.stage.shortTitle)")
+        .accessibilityValue(isActive ? "You are here" : "")
+        .accessibilityHint("Opens this stage. You can sit here or make it your stage.")
+        .accessibilityAddTraits(isActive ? .isSelected : [])
     }
 
-    private var isMature: Bool { !hidesProgress && readiness.isReadyForNextStage }
-
-    private var scenery: some View {
+    private var landmark: some View {
         Image(spec.biomeAssetName)
             .resizable()
             .scaledToFill()
             // The middle of each picture is open ground. The trees, pools and flowers are at the sides.
-            .frame(width: 108, height: 108, alignment: spec.stage.rawValue <= 3 ? .leading : .trailing)
-            .overlay(Color.black.opacity(colorScheme == .dark ? 0.3 : 0))
+            .frame(width: Self.side, height: Self.side, alignment: spec.stage.rawValue <= 3 ? .leading : .trailing)
             .clipShape(Circle())
-            .overlay(Circle().strokeBorder(ZenTheme.cardBg, lineWidth: 5))
-            .background(Circle().fill(tone.lip).offset(y: 5))
-            .allowsHitTesting(false)
-            .accessibilityHidden(true)
+            .overlay(Circle().strokeBorder(isActive ? tone.fill : ZenTheme.cardBg, lineWidth: 7))
+            .background(Circle().fill(tone.lip).offset(y: 6))
+            .overlay(alignment: .bottomTrailing) {
+                if isActive { ZennyMarker().offset(x: 8, y: 10) }
+            }
+            .zenPopIn(spec.stage.rawValue)
     }
 
-    private func symbol(for index: Int, isNext: Bool) -> String {
-        if index < sitsDone && !isNext { return "checkmark" }
-        return isNext ? "moon.stars.fill" : "leaf.fill"
-    }
-
-    private func label(for index: Int, isNext: Bool) -> String {
-        let sit = "Stage \(spec.stage.rawValue), sit \(index + 1) of \(sitCount)"
-        if hidesProgress { return sit }
-        if index < sitsDone { return "\(sit), done" }
-        return isNext ? "\(sit), next" : sit
+    private func words(alignment: HorizontalAlignment) -> some View {
+        VStack(alignment: alignment, spacing: 3) {
+            Text(isActive ? "You are here" : "Stage \(spec.stage.rawValue)")
+                .font(ZenTheme.font(.caption, weight: .heavy))
+                .foregroundStyle(isActive ? ZenTheme.actionInk : ZenTheme.inkSecondary)
+            Text(spec.stage.shortTitle)
+                .font(ZenTheme.font(.headline, weight: .heavy))
+                .foregroundStyle(ZenTheme.inkPrimary)
+            Text(spec.recommendedDurationRange)
+                .font(ZenTheme.font(.caption, weight: .semibold))
+                .foregroundStyle(ZenTheme.inkSecondary)
+        }
+        .multilineTextAlignment(alignment == .leading ? .leading : .trailing)
+        .fixedSize(horizontal: false, vertical: true)
+        .frame(maxWidth: .infinity, alignment: alignment == .leading ? .leading : .trailing)
     }
 }
 
-/// A soft curve through the stones.
-private struct PathTrailLine: Shape {
-    let points: [CGPoint]
+private struct StagePlaceButtonStyle: ButtonStyle {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .scaleEffect(configuration.isPressed && !reduceMotion ? 0.96 : 1)
+            .animation(.spring(response: 0.25, dampingFraction: 0.55), value: configuration.isPressed)
+            .sensoryFeedback(.impact(weight: .light), trigger: configuration.isPressed) { _, isPressed in isPressed }
+    }
+}
+
+/// One row's share of the path. Rows meet in the middle, so each can be as tall as its text needs.
+private struct StageTrailLine: Shape {
+    /// `nil` puts the landmark on the right.
+    let landmarkX: CGFloat?
+    let side: CGFloat
+    let isStraight: Bool
+    let startsHere: Bool
+    let endsHere: Bool
 
     func path(in rect: CGRect) -> Path {
+        let landmark = CGPoint(x: landmarkX ?? rect.maxX - side / 2, y: rect.midY)
+        let meetingX = isStraight ? landmark.x : rect.midX
         var path = Path()
-        guard let first = points.first else { return path }
-        path.move(to: first)
-        for (from, to) in zip(points, points.dropFirst()) {
-            let middle = (from.y + to.y) / 2
+        for (isDrawn, y) in [(!startsHere, rect.minY), (!endsHere, rect.maxY)] where isDrawn {
+            path.move(to: CGPoint(x: meetingX, y: y))
             path.addCurve(
-                to: to,
-                control1: CGPoint(x: from.x, y: middle),
-                control2: CGPoint(x: to.x, y: middle)
+                to: landmark,
+                control1: CGPoint(x: meetingX, y: y + (landmark.y - y) * 0.4),
+                control2: CGPoint(x: landmark.x, y: y + (landmark.y - y) * 0.2)
             )
         }
         return path
     }
 }
 
-// MARK: - Stone
-
-private struct PathStone: View {
-    let symbol: String
-    let fill: Color
-    let lip: Color
-    let ink: Color
-    let stroke: Color?
-    let callsOut: Bool
-    let action: () -> Void
-
+/// Zenny's face at the chosen stage, with a small hop now and then.
+private struct ZennyMarker: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.scenePhase) private var scenePhase
     @State private var hops = 0
 
     var body: some View {
-        Button(action: action) {
-            Image(systemName: symbol)
-                .font(.system(size: 28, weight: .heavy, design: .rounded))
-                .foregroundStyle(ink)
-                .frame(width: 74, height: 66)
-        }
-        .buttonStyle(ZenChunkyButtonStyle(fill: fill, lip: lip, stroke: stroke, radius: 33, depth: 7))
-        .background {
-            if callsOut {
-                RoundedRectangle(cornerRadius: 44, style: .continuous)
-                    .strokeBorder(fill.opacity(0.35), lineWidth: 6)
-                    .padding(-11)
+        ZennyMascotView(mood: .portrait, size: 52)
+            .keyframeAnimator(initialValue: MarkerHop(), trigger: hops) { marker, hop in
+                marker
+                    .scaleEffect(x: 1 + hop.squash, y: 1 - hop.squash, anchor: .bottom)
+                    .offset(y: -hop.height)
+            } keyframes: { _ in
+                KeyframeTrack(\.squash) {
+                    CubicKeyframe(0.10, duration: 0.14)
+                    CubicKeyframe(-0.07, duration: 0.16)
+                    CubicKeyframe(0.07, duration: 0.18)
+                    SpringKeyframe(0, duration: 0.4, spring: .bouncy)
+                }
+                KeyframeTrack(\.height) {
+                    LinearKeyframe(0, duration: 0.14)
+                    CubicKeyframe(12, duration: 0.17)
+                    CubicKeyframe(0, duration: 0.17)
+                }
             }
-        }
-        .keyframeAnimator(initialValue: StoneHop(), trigger: hops) { stone, hop in
-            stone
-                .scaleEffect(x: 1 + hop.squash, y: 1 - hop.squash, anchor: .bottom)
-                .offset(y: -hop.height)
-        } keyframes: { _ in
-            KeyframeTrack(\.squash) {
-                CubicKeyframe(0.10, duration: 0.14)
-                CubicKeyframe(-0.07, duration: 0.16)
-                CubicKeyframe(0.07, duration: 0.18)
-                SpringKeyframe(0, duration: 0.4, spring: .bouncy)
+            .task(id: scenePhase) {
+                guard !reduceMotion, scenePhase == .active else { return }
+                while !Task.isCancelled {
+                    try? await Task.sleep(for: .seconds(4))
+                    guard !Task.isCancelled else { return }
+                    hops += 1
+                }
             }
-            KeyframeTrack(\.height) {
-                LinearKeyframe(0, duration: 0.14)
-                CubicKeyframe(13, duration: 0.17)
-                CubicKeyframe(0, duration: 0.17)
-            }
-        }
-        .task(id: callsOut && scenePhase == .active) {
-            // A small hop now and then, with long rests between, says "this one is next".
-            guard callsOut, !reduceMotion, scenePhase == .active else { return }
-            while !Task.isCancelled {
-                try? await Task.sleep(for: .seconds(3.2))
-                guard !Task.isCancelled else { return }
-                hops += 1
-            }
-        }
     }
 }
 
-private struct StoneHop {
+private struct MarkerHop {
     var height: CGFloat = 0
     var squash: CGFloat = 0
+}
+
+// MARK: - Current Stage
+
+/// The stage the meditator has chosen, with everything needed to sit, study it or choose another.
+struct CurrentStageCard: View {
+    let spec: JhanaStageCurriculum
+    let onSit: () -> Void
+    let onOpenGuide: () -> Void
+    let onChooseStage: () -> Void
+
+    var body: some View {
+        let tone = ZenTone.stage(spec.stage.rawValue)
+        VStack(alignment: .leading, spacing: 14) {
+            VStack(alignment: .leading, spacing: 4) {
+                Text("You’re practicing stage \(spec.stage.rawValue)")
+                    .font(ZenTheme.font(.caption, weight: .heavy))
+                Text(spec.stage.shortTitle)
+                    .font(ZenTheme.font(.title2, weight: .heavy))
+                    .accessibilityAddTraits(.isHeader)
+                Text("\(spec.paliTitle) · \(spec.recommendedDurationRange)")
+                    .font(ZenTheme.font(.footnote, weight: .semibold))
+            }
+            .foregroundStyle(.white)
+            .fixedSize(horizontal: false, vertical: true)
+
+            ZenPrimaryButton(
+                title: "Sit Now",
+                systemImage: "moon.stars.fill",
+                color: ZenTheme.lotusGold,
+                bevelColor: ZenTheme.lotusGoldBevel,
+                textColor: ZenTheme.lotusGoldInk,
+                action: onSit
+            )
+            secondaryButton("Protocol & Vasī", systemImage: "book.closed.fill", action: onOpenGuide)
+            secondaryButton("Stay or move on?", systemImage: "signpost.right.fill", action: onChooseStage)
+        }
+        .padding(16)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .zenRaised(fill: tone.fill, lip: tone.lip, radius: 22, depth: 6)
+    }
+
+    private func secondaryButton(_ title: String, systemImage: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Label(title, systemImage: systemImage)
+                .font(ZenTheme.font(.subheadline, weight: .bold))
+                .foregroundStyle(ZenTheme.inkPrimary)
+                .padding(.horizontal, 12)
+                .padding(.vertical, 8)
+                .frame(maxWidth: .infinity, minHeight: 44)
+        }
+        .buttonStyle(ZenChunkyButtonStyle(fill: ZenTheme.cardBg, lip: ZenTheme.cardBorder, radius: 14, depth: 4))
+    }
+}
+
+// MARK: - Choosing a Stage
+
+/// A quiet self-check. It shows what practitioners tend to notice and what this meditator has noted, then leaves the
+/// choice entirely to them. Staying, moving on, skipping ahead and going back are all equal.
+struct StageChoiceSheet: View {
+    let current: JhanaStage
+    let practice: StagePracticeSummary
+    let onChoose: (JhanaStage) -> Void
+
+    @Environment(\.dismiss) private var dismiss
+    @State private var choice: JhanaStage
+
+    init(current: JhanaStage, practice: StagePracticeSummary, onChoose: @escaping (JhanaStage) -> Void) {
+        self.current = current
+        self.practice = practice
+        self.onChoose = onChoose
+        _choice = State(initialValue: current)
+    }
+
+    var body: some View {
+        NavigationStack {
+            VStack(spacing: 0) {
+                ScrollView(showsIndicators: false) {
+                    VStack(alignment: .leading, spacing: 18) {
+                        ZennySays(glanceTrigger: choice.rawValue) {
+                            VStack(alignment: .leading, spacing: 5) {
+                                Text("Only you can tell")
+                                    .font(ZenTheme.font(.headline, weight: .bold))
+                                    .foregroundStyle(ZenTheme.inkPrimary)
+                                Text("The stages are a map, not a test. Stay as long as you like, move on, or come back.")
+                                    .font(ZenTheme.font(.subheadline, weight: .medium))
+                                    .foregroundStyle(ZenTheme.inkSecondary)
+                            }
+                            .fixedSize(horizontal: false, vertical: true)
+                        }
+
+                        signsCard
+                        if !practice.notedSigns.isEmpty { notedCard }
+
+                        ZenSectionTitle("Where would you like to practice?")
+                        ForEach(JhanaStage.allCases) { stageTile($0) }
+
+                        Text("If you have a teacher, their eye helps here too.")
+                            .font(ZenTheme.font(.footnote, weight: .medium))
+                            .foregroundStyle(ZenTheme.inkSecondary)
+                    }
+                    .padding(18)
+                    .duoReadableContainer()
+                }
+
+                VStack(spacing: 6) {
+                    Divider().overlay(ZenTheme.cardBorder)
+                    ZenPrimaryButton(
+                        title: choice == current ? "Stay in Stage \(current.rawValue)" : "Move to Stage \(choice.rawValue)"
+                    ) {
+                        if choice != current { onChoose(choice) }
+                        dismiss()
+                    }
+                    .padding(.horizontal, 18)
+                    .padding(.top, 8)
+                    .padding(.bottom, 16)
+                    .duoReadableContainer()
+                }
+            }
+            .background(ZenTheme.parchmentBg.ignoresSafeArea())
+            .navigationTitle("Your Stage")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button("Close") { dismiss() }
+                        .font(ZenTheme.font(.body, weight: .bold))
+                }
+            }
+        }
+        .presentationSizing(.page)
+    }
+
+    private var signsCard: some View {
+        ZenCard {
+            VStack(alignment: .leading, spacing: 10) {
+                ZenSectionTitle("What people often notice in stage \(current.rawValue)")
+                ForEach(CurriculumCatalog.curriculum(for: current).readinessToAdvance, id: \.self) { sign in
+                    leafRow(sign)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+    }
+
+    private var notedCard: some View {
+        ZenCard(backgroundColor: ZenTheme.cardTinted) {
+            VStack(alignment: .leading, spacing: 10) {
+                ZenSectionTitle("What you’ve noted here")
+                ForEach(practice.notedSigns, id: \.self) { leafRow($0) }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+    }
+
+    private func leafRow(_ text: String) -> some View {
+        HStack(alignment: .top, spacing: 8) {
+            Image(systemName: "leaf.fill")
+                .font(ZenTheme.font(.caption))
+                .foregroundStyle(ZenTheme.actionInk)
+                .padding(.top, 3)
+                .accessibilityHidden(true)
+            Text(text)
+                .font(ZenTheme.font(.subheadline, weight: .medium))
+                .foregroundStyle(ZenTheme.inkPrimary)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    private func stageTile(_ stage: JhanaStage) -> some View {
+        let isChosen = choice == stage
+        return Button {
+            choice = stage
+        } label: {
+            HStack(spacing: 12) {
+                Text("\(stage.rawValue)")
+                    .font(ZenTheme.font(.headline, weight: .heavy))
+                    .foregroundStyle(.white)
+                    .padding(8)
+                    .frame(minWidth: 40, minHeight: 40)
+                    .background(Circle().fill(ZenTone.stage(stage.rawValue).fill))
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(stage.shortTitle)
+                        .font(ZenTheme.font(.subheadline, weight: .bold))
+                        .foregroundStyle(ZenTheme.inkPrimary)
+                    if stage == current {
+                        Text("You are here")
+                            .font(ZenTheme.font(.caption, weight: .bold))
+                            .foregroundStyle(ZenTheme.actionInk)
+                    }
+                }
+                Spacer(minLength: 0)
+                Image(systemName: isChosen ? "checkmark.circle.fill" : "circle")
+                    .font(ZenTheme.font(.title2, weight: .bold))
+                    .foregroundStyle(isChosen ? ZenTheme.actionInk : ZenTheme.cardBorder)
+                    .accessibilityHidden(true)
+            }
+            .multilineTextAlignment(.leading)
+            .padding(12)
+        }
+        .buttonStyle(.zenTile(isSelected: isChosen))
+        .accessibilityAddTraits(isChosen ? .isSelected : [])
+    }
 }

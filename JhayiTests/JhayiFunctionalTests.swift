@@ -421,51 +421,62 @@ final class JhayiFunctionalTests: XCTestCase {
         XCTAssertEqual(mockHK.deletedIDsLog.last, expectedDeletedIDs)
     }
 
-    func testReadinessRequiresStageMinimumDurationAndThreeDistinctDays() {
+    func testStagePracticeSummaryReportsFactsForItsOwnStageOnly() {
         let utc = TimeZone(secondsFromGMT: 0)!
         let base = Date(timeIntervalSince1970: 1_800_000_000)
-
-        // 5 long clear sits all on the SAME day must NOT pass readiness!
-        let sameDaySits = (0..<5).map { idx in
+        func sit(_ stage: JhanaStage, day: Int, seconds: Int = 1500, clarity: ClarityQuality = .vividAndBright) -> SessionSnapshot {
             SessionSnapshot(
-                stage: .firstJhana,
-                date: base.addingTimeInterval(Double(idx * 300)),
-                durationSeconds: 1500, // 25 min (>= 20 min stage min)
-                clarityQuality: .vividAndBright,
-                vasiMasteries: [.avajjana, .samapajjana, .adhitthana]
+                stage: stage,
+                date: base.addingTimeInterval(Double(day * 86_400)),
+                durationSeconds: seconds,
+                clarityQuality: clarity,
+                vasiMasteries: [.samapajjana, .avajjana]
             )
         }
-        let sameDayReport = ReadinessEngine.evaluate(stage: .firstJhana, sessions: sameDaySits, timeZone: utc)
-        XCTAssertEqual(sameDayReport.distinctDaysPracticed, 1)
-        XCTAssertFalse(sameDayReport.isReadyForNextStage, "Readiness requires sits across at least 3 separate days")
 
-        // 5 short sits (5 min) on 5 separate days must NOT pass Stage 3 (minimum 20 min)!
-        let tooShortSits = (0..<5).map { idx in
-            SessionSnapshot(
-                stage: .firstJhana,
-                date: base.addingTimeInterval(Double(idx * 86_400)),
-                durationSeconds: 300, // below 20 min stage minimum!
+        let sits = [
+            sit(.firstJhana, day: 0),
+            sit(.firstJhana, day: 0, seconds: 300),
+            sit(.firstJhana, day: 2),
+            sit(.secondJhana, day: 3, clarity: .heavyDullness)
+        ]
+        let summary = StagePracticeEngine.summarize(stage: .firstJhana, sessions: sits, timeZone: utc)
+        XCTAssertEqual(summary.sits, 3, "Every sit counts as practice, however short")
+        XCTAssertEqual(summary.days, 2)
+        XCTAssertEqual(summary.countText, "3 sits on 2 days")
+        XCTAssertFalse(summary.recentSitFeltDull, "A foggy sit in another stage says nothing about this one")
+        XCTAssertEqual(summary.notedSigns, [VasiMastery.avajjana.fullDescription, VasiMastery.samapajjana.fullDescription])
+
+        let untouched = StagePracticeEngine.summarize(stage: .fourthJhana, sessions: sits, timeZone: utc)
+        XCTAssertEqual(untouched.sits, 0)
+        XCTAssertTrue(untouched.notedSigns.isEmpty)
+    }
+
+    func testSittingNeverChangesTheChosenStage() async throws {
+        let ctx = try makeInMemoryContext()
+        let profile = UserProfile()
+        profile.activeStage = .secondJhana
+        ctx.insert(profile)
+        for _ in 0..<8 {
+            _ = await ZenGameEngine.recordCompletedSit(
+                stage: .foundation,
+                lineage: .suttaBrasington,
+                actualActiveSeconds: 1500,
+                plannedDurationSeconds: 1500,
                 clarityQuality: .vividAndBright,
-                vasiMasteries: [.avajjana, .samapajjana, .adhitthana]
+                factorTags: [],
+                readinessSigns: ReadinessSign.allCases,
+                vasiMasteries: [],
+                hindranceCounts: [:],
+                spokenVoiceTriggersCount: 0,
+                preSitPranayamaName: nil,
+                soundscape: .silence,
+                profile: profile,
+                context: ctx,
+                healthKit: MockHealthStore()
             )
         }
-        let shortReport = ReadinessEngine.evaluate(stage: .firstJhana, sessions: tooShortSits, timeZone: utc)
-        XCTAssertEqual(shortReport.qualifyingSitsCompleted, 0)
-        XCTAssertFalse(shortReport.isReadyForNextStage)
-
-        // 5 clear 25-min sits across 5 distinct days with canonical Vasī -> READY!
-        let validSits = (0..<5).map { idx in
-            SessionSnapshot(
-                stage: .firstJhana,
-                date: base.addingTimeInterval(Double(idx * 86_400)),
-                durationSeconds: 1500,
-                clarityQuality: .vividAndBright,
-                vasiMasteries: [.avajjana, .samapajjana, .adhitthana, .paccavekkhana]
-            )
-        }
-        let readyReport = ReadinessEngine.evaluate(stage: .firstJhana, sessions: validSits, timeZone: utc)
-        XCTAssertEqual(readyReport.distinctDaysPracticed, 5)
-        XCTAssertTrue(readyReport.isReadyForNextStage)
+        XCTAssertEqual(profile.activeStage, .secondJhana, "Only the meditator moves between stages")
     }
 
     func testDailyXPAndSeedsCapsAreStrictlyEnforced() async throws {

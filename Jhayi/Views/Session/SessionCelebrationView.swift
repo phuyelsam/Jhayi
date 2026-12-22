@@ -10,7 +10,9 @@ struct SessionCelebrationView: View {
     let profile: UserProfile
     let onContinue: () -> Void
 
+    @Environment(\.modelContext) private var modelContext
     @Query(sort: \SessionRecord.date, order: .reverse) private var sessions: [SessionRecord]
+    @State private var isChoosingStage = false
 
     private var stats: PracticeRhythmStats {
         PracticeStatsCalculator.compute(from: sessions)
@@ -83,43 +85,33 @@ struct SessionCelebrationView: View {
                         }
                     }
 
-                    // Stage Readiness & Vasī Progress (hidden in Quiet Mode)
-                    if !profile.quietModeEnabled {
-                        ZenCard(backgroundColor: outcome.stageReadiness.isReadyForNextStage ? ZenTheme.cardTinted : ZenTheme.cardBg) {
-                            VStack(alignment: .leading, spacing: 10) {
-                                VStack(alignment: .leading, spacing: 8) {
-                                    HStack {
-                                        Label(
-                                            outcome.stageReadiness.isReadyForNextStage ? "Readiness matured" : "Stage readiness",
-                                            systemImage: outcome.stageReadiness.isReadyForNextStage ? "checkmark.seal.fill" : "leaf.fill"
-                                        )
-                                        .font(ZenTheme.font(.caption, weight: .bold))
-                                        .foregroundStyle(ZenTheme.lineageGreen)
-                                        Spacer()
-                                        Text("\(outcome.stageReadiness.qualifyingSitsCompleted)/\(outcome.stageReadiness.recommendedSits) sits · \(outcome.stageReadiness.distinctDaysPracticed)/\(outcome.stageReadiness.requiredDistinctDays)d")
-                                            .font(ZenTheme.font(.caption, weight: .bold))
-                                            .foregroundStyle(ZenTheme.inkPrimary)
-                                    }
-
-                                    ZenProgressBar(value: outcome.stageReadiness.sitProgressFraction)
-                                }
-                                .frame(minHeight: 44)
-                                .accessibilityElement(children: .ignore)
-                                .accessibilityLabel("Stage readiness")
-                                .accessibilityValue("\(outcome.stageReadiness.qualifyingSitsCompleted) of \(outcome.stageReadiness.recommendedSits) qualifying sits across \(outcome.stageReadiness.distinctDaysPracticed) of \(outcome.stageReadiness.requiredDistinctDays) days")
-
-                                Text(outcome.stageReadiness.guidanceSummary)
-                                    .font(ZenTheme.font(.footnote, weight: .medium))
-                                    .foregroundStyle(ZenTheme.inkSecondary)
-
-                                if let vasiNote = outcome.stageReadiness.vasiAccuracyNote {
-                                    Text(vasiNote)
-                                        .font(ZenTheme.font(.caption, weight: .semibold))
-                                        .foregroundStyle(ZenTheme.actionInk)
-                                }
+                    // What was practiced in this stage, and an open invitation to choose (counts hidden in Quiet Mode)
+                    ZenCard {
+                        VStack(alignment: .leading, spacing: 10) {
+                            ZenSectionTitle("Stage \(outcome.stagePractice.stage.rawValue)")
+                            Text(profile.quietModeEnabled ? "Stay as long as it feels right." : outcome.stagePractice.reflection)
+                                .font(ZenTheme.font(.subheadline, weight: .medium))
+                                .foregroundStyle(ZenTheme.inkSecondary)
+                            if !profile.quietModeEnabled, let vasiNote = outcome.stagePractice.vasiAccuracyNote {
+                                Text(vasiNote)
+                                    .font(ZenTheme.font(.caption, weight: .semibold))
+                                    .foregroundStyle(ZenTheme.actionInk)
                             }
+                            Button {
+                                isChoosingStage = true
+                            } label: {
+                                Label("Stay or move on?", systemImage: "signpost.right.fill")
+                                    .font(ZenTheme.font(.subheadline, weight: .bold))
+                                    .foregroundStyle(ZenTheme.inkPrimary)
+                                    .padding(.horizontal, 12)
+                                    .frame(maxWidth: .infinity, minHeight: 44)
+                            }
+                            .buttonStyle(.zenSecondary)
                         }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    }
 
+                    if !profile.quietModeEnabled {
                         // Derived Practice Rhythm Week Strip (honors Calendar.firstWeekday — §1.9!)
                         ZenCard {
                             VStack(spacing: 12) {
@@ -180,5 +172,14 @@ struct SessionCelebrationView: View {
             }
         }
         .background(ZenTheme.parchmentBg.ignoresSafeArea())
+        .sheet(isPresented: $isChoosingStage) {
+            StageChoiceSheet(
+                current: profile.activeStage,
+                practice: StagePracticeEngine.summarize(stage: profile.activeStage, records: sessions)
+            ) { stage in
+                profile.activeStage = stage
+                _ = ZenGameEngine.saveContext(modelContext, operation: "set-active-stage")
+            }
+        }
     }
 }

@@ -87,7 +87,7 @@ struct UnitGuidebookView: View {
                     // Five Masteries / Readiness Guidance
                     ZenCard(backgroundColor: ZenTheme.cardTinted) {
                         VStack(alignment: .leading, spacing: 10) {
-                            Label("Readiness and pañca vasī", systemImage: "checkmark.seal.fill")
+                            Label("Signs to look for", systemImage: "checkmark.seal.fill")
                                 .font(ZenTheme.font(.headline, weight: .bold))
                                 .foregroundStyle(ZenTheme.lineageGreen)
                                 .accessibilityAddTraits(.isHeader)

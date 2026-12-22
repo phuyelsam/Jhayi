@@ -6,6 +6,7 @@ private enum PathSheet: Identifiable {
     case guidebook(JhanaStageCurriculum)
     case launch(JhanaStageCurriculum)
     case glossary
+    case stageChoice
 
     var id: String {
         switch self {
@@ -13,12 +14,14 @@ private enum PathSheet: Identifiable {
         case .guidebook(let c): return "guide-\(c.id)"
         case .launch(let c): return "launch-\(c.id)"
         case .glossary: return "glossary"
+        case .stageChoice: return "stage-choice"
         }
     }
 }
 
 /// Tab 1: 6-Stage Contemplative Jhāna Path
-/// - Caches Stage Readiness reports & Practice Rhythm stats instead of recomputing per render (§3.7)
+/// - The meditator chooses their stage; sits never unlock or advance one
+/// - Caches what was practiced in each stage & Practice Rhythm stats instead of recomputing per render (§3.7)
 /// - Preview-sit sheet shares `SitSetupFormView` and never silently overrides `profile.activeStage` (B9 & B21)
 /// - Zero `asyncAfter` sheet chaining (B27)
 struct PathHomeView: View {
@@ -34,7 +37,7 @@ struct PathHomeView: View {
 
     @State private var activeSheet: PathSheet?
     @State private var pendingSitAfterSheetDismiss: JhanaSitConfig?
-    @State private var cachedReadiness: [JhanaStage: StageReadinessReport] = [:]
+    @State private var cachedPractice: [JhanaStage: StagePracticeSummary] = [:]
     @State private var cachedStats: PracticeRhythmStats = PracticeStatsCalculator.compute(from: [SessionSnapshot]())
     @State private var sheetSetupModel = SitSetupModel()
     @State private var canvasWidth: CGFloat = 0
@@ -55,33 +58,19 @@ struct PathHomeView: View {
                 topHeaderBar
 
                 ScrollView(showsIndicators: false) {
-                    VStack(spacing: 24) {
-                        if sessions.isEmpty {
-                            EmptyPracticeCard(
-                                title: "Your first sit plants the first seed",
-                                message: "Tap the first stone below, or set your own timer on the Cushion tab. Every sit stays on your device.",
-                                buttonTitle: "Begin First Sit"
-                            ) {
-                                openLaunchSheet(for: CurriculumCatalog.curriculum(for: .foundation))
-                            }
-                            .frame(maxWidth: AdaptiveLayoutMetrics.compactReadableMaxWidth)
-                        } else {
-                            todayGreeting
-                                .frame(maxWidth: AdaptiveLayoutMetrics.compactReadableMaxWidth)
-                        }
-
+                    Group {
                         if isWideLayout {
-                            LazyVGrid(
-                                columns: [
-                                    GridItem(.flexible(), spacing: 28, alignment: .top),
-                                    GridItem(.flexible(), spacing: 28, alignment: .top)
-                                ],
-                                spacing: 32
-                            ) {
-                                ForEach(CurriculumCatalog.stages) { stageSection($0) }
+                            HStack(alignment: .top, spacing: 36) {
+                                VStack(spacing: 24) { todaySection }
+                                    .frame(maxWidth: .infinity)
+                                trailSection
+                                    .frame(maxWidth: .infinity)
                             }
                         } else {
-                            ForEach(CurriculumCatalog.stages) { stageSection($0) }
+                            VStack(spacing: 24) {
+                                todaySection
+                                trailSection
+                            }
                         }
                     }
                     .padding(.horizontal, isWideLayout ? 24 : 16)
@@ -125,6 +114,13 @@ struct PathHomeView: View {
             case .glossary:
                 PaliGlossaryView()
                     .presentationSizing(.page)
+            case .stageChoice:
+                StageChoiceSheet(current: profile.activeStage, practice: practice(in: profile.activeStage)) { stage in
+                    withAnimation(.spring(response: 0.5, dampingFraction: 0.75)) {
+                        profile.activeStage = stage
+                    }
+                    _ = ZenGameEngine.saveContext(modelContext, operation: "set-active-stage")
+                }
             case .launch(let spec):
                 NavigationStack {
                     ScrollView(showsIndicators: false) {
@@ -169,11 +165,11 @@ struct PathHomeView: View {
 
     private func recomputeCachedMetrics() {
         let snapshots = sessions.map(SessionSnapshot.init(record:))
-        var reports: [JhanaStage: StageReadinessReport] = [:]
+        var summaries: [JhanaStage: StagePracticeSummary] = [:]
         for stage in JhanaStage.allCases {
-            reports[stage] = ReadinessEngine.evaluate(stage: stage, sessions: snapshots)
+            summaries[stage] = StagePracticeEngine.summarize(stage: stage, sessions: snapshots)
         }
-        cachedReadiness = reports
+        cachedPractice = summaries
         cachedStats = PracticeStatsCalculator.compute(from: snapshots)
     }
 
@@ -311,31 +307,40 @@ struct PathHomeView: View {
 
     // MARK: - Today
 
-    private var todayGreeting: some View {
+    @ViewBuilder
+    private var todaySection: some View {
         let spec = CurriculumCatalog.curriculum(for: profile.activeStage)
-        return VStack(spacing: 16) {
+        if sessions.isEmpty {
+            EmptyPracticeCard(
+                title: "Your first sit plants the first seed",
+                message: "New to this? Stage 1 is a kind place to start. If you already practice, choose the stage that fits you."
+            )
+        } else {
             ZennySays(greets: true) {
                 VStack(alignment: .leading, spacing: 5) {
                     Text("Ready when you are")
                         .font(ZenTheme.font(.headline, weight: .bold))
                         .foregroundStyle(ZenTheme.inkPrimary)
-                    Text(profile.quietModeEnabled ? "Your cushion is waiting. Come as you are." : readiness(for: spec).guidanceSummary)
+                    Text(profile.quietModeEnabled ? "Your cushion is waiting. Come as you are." : practice(in: profile.activeStage).reflection)
                         .font(ZenTheme.font(.subheadline, weight: .medium))
                         .foregroundStyle(ZenTheme.inkSecondary)
                 }
                 .fixedSize(horizontal: false, vertical: true)
             }
+        }
 
-            ZenPrimaryButton(title: "Sit Now", systemImage: "moon.stars.fill") {
-                openLaunchSheet(for: spec)
-            }
+        CurrentStageCard(
+            spec: spec,
+            onSit: { openLaunchSheet(for: spec) },
+            onOpenGuide: { activeSheet = .guidebook(spec) },
+            onChooseStage: { activeSheet = .stageChoice }
+        )
 
-            if !profile.quietModeEnabled {
-                ZenCard {
-                    VStack(alignment: .leading, spacing: 12) {
-                        ZenSectionTitle("This week")
-                        ZenWeekStrip(days: cachedStats.currentWeekStrip)
-                    }
+        if !profile.quietModeEnabled && !sessions.isEmpty {
+            ZenCard {
+                VStack(alignment: .leading, spacing: 12) {
+                    ZenSectionTitle("This week")
+                    ZenWeekStrip(days: cachedStats.currentWeekStrip)
                 }
             }
         }
@@ -343,19 +348,20 @@ struct PathHomeView: View {
 
     // MARK: - Stages
 
-    private func readiness(for spec: JhanaStageCurriculum) -> StageReadinessReport {
-        cachedReadiness[spec.stage] ?? ReadinessEngine.evaluate(stage: spec.stage, records: sessions)
+    private var trailSection: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            ZenSectionTitle("The path")
+            Text("Every stage is open. You decide when to move.")
+                .font(ZenTheme.font(.subheadline, weight: .medium))
+                .foregroundStyle(ZenTheme.inkSecondary)
+                .fixedSize(horizontal: false, vertical: true)
+            StageTrail(activeStage: profile.activeStage) { openLaunchSheet(for: $0) }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    private func stageSection(_ spec: JhanaStageCurriculum) -> some View {
-        PathStageSection(
-            spec: spec,
-            readiness: readiness(for: spec),
-            isActive: profile.activeStage == spec.stage,
-            hidesProgress: profile.quietModeEnabled,
-            onOpenGuide: { activeSheet = .guidebook(spec) },
-            onSit: { openLaunchSheet(for: spec) }
-        )
+    private func practice(in stage: JhanaStage) -> StagePracticeSummary {
+        cachedPractice[stage] ?? StagePracticeEngine.summarize(stage: stage, records: sessions)
     }
 }
 
