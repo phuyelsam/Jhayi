@@ -91,7 +91,7 @@ struct ZennyMascotView: View {
 
     private func drawing(of pose: ZennyPose) -> some View {
         let artist = ZennyArtist(pose: pose, showsCloud: showCloud)
-        let scale = scale
+        let scale = self.scale
         let side = (ZennyArtist.side + Self.bleed * 2) * scale
         return Canvas { context, _ in
             context.scaleBy(x: scale, y: scale)

@@ -318,7 +318,7 @@ final class ZennyMotion {
         var target = basePose(input)
 
         // Weight shifts and head drift, on slow waves that never line up.
-        let calm = calm(input)
+        let calm = self.calm(input)
         target[.lean] += (sin(clock * 0.62) * 1.5 + sin(clock * 1.03 + 1) * 0.7) * calm
         target[.tilt] += (sin(clock * 0.71 + 0.6) * 2.2 + sin(clock * 1.27)) * calm
         target[.headX] += sin(clock * 0.53 + 2) * 4 * calm
