@@ -48,6 +48,9 @@ struct StageReadinessReport: Equatable, Sendable {
         }
         let sitsNeeded = max(0, recommendedSits - qualifyingSitsCompleted)
         if sitsNeeded > 0 {
+            if distinctDaysPracticed >= requiredDistinctDays {
+                return "\(sitsNeeded) more clear sit\(sitsNeeded == 1 ? "" : "s") of \(minimumSitMinutes)+ minutes to go."
+            }
             return "Cultivate \(sitsNeeded) more clear sit\(sitsNeeded == 1 ? "" : "s") of \(minimumSitMinutes)+ min across at least \(requiredDistinctDays) separate days."
         }
         if distinctDaysPracticed < requiredDistinctDays {

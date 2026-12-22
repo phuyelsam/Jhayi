@@ -187,7 +187,7 @@ struct PathHomeView: View {
                         profileHeaderButton
                         Spacer(minLength: 0)
                         glossaryHeaderButton
-                        lineageHeaderButton
+                        lineageHeaderButton()
                     }
                     if !profile.quietModeEnabled {
                         HStack(spacing: 8) {
@@ -198,15 +198,11 @@ struct PathHomeView: View {
                     }
                 }
             } else {
-                HStack(spacing: 6) {
-                    profileHeaderButton
-                    if !profile.quietModeEnabled {
-                        practiceRhythmPill
-                        totalTimePill
-                    }
-                    Spacer(minLength: 0)
-                    glossaryHeaderButton
-                    lineageHeaderButton
+                // Drops the total first, then the lineage name, when a narrow screen runs out of room.
+                ViewThatFits(in: .horizontal) {
+                    singleRowHeader(showsTotal: true, showsLineageName: true)
+                    singleRowHeader(showsTotal: false, showsLineageName: true)
+                    singleRowHeader(showsTotal: false, showsLineageName: false)
                 }
             }
         }
@@ -219,6 +215,19 @@ struct PathHomeView: View {
                 .overlay(ZenTheme.cardBorder)
                 .padding(.horizontal, isWideLayout ? 24 : 16)
                 .duoReadableContainer(maxWidth: contentMaxWidth)
+        }
+    }
+
+    private func singleRowHeader(showsTotal: Bool, showsLineageName: Bool) -> some View {
+        HStack(spacing: 6) {
+            profileHeaderButton
+            if !profile.quietModeEnabled {
+                practiceRhythmPill
+                if showsTotal { totalTimePill }
+            }
+            Spacer(minLength: 0)
+            glossaryHeaderButton
+            lineageHeaderButton(showsName: showsLineageName)
         }
     }
 
@@ -265,7 +274,7 @@ struct PathHomeView: View {
         .accessibilityLabel("Pāli Glossary")
     }
 
-    private var lineageHeaderButton: some View {
+    private func lineageHeaderButton(showsName: Bool = true) -> some View {
         Button {
             activeSheet = .lineage
         } label: {
@@ -274,10 +283,12 @@ struct PathHomeView: View {
                     .font(ZenTheme.font(.caption, weight: .bold))
                     .foregroundStyle(ZenTheme.ink(profile.selectedLineage.accentColorName))
                     .accessibilityHidden(true)
-                Text(profile.selectedLineage.shortBadge)
-                    .font(ZenTheme.font(.caption, weight: .bold))
-                    .foregroundStyle(ZenTheme.inkPrimary)
-                    .fixedSize(horizontal: true, vertical: false)
+                if showsName {
+                    Text(profile.selectedLineage.shortBadge)
+                        .font(ZenTheme.font(.caption, weight: .bold))
+                        .foregroundStyle(ZenTheme.inkPrimary)
+                        .fixedSize(horizontal: true, vertical: false)
+                }
                 Image(systemName: "chevron.down")
                     .font(ZenTheme.font(.caption, weight: .bold))
                     .foregroundStyle(ZenTheme.inkSecondary)

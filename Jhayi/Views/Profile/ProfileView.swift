@@ -343,14 +343,17 @@ struct ProfileView: View {
                                             factorTile(observedTags[0])
                                             factorTile(observedTags[1])
                                         }
+                                        .fixedSize(horizontal: false, vertical: true)
                                         HStack(spacing: 10) {
                                             factorTile(observedTags[2])
                                             factorTile(observedTags[3])
                                         }
+                                        .fixedSize(horizontal: false, vertical: true)
                                         HStack(spacing: 10) {
                                             factorTile(observedTags[4])
                                             factorTile(observedTags[5])
                                         }
+                                        .fixedSize(horizontal: false, vertical: true)
                                     }
                                 } else {
                                     VStack(spacing: 10) {
@@ -359,11 +362,13 @@ struct ProfileView: View {
                                             factorTile(observedTags[1])
                                             factorTile(observedTags[2])
                                         }
+                                        .fixedSize(horizontal: false, vertical: true)
                                         HStack(spacing: 10) {
                                             factorTile(observedTags[3])
                                             factorTile(observedTags[4])
                                             factorTile(observedTags[5])
                                         }
+                                        .fixedSize(horizontal: false, vertical: true)
                                     }
                                 }
                             }
@@ -731,9 +736,9 @@ struct ProfileView: View {
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
         }
-        .frame(maxWidth: .infinity)
         .padding(.vertical, 10)
         .padding(.horizontal, 6)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .background(RoundedRectangle(cornerRadius: 13).fill(ZenTheme.subtleSurface))
         .accessibilityElement(children: .combine)
     }
