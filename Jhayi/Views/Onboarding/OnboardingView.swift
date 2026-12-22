@@ -13,7 +13,9 @@ struct OnboardingView: View {
     let healthKitManager: HealthKitManager
     let onFinish: () -> Void
 
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var step: Int = 0
+    @State private var isGoingBack = false
     @State private var bellEnabled = false
     @State private var voiceEnabled = false
     @State private var healthEnabled = false
@@ -28,19 +30,13 @@ struct OnboardingView: View {
     var body: some View {
         NavigationStack {
             VStack(spacing: 0) {
-                // Subtle progress indicator
-                HStack(spacing: 6) {
-                    ForEach(0..<totalSteps, id: \.self) { idx in
-                        Capsule()
-                            .fill(idx <= step ? ZenTheme.primaryAction : ZenTheme.subtleSurface)
-                            .frame(height: 5)
-                    }
-                }
-                .padding(.horizontal, 20)
-                .padding(.top, 12)
-                .duoReadableContainer()
-                .accessibilityElement(children: .ignore)
-                .accessibilityLabel("Onboarding step \(step + 1) of \(totalSteps)")
+                ZenProgressBar(value: Double(step + 1) / Double(totalSteps))
+                    .padding(.horizontal, 20)
+                    .padding(.vertical, 12)
+                    .duoReadableContainer()
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityHidden(false)
+                    .accessibilityLabel("Onboarding step \(step + 1) of \(totalSteps)")
 
                 ScrollView(showsIndicators: false) {
                     VStack(alignment: .leading, spacing: 18) {
@@ -54,6 +50,8 @@ struct OnboardingView: View {
                     .padding(20)
                     .duoReadableContainer()
                 }
+                .id(step)
+                .transition(stepTransition)
 
                 VStack(spacing: 10) {
                     Divider().overlay(ZenTheme.cardBorder)
@@ -61,12 +59,12 @@ struct OnboardingView: View {
                         if step > 0 {
                             ZenPrimaryButton(
                                 title: "Back",
-                                color: ZenTheme.subtleSurface,
+                                color: ZenTheme.cardBg,
                                 bevelColor: ZenTheme.cardBorder,
                                 textColor: ZenTheme.inkPrimary,
                                 borderColor: ZenTheme.cardBorder
                             ) {
-                                step -= 1
+                                goTo(step - 1)
                             }
                             .frame(maxWidth: 110)
                         }
@@ -79,7 +77,7 @@ struct OnboardingView: View {
                                 applySafetyPreferences()
                             }
                             if step < totalSteps - 1 {
-                                step += 1
+                                goTo(step + 1)
                             } else {
                                 soundscapeEngine.narrationEngine.stop()
                                 onFinish()
@@ -112,18 +110,60 @@ struct OnboardingView: View {
         }
     }
 
+    private var stepTransition: AnyTransition {
+        reduceMotion ? .opacity : .asymmetric(
+            insertion: .move(edge: isGoingBack ? .leading : .trailing).combined(with: .opacity),
+            removal: .move(edge: isGoingBack ? .trailing : .leading).combined(with: .opacity)
+        )
+    }
+
+    private func goTo(_ newStep: Int) {
+        isGoingBack = newStep < step
+        withAnimation(reduceMotion ? nil : .spring(response: 0.42, dampingFraction: 0.82)) {
+            step = newStep
+        }
+    }
+
+    /// Zenny introduces each step in a speech bubble.
+    private func zennyIntroduces(title: String, detail: String) -> some View {
+        ZennySays(greets: false, glanceTrigger: step) {
+            VStack(alignment: .leading, spacing: 5) {
+                Text(title)
+                    .font(ZenTheme.font(.title3, weight: .heavy))
+                    .foregroundStyle(ZenTheme.inkPrimary)
+                    .accessibilityAddTraits(.isHeader)
+                Text(detail)
+                    .font(ZenTheme.font(.subheadline, weight: .medium))
+                    .foregroundStyle(ZenTheme.inkSecondary)
+            }
+            .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
     // MARK: - Step 0: Welcome & Honest Principles
 
     private var welcomeStep: some View {
         VStack(alignment: .leading, spacing: 16) {
-            HStack {
-                Spacer()
-                ZennyMascotView(mood: .meditating, size: 118, showCloud: true)
-                Spacer()
+            VStack(spacing: 6) {
+                Text("Hi, I’m Zenny. Let’s sit together.")
+                    .font(ZenTheme.font(.title3, weight: .heavy))
+                    .foregroundStyle(ZenTheme.inkPrimary)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.horizontal, 20)
+                    .padding(.top, 14)
+                    .padding(.bottom, 14 + 12)
+                    .background(
+                        ZenSpeechBubbleShape(tail: .bottom)
+                            .fill(ZenTheme.cardBg)
+                            .strokeBorder(ZenTheme.cardBorder, lineWidth: 2)
+                    )
+                ZennyMascotView(mood: .idle, size: 190, isInteractive: true, greetsOnAppear: true)
             }
+            .frame(maxWidth: .infinity)
 
             Text("Welcome to Jhayi")
-                .font(ZenTheme.font(.largeTitle, weight: .bold))
+                .font(ZenTheme.font(.largeTitle, weight: .heavy))
                 .foregroundStyle(ZenTheme.inkPrimary)
                 .accessibilityAddTraits(.isHeader)
 
@@ -131,11 +171,11 @@ struct OnboardingView: View {
                 .font(ZenTheme.font(.body, weight: .medium))
                 .foregroundStyle(ZenTheme.inkSecondary)
 
-            ZenCard(backgroundColor: ZenTheme.cardTinted) {
-                VStack(alignment: .leading, spacing: 10) {
+            ZenCard {
+                VStack(alignment: .leading, spacing: 14) {
                     principleRow(icon: "lock.shield.fill", title: "Private on your iPhone", detail: "No account, no analytics, no cloud voice transcripts. Export or delete anytime.")
-                    principleRow(icon: "bell.badge.fill", title: "Built for eyes-closed sits", detail: "System-backed end bells, true-black night screen, headphone presses, and optional on-device whispers.")
-                    principleRow(icon: "leaf.fill", title: "Calm rhythm, no streak guilt", detail: "Rest days are welcome. Readiness follows traditional mastery (vasī), never shortcuts.")
+                    principleRow(icon: "bell.badge.fill", color: ZenTheme.tranquilBlue, title: "Built for eyes-closed sits", detail: "System-backed end bells, true-black night screen, headphone presses, and optional on-device whispers.")
+                    principleRow(icon: "leaf.fill", color: ZenTone.stage(2).fill, title: "Calm rhythm, no streak guilt", detail: "Rest days are welcome. Every stage is open, and you decide when to move.")
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
@@ -146,14 +186,10 @@ struct OnboardingView: View {
 
     private var lineageStep: some View {
         VStack(alignment: .leading, spacing: 14) {
-            Text("Choose a Lineage Focus")
-                .font(ZenTheme.font(.title2, weight: .bold))
-                .foregroundStyle(ZenTheme.inkPrimary)
-                .accessibilityAddTraits(.isHeader)
-
-            Text("Lineages genuinely describe jhāna differently — from lighter sutta-style absorption to deep stillness. Pick one to start; you can switch anytime.")
-                .font(ZenTheme.font(.subheadline, weight: .medium))
-                .foregroundStyle(ZenTheme.inkSecondary)
+            zennyIntroduces(
+                title: "Choose a lineage",
+                detail: "Lineages genuinely describe jhāna differently, from lighter sutta-style absorption to deep stillness. Pick one to start. You can switch anytime."
+            )
 
             ForEach(JhanaLineage.allCases) { lineage in
                 let chosen = profile.selectedLineage == lineage
@@ -164,19 +200,19 @@ struct OnboardingView: View {
                                 profile.selectedLineage = lineage
                             } label: {
                                 HStack(spacing: 8) {
-                                    Image(systemName: lineage.icon)
-                                        .foregroundStyle(ZenTheme.named(lineage.accentColorName))
+                                    ZenIconBadge(systemImage: lineage.icon, color: ZenTheme.tone(lineage.accentColorName).fill)
                                     VStack(alignment: .leading, spacing: 2) {
                                         Text(lineage.displayName)
                                             .font(ZenTheme.font(.headline, weight: .bold))
                                             .foregroundStyle(ZenTheme.inkPrimary)
                                         Text(lineage.teachers)
                                             .font(ZenTheme.font(.caption, weight: .semibold))
-                                            .foregroundStyle(ZenTheme.named(lineage.accentColorName))
+                                            .foregroundStyle(ZenTheme.ink(lineage.accentColorName))
                                     }
                                     Spacer()
                                     Image(systemName: chosen ? "checkmark.circle.fill" : "circle")
-                                        .foregroundStyle(chosen ? ZenTheme.primaryAction : ZenTheme.cardBorder)
+                                        .font(ZenTheme.font(.title2, weight: .bold))
+                                        .foregroundStyle(chosen ? ZenTheme.actionInk : ZenTheme.cardBorder)
                                 }
                             }
                             .buttonStyle(.plain)
@@ -195,7 +231,7 @@ struct OnboardingView: View {
                         } label: {
                             Label("Preview voice guidance", systemImage: "play.circle.fill")
                                 .font(ZenTheme.font(.caption, weight: .bold))
-                                .foregroundStyle(ZenTheme.primaryAction)
+                                .foregroundStyle(ZenTheme.actionInk)
                                 .frame(minHeight: 44, alignment: .leading)
                                 .contentShape(Rectangle())
                         }
@@ -214,12 +250,12 @@ struct OnboardingView: View {
 
     private var safetyStep: some View {
         VStack(alignment: .leading, spacing: 14) {
-            Text("Practice Safely")
-                .font(ZenTheme.font(.title2, weight: .bold))
-                .foregroundStyle(ZenTheme.inkPrimary)
-                .accessibilityAddTraits(.isHeader)
+            zennyIntroduces(
+                title: "Practice safely",
+                detail: "Three optional questions, so I can suggest what suits you. Your answers stay on this device."
+            )
 
-            Text("Concentration practice is generally gentle, yet research shows meditation can occasionally bring intense energy, anxiety, or disorientation. These optional questions stay strictly on this device and tailor gentle suggestions.")
+            Text("Concentration practice is generally gentle, yet research shows meditation can occasionally bring intense energy, anxiety, or disorientation.")
                 .font(ZenTheme.font(.subheadline, weight: .medium))
                 .foregroundStyle(ZenTheme.inkSecondary)
 
@@ -276,18 +312,14 @@ struct OnboardingView: View {
 
     private var permissionsStep: some View {
         VStack(alignment: .leading, spacing: 14) {
-            Text("Optional Features")
-                .font(ZenTheme.font(.title2, weight: .bold))
-                .foregroundStyle(ZenTheme.inkPrimary)
-                .accessibilityAddTraits(.isHeader)
-
-            Text("Every permission is optional. Enable only what serves your sit — you can change any of these later in Profile or iOS Settings.")
-                .font(ZenTheme.font(.subheadline, weight: .medium))
-                .foregroundStyle(ZenTheme.inkSecondary)
+            zennyIntroduces(
+                title: "A few helpers",
+                detail: "Every permission is optional. Enable only what serves your sit. You can change any of these later in Profile or iOS Settings."
+            )
 
             permissionCard(
                 icon: "bell.badge.fill",
-                tint: ZenTheme.primaryAction,
+                tone: .green,
                 title: "Reliable End Bell",
                 subtitle: "Lets iOS ring your singing bowl bell even if your screen locks or Jhayi goes to the background.",
                 isEnabled: bellEnabled,
@@ -300,7 +332,7 @@ struct OnboardingView: View {
 
             permissionCard(
                 icon: "mic.fill",
-                tint: ZenTheme.tranquilBlue,
+                tone: .blue,
                 title: "On-Device Voice Whispers",
                 subtitle: voiceListener.isOnDeviceAvailable
                     ? "Whisper a hindrance (like “sleepy”) eyes-closed to hear a gentle spoken pointer. Processed strictly on this iPhone; transcripts are never stored."
@@ -318,7 +350,7 @@ struct OnboardingView: View {
 
             permissionCard(
                 icon: "heart.fill",
-                tint: ZenTheme.alertAccent,
+                tone: .alert,
                 title: "Apple Health Mindful Minutes",
                 subtitle: "Write-only: logs your true active sit intervals to Apple Health. Jhayi never reads your Health records.",
                 isEnabled: healthEnabled,
@@ -339,13 +371,9 @@ struct OnboardingView: View {
         profile.avoidBreathHoldsAndHighEnergy = historySeizuresOrPregnancy || historyTraumaOrDissociation || historyPsychosisOrBipolar
     }
 
-    private func principleRow(icon: String, title: String, detail: String) -> some View {
+    private func principleRow(icon: String, color: Color = ZenTheme.primaryAction, title: String, detail: String) -> some View {
         HStack(alignment: .top, spacing: 12) {
-            Image(systemName: icon)
-                .font(ZenTheme.font(.body, weight: .bold))
-                .foregroundStyle(ZenTheme.primaryAction)
-                .frame(width: 24)
-                .accessibilityHidden(true)
+            ZenIconBadge(systemImage: icon, color: color)
             VStack(alignment: .leading, spacing: 2) {
                 Text(title)
                     .font(ZenTheme.font(.subheadline, weight: .bold))
@@ -359,7 +387,7 @@ struct OnboardingView: View {
 
     private func permissionCard(
         icon: String,
-        tint: Color,
+        tone: ZenTone,
         title: String,
         subtitle: String,
         isEnabled: Bool,
@@ -370,10 +398,7 @@ struct OnboardingView: View {
         ZenCard(padding: 14) {
             VStack(alignment: .leading, spacing: 10) {
                 HStack(alignment: .top, spacing: 10) {
-                    Image(systemName: icon)
-                        .font(ZenTheme.font(.title3, weight: .bold))
-                        .foregroundStyle(tint)
-                        .accessibilityHidden(true)
+                    ZenIconBadge(systemImage: icon, color: tone.fill)
                     VStack(alignment: .leading, spacing: 3) {
                         Text(title)
                             .font(ZenTheme.font(.headline, weight: .bold))
@@ -386,15 +411,16 @@ struct OnboardingView: View {
                 Button(action: action) {
                     Text(buttonTitle)
                         .font(ZenTheme.font(.subheadline, weight: .bold))
-                        .foregroundStyle(isEnabled ? ZenTheme.primaryAction : (disabled ? ZenTheme.inkSecondary : .white))
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 10)
-                        .background(
-                            RoundedRectangle(cornerRadius: 12, style: .continuous)
-                                .fill(isEnabled ? ZenTheme.cardTinted : (disabled ? ZenTheme.subtleSurface : tint))
-                        )
+                        .foregroundStyle(isEnabled ? ZenTheme.actionInk : (disabled ? ZenTheme.inkSecondary : .white))
+                        .padding(.vertical, 8)
+                        .frame(maxWidth: .infinity, minHeight: 44)
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(ZenChunkyButtonStyle(
+                    fill: isEnabled ? ZenTheme.cardTinted : (disabled ? ZenTheme.subtleSurface : tone.fill),
+                    lip: isEnabled || disabled ? ZenTheme.cardBorder : tone.lip,
+                    radius: 14,
+                    depth: 4
+                ))
                 .disabled(isEnabled || disabled)
             }
         }

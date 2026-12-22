@@ -107,6 +107,7 @@ final class SessionController {
     private var lastInteractionAt: Date
     private var confirmationTimeoutTask: Task<Void, Never>?
     private var emergenceAdvanceTask: Task<Void, Never>?
+    private var heartbeatTask: Task<Void, Never>?
     private var startedFromPrepBridge: Bool = false
 
     init(
@@ -233,8 +234,10 @@ final class SessionController {
             micEnabled: isMicEnabled,
             mixWithOthers: profile.mixWithOtherAudio
         )
+        refreshScheduledGuidanceHold(elapsed: 0)
         soundscapeEngine.start(soundscape: config.soundscape)
         soundscapeEngine.playBell(.opening)
+        startHeartbeat()
         updateNowPlayingAndIdleTimer()
 
         if config.guidanceDensity == .bellsOnly {
@@ -261,7 +264,30 @@ final class SessionController {
         persistDraft(now: now)
     }
 
-    // MARK: - Periodic Wall-Clock Evaluation (Driven by TimelineView, NOT a Counter!)
+    // MARK: - Periodic Wall-Clock Evaluation (Driven by the Controller, NOT by a View!)
+
+    /// Ticks once a second for as long as a sit is open. SwiftUI stops updating views when the phone locks,
+    /// so the sit itself has to own this or spoken guidance and interval bells go quiet.
+    private func startHeartbeat() {
+        heartbeatTask?.cancel()
+        heartbeatTask = Task { @MainActor [weak self] in
+            while !Task.isCancelled {
+                try? await Task.sleep(for: .seconds(1))
+                guard !Task.isCancelled, let self else { return }
+                self.evaluateTick()
+            }
+        }
+    }
+
+    /// Keeps the audio engine (and so the app) running behind a locked screen only while
+    /// something audible is still to come. After the last cue, the system end bell takes over.
+    private func refreshScheduledGuidanceHold(elapsed: TimeInterval) {
+        let voiceAudible = soundscapeEngine.voiceGuidanceEnabled && soundscapeEngine.chimeAndVoiceVolume > 0.05
+        soundscapeEngine.holdsEngineForScheduledGuidance = scheduler.hasUpcomingAudibleEvent(
+            after: elapsed,
+            voiceAudible: voiceAudible
+        )
+    }
 
     func evaluateTick(at date: Date? = nil) {
         let now = date ?? clockProvider.now
@@ -291,15 +317,18 @@ final class SessionController {
                 soundscapeEngine.playBell(.interval)
             }
         }
+        refreshScheduledGuidanceHold(elapsed: elapsed)
 
         // 4. Completion check
         if config.emergencePracticeMode {
             // In Vuṭṭhāna practice, allow sitting up to safety bell (+10 min past target)
             if elapsed >= clock.plannedDuration + 600 {
-                completeEmergencePractice(at: now)
+                completeEmergencePractice(at: now.addingTimeInterval(clock.plannedDuration + 600 - elapsed))
             }
         } else if elapsed >= clock.plannedDuration {
-            beginGentleEmergence(at: now)
+            // If the app was suspended past the end, credit the planned sit, not the time until the phone was unlocked.
+            let overtime = elapsed - clock.plannedDuration
+            beginGentleEmergence(at: now.addingTimeInterval(-overtime), playClosingBell: overtime < 5)
         }
     }
 
@@ -421,6 +450,8 @@ final class SessionController {
     // MARK: - Safety Grounding Path (§9 #2)
 
     func triggerGroundingSupport() {
+        heartbeatTask?.cancel()
+        soundscapeEngine.holdsEngineForScheduledGuidance = false
         cancelPendingConfirmation()
         emergenceAdvanceTask?.cancel()
         clock.pause(at: clockProvider.now)
@@ -447,7 +478,9 @@ final class SessionController {
         beginGentleEmergence(at: now, immediateToReview: true)
     }
 
-    private func beginGentleEmergence(at now: Date, immediateToReview: Bool = false) {
+    private func beginGentleEmergence(at now: Date, immediateToReview: Bool = false, playClosingBell: Bool = true) {
+        heartbeatTask?.cancel()
+        soundscapeEngine.holdsEngineForScheduledGuidance = false
         cancelPendingConfirmation()
         clock.pause(at: now)
         completedActiveSeconds = Int(clock.elapsed(at: now))
@@ -455,7 +488,9 @@ final class SessionController {
         Task { await bellScheduler.cancelEndBell() }
         isNightBlackoutActive = false
 
-        soundscapeEngine.playBell(.closing)
+        if playClosingBell {
+            soundscapeEngine.playBell(.closing)
+        }
         hapticEngine.playGentleCompletion()
         updateNowPlayingAndIdleTimer()
 
@@ -523,6 +558,9 @@ final class SessionController {
     }
 
     func cleanupAndDiscard(clearDraft: Bool = true) {
+        heartbeatTask?.cancel()
+        heartbeatTask = nil
+        soundscapeEngine.holdsEngineForScheduledGuidance = false
         confirmationTimeoutTask?.cancel()
         emergenceAdvanceTask?.cancel()
         UIApplication.shared.isIdleTimerDisabled = false

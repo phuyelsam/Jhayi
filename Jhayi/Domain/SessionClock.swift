@@ -157,6 +157,17 @@ struct CueScheduler: Sendable {
         }
     }
 
+    /// Whether anything the sitter would hear is still ahead of `elapsed`.
+    func hasUpcomingAudibleEvent(after elapsed: TimeInterval, voiceAudible: Bool) -> Bool {
+        events.contains { event in
+            guard !firedIDs.contains(event.id), event.fireAtSeconds >= elapsed else { return false }
+            switch event.kind {
+            case .voiceCue: return voiceAudible
+            case .intervalBell: return true
+            }
+        }
+    }
+
     /// Returns any newly due events at `elapsed` seconds (marks them fired).
     /// When jumping forward after app suspension, skips stale voice cues older than 20s so they don't pile up.
     mutating func dueEvents(at elapsed: TimeInterval) -> [ScheduledSessionEvent] {

@@ -44,8 +44,34 @@ enum ZenTheme {
     static let sitTextPrimary = Color("SitTextPrimary")
     static let sitTextSecondary = Color("SitTextSecondary")
 
+    // The solid colours above carry white text. These are the same hues for text and symbols on a surface.
+    static let actionInk = lineageGreen
+    static let blueInk = lineageBlue
+    static let alertInk = Color("ZenAlertInk")
+
     static func named(_ assetName: String) -> Color {
         Color(assetName)
+    }
+
+    /// The text-safe version of a catalog accent.
+    static func ink(_ assetName: String) -> Color {
+        switch assetName {
+        case "ZenPrimaryAction": return actionInk
+        case "ZenTranquilBlue": return blueInk
+        case "ZenAlert": return alertInk
+        default: return Color(assetName)
+        }
+    }
+
+    /// A solid version of a catalog accent that carries white text, with the lip it stands on.
+    static func tone(_ assetName: String) -> ZenTone {
+        switch assetName {
+        case "LineageAmber": return .stage(2)
+        case "LineageBlue", "ZenTranquilBlue": return .blue
+        case "LineageViolet": return .stage(6)
+        case "ZenAlert": return .alert
+        default: return .green
+        }
     }
 
     // Dynamic Type rounded typography helpers
@@ -54,5 +80,19 @@ enum ZenTheme {
     static func font(_ style: Font.TextStyle, weight: Font.Weight = .regular) -> Font {
         let effectiveStyle: Font.TextStyle = (style == .caption2) ? .caption : style
         return .system(effectiveStyle, design: .rounded).weight(weight)
+    }
+}
+
+/// A button colour and the darker lip beneath it. White text is readable on both.
+struct ZenTone {
+    let fill: Color
+    let lip: Color
+
+    static let green = ZenTone(fill: ZenTheme.primaryAction, lip: ZenTheme.primaryBevel)
+    static let blue = ZenTone(fill: ZenTheme.tranquilBlue, lip: ZenTheme.tranquilBevel)
+    static let alert = ZenTone(fill: ZenTheme.alertAccent, lip: ZenTheme.alertBevel)
+
+    static func stage(_ number: Int) -> ZenTone {
+        ZenTone(fill: Color("Stage\(number)Top"), lip: Color("Stage\(number)Bottom"))
     }
 }

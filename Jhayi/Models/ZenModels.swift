@@ -169,22 +169,6 @@ enum JhanaStage: Int, Codable, CaseIterable, Identifiable, Comparable, Sendable 
         }
     }
 
-    /// Minimum sit duration (seconds) required for a sit to count toward Stage Readiness.
-    var minimumReadinessDurationSeconds: Int {
-        switch self {
-        case .foundation: return 10 * 60
-        case .accessConcentration: return 15 * 60
-        case .firstJhana: return 20 * 60
-        case .secondJhana: return 30 * 60
-        case .thirdJhana: return 30 * 60
-        case .fourthJhana: return 45 * 60
-        }
-    }
-
-    var minimumReadinessMinutes: Int {
-        minimumReadinessDurationSeconds / 60
-    }
-
     var visualStage: JhanaStageVisual {
         switch self {
         case .foundation: return .foundation
@@ -193,17 +177,6 @@ enum JhanaStage: Int, Codable, CaseIterable, Identifiable, Comparable, Sendable 
         case .secondJhana: return .secondJhana
         case .thirdJhana: return .thirdJhana
         case .fourthJhana: return .fourthJhana
-        }
-    }
-
-    var recommendedConsistentSits: Int {
-        switch self {
-        case .foundation: return 4
-        case .accessConcentration: return 5
-        case .firstJhana: return 5
-        case .secondJhana: return 5
-        case .thirdJhana: return 5
-        case .fourthJhana: return 5
         }
     }
 
@@ -370,10 +343,6 @@ enum ClarityQuality: String, Codable, CaseIterable, Identifiable, Sendable {
 
     var suggestsSubtleDullness: Bool {
         self == .slightlyFoggy || self == .heavyDullness
-    }
-
-    var countsAsClear: Bool {
-        self == .vividAndBright || self == .calmAndClear
     }
 }
 

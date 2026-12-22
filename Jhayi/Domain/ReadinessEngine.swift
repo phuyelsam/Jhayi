@@ -1,108 +1,54 @@
 import Foundation
 
-/// Honest, multi-day Stage Readiness & Pañca Vasī report.
-/// Presented as gentle practice guidance — never as certification of attainment.
-struct StageReadinessReport: Equatable, Sendable {
+/// What a meditator has done and noted in one stage.
+///
+/// It holds facts only. There is no target, score or "ready" flag, because the decision to move between stages
+/// belongs to the meditator.
+struct StagePracticeSummary: Equatable, Sendable {
     let stage: JhanaStage
-    let qualifyingSitsCompleted: Int
-    let recommendedSits: Int
-    let distinctDaysPracticed: Int
-    let requiredDistinctDays: Int
-    let minimumSitMinutes: Int
-    let distinctReadinessSignsObserved: Set<ReadinessSign>
-    let requiredReadinessSigns: [ReadinessSign]
-    let distinctVasiObserved: Set<VasiMastery>
-    let requiredVasiCount: Int
-    let recentDullnessWarnings: Int
+    let sits: Int
+    let readinessSignsNoted: Set<ReadinessSign>
+    let vasiNoted: Set<VasiMastery>
+    let recentSitFeltDull: Bool
     let vasiAccuracyNote: String?
 
-    var sitProgressFraction: Double {
-        guard recommendedSits > 0 else { return 0 }
-        return min(1.0, Double(qualifyingSitsCompleted) / Double(recommendedSits))
+    /// The signs and masteries the meditator ticked in their own reviews, in curriculum order.
+    var notedSigns: [String] {
+        ReadinessSign.allCases.filter(readinessSignsNoted.contains).map(\.title)
+            + VasiMastery.allCases.filter(vasiNoted.contains).map(\.fullDescription)
     }
 
-    var isReadyForNextStage: Bool {
-        let hasEnoughSits = qualifyingSitsCompleted >= recommendedSits
-        let hasEnoughDays = distinctDaysPracticed >= requiredDistinctDays
-
-        let enoughSigns: Bool
-        if stage.usesCanonicalVasi {
-            enoughSigns = distinctVasiObserved.count >= requiredVasiCount
-        } else {
-            let observed = requiredReadinessSigns.filter { distinctReadinessSignsObserved.contains($0) }.count
-            enoughSigns = observed >= max(2, requiredReadinessSigns.count - 1)
-        }
-
-        return hasEnoughSits && hasEnoughDays && enoughSigns && recentDullnessWarnings == 0
+    var countText: String {
+        "\(sits) sit\(sits == 1 ? "" : "s")"
     }
 
-    var guidanceSummary: String {
-        if recentDullnessWarnings > 0 {
-            return "A recent sit showed signs of fogginess or dullness — prioritize bright, clear alertness before deepening."
+    var reflection: String {
+        if sits == 0 { return "No sits in this stage yet. Begin whenever it feels right." }
+        if recentSitFeltDull {
+            return "A recent sit here felt foggy. A taller posture or more light can bring back brightness."
         }
-        if isReadyForNextStage {
-            return "Steadiness across separate days looks mature. Feel free to explore the next stage gently, and consider checking in with a qualified teacher."
-        }
-        if qualifyingSitsCompleted == 0 {
-            return "Plant your first clear sit of at least \(minimumSitMinutes) minutes here to begin building steadiness."
-        }
-        let sitsNeeded = max(0, recommendedSits - qualifyingSitsCompleted)
-        if sitsNeeded > 0 {
-            return "Cultivate \(sitsNeeded) more clear sit\(sitsNeeded == 1 ? "" : "s") of \(minimumSitMinutes)+ min across at least \(requiredDistinctDays) separate days."
-        }
-        if distinctDaysPracticed < requiredDistinctDays {
-            let daysNeeded = requiredDistinctDays - distinctDaysPracticed
-            return "Great sit volume — spread practice over \(daysNeeded) more separate day\(daysNeeded == 1 ? "" : "s") so steadiness deepens naturally."
-        }
-        if stage.usesCanonicalVasi {
-            return "Sits are steady — continue cultivating the five canonical vasī (āvajjana, samāpajjana, adhiṭṭhāna, vuṭṭhāna, paccavekkhaṇa)."
-        }
-        return "Sits are steady — keep gently noticing readiness signs after emerging."
+        return "You’ve had \(countText) here. Stay as long as it feels right."
     }
 }
 
-enum ReadinessEngine {
-    static let minimumDistinctDays = 3
-
-    static func evaluate(
+enum StagePracticeEngine {
+    static func summarize(
         stage: JhanaStage,
-        records: [SessionRecord],
-        timeZone: TimeZone = .autoupdatingCurrent
-    ) -> StageReadinessReport {
-        evaluate(stage: stage, sessions: records.map(SessionSnapshot.init(record:)), timeZone: timeZone)
+        records: [SessionRecord]
+    ) -> StagePracticeSummary {
+        summarize(stage: stage, sessions: records.map(SessionSnapshot.init(record:)))
     }
 
-    static func evaluate(
+    static func summarize(
         stage: JhanaStage,
-        sessions: [SessionSnapshot],
-        timeZone: TimeZone = .autoupdatingCurrent
-    ) -> StageReadinessReport {
-        let stageSessions = sessions.filter { $0.stage == stage }
-        let minDuration = stage.minimumReadinessDurationSeconds
-
-        // Only clear (vivid or calm-and-clear), non-short sits meeting the stage minimum duration count
-        let qualifyingSits = stageSessions.filter {
-            !$0.isShortSit
-                && $0.durationSeconds >= minDuration
-                && $0.clarityQuality.countsAsClear
-        }
-
-        let distinctDays = Set(qualifyingSits.map { DayKey(date: $0.date, timeZone: timeZone) }).count
-        let observedReadiness = Set(qualifyingSits.flatMap(\.readinessSigns))
-        let observedVasi = Set(qualifyingSits.flatMap(\.vasiMasteries))
-
-        // Check recent 2 non-short sits for dullness warnings
-        let recentTwo = stageSessions
-            .filter { !$0.isShortSit }
+        sessions: [SessionSnapshot]
+    ) -> StagePracticeSummary {
+        let stageSessions = sessions
+            .filter { $0.stage == stage }
             .sorted { $0.date > $1.date }
-            .prefix(2)
-        let recentDull = recentTwo.filter { $0.clarityQuality.suggestsSubtleDullness }.count
 
         // Vasī Lab emergence accuracy note for stages 3–6
-        let emergenceOffsets = stageSessions
-            .sorted { $0.date > $1.date }
-            .compactMap(\.emergenceOffsetSeconds)
-            .prefix(5)
+        let emergenceOffsets = stageSessions.compactMap(\.emergenceOffsetSeconds).prefix(5)
         let vasiNote: String?
         if stage.usesCanonicalVasi && !emergenceOffsets.isEmpty {
             let hits = emergenceOffsets.filter { abs($0) <= 180 }.count
@@ -111,18 +57,15 @@ enum ReadinessEngine {
             vasiNote = nil
         }
 
-        return StageReadinessReport(
+        return StagePracticeSummary(
             stage: stage,
-            qualifyingSitsCompleted: qualifyingSits.count,
-            recommendedSits: stage.recommendedConsistentSits,
-            distinctDaysPracticed: distinctDays,
-            requiredDistinctDays: minimumDistinctDays,
-            minimumSitMinutes: stage.minimumReadinessMinutes,
-            distinctReadinessSignsObserved: observedReadiness,
-            requiredReadinessSigns: ReadinessSign.signsRelevant(for: stage),
-            distinctVasiObserved: observedVasi,
-            requiredVasiCount: stage.usesCanonicalVasi ? 3 : 0,
-            recentDullnessWarnings: recentDull,
+            sits: stageSessions.count,
+            readinessSignsNoted: Set(stageSessions.flatMap(\.readinessSigns)),
+            vasiNoted: Set(stageSessions.flatMap(\.vasiMasteries)),
+            recentSitFeltDull: stageSessions
+                .filter { !$0.isShortSit }
+                .prefix(2)
+                .contains { $0.clarityQuality.suggestsSubtleDullness },
             vasiAccuracyNote: vasiNote
         )
     }

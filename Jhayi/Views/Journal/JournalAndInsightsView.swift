@@ -40,11 +40,10 @@ struct JournalAndInsightsView: View {
     var body: some View {
         NavigationStack {
             VStack(spacing: 0) {
-                Picker("Section", selection: $selectedSegment) {
-                    Text("Sit Journal").tag(0)
-                    Text("Insights & Rhythm").tag(1)
-                }
-                .pickerStyle(.segmented)
+                ZenSegmentedPicker(
+                    selection: $selectedSegment,
+                    options: [(0, "Sit Journal"), (1, "Insights & Rhythm")]
+                )
                 .padding(.horizontal, isWideLayout ? 24 : 18)
                 .padding(.vertical, 10)
                 .duoReadableContainer(maxWidth: contentMaxWidth)
@@ -108,15 +107,12 @@ struct JournalAndInsightsView: View {
         }
     }
 
-    // MARK: - Segment 0: Lazy Sit Journal & Stage Readiness Strip
+    // MARK: - Segment 0: Lazy Sit Journal & Sits by Stage
 
     private var sitJournalSection: some View {
         VStack(alignment: .leading, spacing: 14) {
             if !profile.quietModeEnabled {
-                Text("STAGE READINESS (PAÑCA VASĪ)")
-                    .font(ZenTheme.font(.caption2, weight: .bold))
-                    .foregroundStyle(ZenTheme.inkSecondary)
-                    .accessibilityAddTraits(.isHeader)
+                ZenSectionTitle("Your sits by stage")
 
                 if isWideLayout {
                     LazyVGrid(
@@ -128,25 +124,22 @@ struct JournalAndInsightsView: View {
                         spacing: 12
                     ) {
                         ForEach(JhanaStage.allCases) { st in
-                            stageReadinessTile(st, flexible: true)
+                            stagePracticeTile(st, flexible: true)
                         }
                     }
                 } else {
                     ScrollView(.horizontal, showsIndicators: false) {
                         HStack(spacing: 10) {
                             ForEach(JhanaStage.allCases) { st in
-                                stageReadinessTile(st, flexible: false)
+                                stagePracticeTile(st, flexible: false)
                             }
                         }
                     }
                 }
             }
 
-            Text("RECENT SITS")
-                .font(ZenTheme.font(.caption2, weight: .bold))
-                .foregroundStyle(ZenTheme.inkSecondary)
+            ZenSectionTitle("Recent sits")
                 .padding(.top, 4)
-                .accessibilityAddTraits(.isHeader)
 
             if sessions.isEmpty {
                 EmptyPracticeCard(
@@ -182,8 +175,8 @@ struct JournalAndInsightsView: View {
         .duoReadableContainer(maxWidth: contentMaxWidth)
     }
 
-    private func stageReadinessTile(_ st: JhanaStage, flexible: Bool) -> some View {
-        let rep = ReadinessEngine.evaluate(stage: st, records: sessions)
+    private func stagePracticeTile(_ st: JhanaStage, flexible: Bool) -> some View {
+        let practice = StagePracticeEngine.summarize(stage: st, records: sessions)
         return VStack(alignment: .leading, spacing: 6) {
             HStack {
                 Text("S\(st.rawValue)")
@@ -191,33 +184,27 @@ struct JournalAndInsightsView: View {
                     .foregroundStyle(.white)
                     .padding(.horizontal, 7)
                     .padding(.vertical, 2)
-                    .background(Capsule().fill(rep.isReadyForNextStage ? ZenTheme.primaryAction : ZenTheme.tranquilBlue))
+                    .background(Capsule().fill(ZenTone.stage(st.rawValue).fill))
                 Spacer()
-                Text("\(rep.qualifyingSitsCompleted)/\(rep.recommendedSits)")
-                    .font(ZenTheme.font(.caption, weight: .bold))
-                    .foregroundStyle(ZenTheme.inkPrimary)
             }
             Text(st.shortTitle)
                 .font(ZenTheme.font(.footnote, weight: .bold))
                 .foregroundStyle(ZenTheme.inkPrimary)
-            Text(rep.isReadyForNextStage ? "Matured" : "\(rep.distinctDaysPracticed)/\(rep.requiredDistinctDays) days")
+            Text(practice.sits == 0 ? "No sits yet" : practice.countText)
                 .font(ZenTheme.font(.caption, weight: .semibold))
-                .foregroundStyle(rep.isReadyForNextStage ? ZenTheme.lineageGreen : ZenTheme.inkMuted)
+                .foregroundStyle(ZenTheme.inkSecondary)
         }
         .padding(12)
-        .frame(minWidth: flexible ? nil : 158, maxWidth: flexible ? .infinity : nil, alignment: .leading)
-        .background(
-            RoundedRectangle(cornerRadius: 16, style: .continuous)
-                .fill(ZenTheme.cardBg)
-                .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(ZenTheme.cardBorder, lineWidth: 1.25))
-        )
+        .frame(minWidth: flexible ? nil : 168, maxWidth: flexible ? .infinity : nil, alignment: .leading)
+        .zenRaised(fill: ZenTheme.cardBg, lip: ZenTheme.cardBorder, stroke: ZenTheme.cardBorder)
         .accessibilityElement(children: .combine)
     }
 
     private func sessionRowCard(_ sit: SessionRecord) -> some View {
         ZenCard(padding: 14) {
             VStack(alignment: .leading, spacing: 8) {
-                HStack(alignment: .top) {
+                HStack(alignment: .top, spacing: 12) {
+                    ZenIconBadge(systemImage: "moon.stars.fill", color: ZenTone.stage(sit.stageNumber).fill, side: 44)
                     VStack(alignment: .leading, spacing: 2) {
                         HStack(spacing: 6) {
                             Text("Stage \(sit.stageNumber): \(sit.title)")
@@ -271,14 +258,14 @@ struct JournalAndInsightsView: View {
                     if sit.flaggedSubtleDullness {
                         Text("Deep-Stage Fog Check")
                             .font(ZenTheme.font(.caption2, weight: .bold))
-                            .foregroundStyle(ZenTheme.alertAccent)
+                            .foregroundStyle(ZenTheme.alertInk)
                     }
                 }
 
                 if let prep = sit.preSitPranayamaName {
                     Label("Pre-Sit Prep: \(prep)", systemImage: "wind")
                         .font(ZenTheme.font(.caption, weight: .semibold))
-                        .foregroundStyle(ZenTheme.tranquilBlue)
+                        .foregroundStyle(ZenTheme.blueInk)
                 }
 
                 if sit.totalHindrancesNoted > 0 {
@@ -367,19 +354,7 @@ struct JournalAndInsightsView: View {
 
                     Divider()
 
-                    HStack(spacing: 0) {
-                        ForEach(stats.currentWeekStrip) { day in
-                            VStack(spacing: 5) {
-                                Text(day.shortSymbol)
-                                    .font(ZenTheme.font(.caption2, weight: day.isToday ? .bold : .semibold))
-                                    .foregroundStyle(day.isToday ? ZenTheme.primaryAction : ZenTheme.inkSecondary)
-                                Image(systemName: day.hasPracticed ? "leaf.fill" : "circle")
-                                    .font(ZenTheme.font(.subheadline, weight: .semibold))
-                                    .foregroundStyle(day.hasPracticed ? ZenTheme.primaryAction : ZenTheme.cardBorder)
-                            }
-                            .frame(maxWidth: .infinity)
-                        }
-                    }
+                    ZenWeekStrip(days: stats.currentWeekStrip)
 
                     Text("Consistency grows through kindness, not streak anxiety. Rest days are built right in.")
                         .font(ZenTheme.font(.caption, weight: .medium))
@@ -392,18 +367,15 @@ struct JournalAndInsightsView: View {
     private var todaysIntentionsBlock: some View {
             // Today's Gentle Intentions (auto-credited, no expiring penalty!)
             if !todaysIntentions.isEmpty {
-                Text("TODAY’S GENTLE INTENTIONS")
-                    .font(ZenTheme.font(.caption2, weight: .bold))
-                    .foregroundStyle(ZenTheme.inkSecondary)
-                    .accessibilityAddTraits(.isHeader)
+                ZenSectionTitle("Today’s gentle intentions")
 
                 ForEach(todaysIntentions) { item in
                     ZenCard(padding: 13) {
                         HStack(spacing: 12) {
-                            Image(systemName: item.isCompleted ? "checkmark.circle.fill" : item.iconName)
-                                .font(ZenTheme.font(.title3, weight: .bold))
-                                .foregroundStyle(item.isCompleted ? ZenTheme.primaryAction : ZenTheme.inkSecondary)
-                                .accessibilityHidden(true)
+                            ZenIconBadge(
+                                systemImage: item.isCompleted ? "checkmark" : item.iconName,
+                                color: item.isCompleted ? ZenTheme.primaryAction : ZenTheme.tranquilBlue
+                            )
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(item.title)
                                     .font(ZenTheme.font(.subheadline, weight: .bold))
@@ -439,7 +411,7 @@ struct JournalAndInsightsView: View {
                                 x: .value("Count", stats.hindranceBreakdown[cat] ?? 0),
                                 y: .value("Hindrance", cat.displayName)
                             )
-                            .foregroundStyle(ZenTheme.named(cat.accentColorName))
+                            .foregroundStyle(ZenTheme.tone(cat.accentColorName).fill)
                             .cornerRadius(6)
                         }
                         .frame(height: 170)
@@ -458,7 +430,7 @@ struct JournalAndInsightsView: View {
             if stats.vasiLab.medianTimeToSettleSeconds != nil || stats.vasiLab.totalEmergenceAttempts > 0 {
                 ZenCard(backgroundColor: ZenTheme.cardTinted) {
                     VStack(alignment: .leading, spacing: 8) {
-                        Label("VASĪ LAB TRENDS", systemImage: "timer")
+                        Label("Vasī lab trends", systemImage: "timer")
                             .font(ZenTheme.font(.caption2, weight: .bold))
                             .foregroundStyle(ZenTheme.lineageGreen)
                             .accessibilityAddTraits(.isHeader)
@@ -488,9 +460,9 @@ struct JournalAndInsightsView: View {
             // Teacher Interview Export Card
             ZenCard {
                 VStack(alignment: .leading, spacing: 8) {
-                    Label("SHARE WITH A TEACHER", systemImage: "person.2.fill")
+                    Label("Share with a teacher", systemImage: "person.2.fill")
                         .font(ZenTheme.font(.caption2, weight: .bold))
-                        .foregroundStyle(ZenTheme.tranquilBlue)
+                        .foregroundStyle(ZenTheme.blueInk)
                     Text("Bring a plain-text summary of your recent sits, clarity checks, and notes to a teacher check-in.")
                         .font(ZenTheme.font(.footnote, weight: .medium))
                         .foregroundStyle(ZenTheme.inkSecondary)
@@ -502,10 +474,11 @@ struct JournalAndInsightsView: View {
                         Label("Export Teacher Summary", systemImage: "square.and.arrow.up")
                             .font(ZenTheme.font(.subheadline, weight: .bold))
                             .foregroundStyle(.white)
-                            .frame(maxWidth: .infinity, minHeight: 44)
-                            .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(ZenTheme.tranquilBlue))
+                            .frame(maxWidth: .infinity, minHeight: 46)
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(ZenChunkyButtonStyle(
+                        fill: ZenTheme.tranquilBlue, lip: ZenTheme.tranquilBevel, radius: 14, depth: 4
+                    ))
                 }
             }
     }
@@ -513,7 +486,7 @@ struct JournalAndInsightsView: View {
     private func rhythmMetric(value: String, label: String) -> some View {
         VStack(alignment: .leading, spacing: 2) {
             Text(value)
-                .font(ZenTheme.font(.headline, weight: .bold))
+                .font(ZenTheme.font(.title2, weight: .heavy))
                 .foregroundStyle(ZenTheme.inkPrimary)
             Text(label)
                 .font(ZenTheme.font(.caption2, weight: .semibold))

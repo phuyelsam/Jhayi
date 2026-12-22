@@ -117,33 +117,19 @@ struct SitSetupFormView: View {
         CurriculumCatalog.curriculum(for: effectiveStage)
     }
 
+    /// Changes whenever the sit does, so Zenny glances down at what was picked.
+    private var choicesHash: Int {
+        var hasher = Hasher()
+        hasher.combine(effectiveStage)
+        hasher.combine(setupModel.durationMinutes)
+        hasher.combine(profile.selectedLineage)
+        return hasher.finalize()
+    }
+
     var body: some View {
         VStack(spacing: 16) {
-            // Serene Cushion Header
-            ZenCard(backgroundColor: ZenTheme.cardTinted) {
-                if dynamicTypeSize >= .xxLarge {
-                    VStack(alignment: .leading, spacing: 10) {
-                        ZennyMascotView(
-                            mood: .meditating,
-                            size: 64,
-                            showCloud: false,
-                            stage: effectiveStage.visualStage
-                        )
-                        cushionHeaderCopy
-                    }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                } else {
-                    HStack(spacing: 14) {
-                        ZennyMascotView(
-                            mood: .meditating,
-                            size: 74,
-                            showCloud: false,
-                            stage: effectiveStage.visualStage
-                        )
-                        cushionHeaderCopy
-                        Spacer(minLength: 0)
-                    }
-                }
+            ZennySays(size: 116, greets: true, glanceTrigger: choicesHash) {
+                cushionHeaderCopy
             }
 
             if useTwoColumnLayout {
@@ -189,18 +175,16 @@ struct SitSetupFormView: View {
                 let proto = stageCurriculum.protocolFor(lineage: profile.selectedLineage)
                 ZenCard(padding: 14) {
                     VStack(alignment: .leading, spacing: 8) {
-                        Text("\(profile.selectedLineage.shortBadge.uppercased()) PROTOCOL")
+                        Text("\(profile.selectedLineage.shortBadge) protocol")
                             .font(ZenTheme.font(.caption2, weight: .bold))
-                            .foregroundStyle(ZenTheme.named(stageCurriculum.accentColorName))
+                            .foregroundStyle(ZenTheme.ink(stageCurriculum.accentColorName))
                         Text(proto.protocolTitle)
                             .font(ZenTheme.font(.headline, weight: .bold))
                             .foregroundStyle(ZenTheme.inkPrimary)
 
                         ForEach(Array(proto.stepInstructions.enumerated()), id: \.offset) { idx, line in
                             HStack(alignment: .top, spacing: 8) {
-                                Text("\(idx + 1).")
-                                    .font(ZenTheme.font(.footnote, weight: .bold))
-                                    .foregroundStyle(ZenTheme.primaryAction)
+                                ZenStepNumber(idx + 1)
                                 Text(line)
                                     .font(ZenTheme.font(.footnote, weight: .medium))
                                     .foregroundStyle(ZenTheme.inkSecondary)
@@ -209,15 +193,20 @@ struct SitSetupFormView: View {
 
                         if lockedStage != profile.activeStage {
                             Divider()
+                            Text("Every stage is open. Sit here once, or make it your stage.")
+                                .font(ZenTheme.font(.footnote, weight: .medium))
+                                .foregroundStyle(ZenTheme.inkSecondary)
                             Button {
                                 profile.activeStage = lockedStage
                                 _ = ZenGameEngine.saveContext(modelContext, operation: "set-active-stage")
                             } label: {
-                                Label("Set Stage \(lockedStage.rawValue) as my active focus", systemImage: "flag.fill")
-                                    .font(ZenTheme.font(.footnote, weight: .bold))
-                                    .foregroundStyle(ZenTheme.primaryAction)
+                                Label("Make Stage \(lockedStage.rawValue) my stage", systemImage: "signpost.right.fill")
+                                    .font(ZenTheme.font(.subheadline, weight: .bold))
+                                    .foregroundStyle(ZenTheme.actionInk)
+                                    .padding(.horizontal, 12)
+                                    .frame(maxWidth: .infinity, minHeight: 44)
                             }
-                            .buttonStyle(.plain)
+                            .buttonStyle(.zenSecondary)
                         }
                     }
                 }
@@ -225,9 +214,7 @@ struct SitSetupFormView: View {
                 // Lineage & Stage selector (when opened from Tab 2)
                 ZenCard {
                     VStack(alignment: .leading, spacing: 12) {
-                        Text("LINEAGE & STAGE")
-                            .font(ZenTheme.font(.caption2, weight: .bold))
-                            .foregroundStyle(ZenTheme.inkSecondary)
+                        ZenSectionTitle("Lineage and stage")
 
                         if dynamicTypeSize >= .xxLarge {
                             VStack(spacing: 8) {
@@ -285,14 +272,7 @@ struct SitSetupFormView: View {
                                 .padding(.horizontal, 14)
                                 .padding(.vertical, 10)
                                 .frame(maxWidth: .infinity, minHeight: 44)
-                                .background(
-                                    RoundedRectangle(cornerRadius: 12, style: .continuous)
-                                        .fill(ZenTheme.subtleSurface)
-                                        .overlay(
-                                            RoundedRectangle(cornerRadius: 12, style: .continuous)
-                                                .stroke(ZenTheme.cardBorder, lineWidth: 1)
-                                        )
-                                )
+                                .zenRaised(fill: ZenTheme.cardBg, lip: ZenTheme.cardBorder, stroke: ZenTheme.cardBorder, radius: 14)
                                 .contentShape(Rectangle())
                             }
                             .accessibilityLabel("Stage Focus: Stage \(setupModel.selectedStage.rawValue), \(setupModel.selectedStage.shortTitle)")
@@ -307,14 +287,13 @@ struct SitSetupFormView: View {
             // Sit Duration (5–90 min)
             ZenCard {
                 VStack(alignment: .leading, spacing: 10) {
-                    HStack {
-                        Label("Sit Length", systemImage: "clock.fill")
-                            .font(ZenTheme.font(.subheadline, weight: .bold))
-                            .foregroundStyle(ZenTheme.inkPrimary)
-                        Spacer()
+                    VStack(alignment: .leading, spacing: 2) {
+                        ZenSectionTitle("Sit length")
                         Text("\(Int(setupModel.durationMinutes)) minutes")
-                            .font(ZenTheme.font(.headline, weight: .bold))
-                            .foregroundStyle(ZenTheme.primaryAction)
+                            .font(ZenTheme.font(.largeTitle, weight: .heavy))
+                            .foregroundStyle(ZenTheme.actionInk)
+                            .contentTransition(.numericText(value: setupModel.durationMinutes))
+                            .animation(.snappy, value: setupModel.durationMinutes)
                     }
 
                     Slider(value: $setupModel.durationMinutes, in: 5...90, step: 5)
@@ -325,17 +304,21 @@ struct SitSetupFormView: View {
                     HStack(spacing: 8) {
                         ForEach([15, 20, 30, 45, 60], id: \.self) { m in
                             let selected = Int(setupModel.durationMinutes) == m
-                            Button("\(m)m") { setupModel.durationMinutes = Double(m) }
-                                .font(ZenTheme.font(.caption, weight: .bold))
+                            Button {
+                                setupModel.durationMinutes = Double(m)
+                            } label: {
+                                Text("\(m)m")
+                                    .font(ZenTheme.font(.footnote, weight: .bold))
+                                    .frame(maxWidth: .infinity, minHeight: 44)
+                            }
                                 .foregroundStyle(selected ? .white : ZenTheme.inkPrimary)
-                                .frame(maxWidth: .infinity, minHeight: 44)
-                                .background(
-                                    Capsule()
-                                        .fill(selected ? ZenTheme.primaryAction : ZenTheme.subtleSurface)
-                                        .padding(.vertical, 4)
-                                )
-                                .contentShape(Rectangle())
-                                .buttonStyle(.plain)
+                                .buttonStyle(ZenChunkyButtonStyle(
+                                    fill: selected ? ZenTheme.primaryAction : ZenTheme.cardBg,
+                                    lip: selected ? ZenTheme.primaryBevel : ZenTheme.cardBorder,
+                                    stroke: selected ? nil : ZenTheme.cardBorder,
+                                    radius: 14,
+                                    depth: 4
+                                ))
                                 .accessibilityLabel("\(m) minutes")
                                 .accessibilityAddTraits(selected ? .isSelected : [])
                         }
@@ -539,27 +522,19 @@ struct SitSetupFormView: View {
         } label: {
             Text(lineage.shortBadge)
                 .font(ZenTheme.font(.footnote, weight: .bold))
-                .foregroundStyle(active ? .white : ZenTheme.inkPrimary)
+                .foregroundStyle(active ? ZenTheme.actionInk : ZenTheme.inkPrimary)
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.horizontal, 12)
                 .padding(.vertical, 10)
-                .frame(maxWidth: .infinity, minHeight: 44)
-                .background(
-                    RoundedRectangle(cornerRadius: 16, style: .continuous)
-                        .fill(active ? ZenTheme.primaryAction : ZenTheme.subtleSurface)
-                )
-                .contentShape(Rectangle())
+                .frame(maxWidth: .infinity, minHeight: 48)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.zenTile(isSelected: active))
         .accessibilityAddTraits(active ? .isSelected : [])
     }
 
     private var cushionHeaderCopy: some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text("EYES-CLOSED CUSHION")
-                .font(ZenTheme.font(.caption, weight: .bold))
-                .foregroundStyle(ZenTheme.lineageGreen)
             Text("\(Int(setupModel.durationMinutes)) min · \(effectiveStage.shortTitle)")
                 .font(ZenTheme.font(.title3, weight: .bold))
                 .foregroundStyle(ZenTheme.inkPrimary)
@@ -603,14 +578,7 @@ struct SitSetupFormView: View {
             .padding(.horizontal, 12)
             .padding(.vertical, 8)
             .frame(maxWidth: dynamicTypeSize >= .xxLarge ? .infinity : nil, minHeight: 44)
-            .background(
-                RoundedRectangle(cornerRadius: 12, style: .continuous)
-                    .fill(ZenTheme.subtleSurface)
-                    .overlay(
-                        RoundedRectangle(cornerRadius: 12, style: .continuous)
-                            .stroke(ZenTheme.cardBorder, lineWidth: 1)
-                    )
-            )
+            .zenRaised(fill: ZenTheme.cardBg, lip: ZenTheme.cardBorder, stroke: ZenTheme.cardBorder, radius: 14)
             .contentShape(Rectangle())
         }
         .accessibilityLabel("\(title): \(selectedLabel)")

@@ -153,6 +153,8 @@ struct BreathAuroraView: View {
                         )
                     }
                 default:
+                    // Behind Zenny in a dark sit the ring reads as a stray outline.
+                    if isDeepSitMode { break }
                     var ripplePath = Path()
                     let segments = 64
                     let ringBase = baseRadius * 0.94

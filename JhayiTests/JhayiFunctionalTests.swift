@@ -421,51 +421,60 @@ final class JhayiFunctionalTests: XCTestCase {
         XCTAssertEqual(mockHK.deletedIDsLog.last, expectedDeletedIDs)
     }
 
-    func testReadinessRequiresStageMinimumDurationAndThreeDistinctDays() {
-        let utc = TimeZone(secondsFromGMT: 0)!
+    func testStagePracticeSummaryReportsFactsForItsOwnStageOnly() {
         let base = Date(timeIntervalSince1970: 1_800_000_000)
-
-        // 5 long clear sits all on the SAME day must NOT pass readiness!
-        let sameDaySits = (0..<5).map { idx in
+        func sit(_ stage: JhanaStage, day: Int, seconds: Int = 1500, clarity: ClarityQuality = .vividAndBright) -> SessionSnapshot {
             SessionSnapshot(
-                stage: .firstJhana,
-                date: base.addingTimeInterval(Double(idx * 300)),
-                durationSeconds: 1500, // 25 min (>= 20 min stage min)
-                clarityQuality: .vividAndBright,
-                vasiMasteries: [.avajjana, .samapajjana, .adhitthana]
+                stage: stage,
+                date: base.addingTimeInterval(Double(day * 86_400)),
+                durationSeconds: seconds,
+                clarityQuality: clarity,
+                vasiMasteries: [.samapajjana, .avajjana]
             )
         }
-        let sameDayReport = ReadinessEngine.evaluate(stage: .firstJhana, sessions: sameDaySits, timeZone: utc)
-        XCTAssertEqual(sameDayReport.distinctDaysPracticed, 1)
-        XCTAssertFalse(sameDayReport.isReadyForNextStage, "Readiness requires sits across at least 3 separate days")
 
-        // 5 short sits (5 min) on 5 separate days must NOT pass Stage 3 (minimum 20 min)!
-        let tooShortSits = (0..<5).map { idx in
-            SessionSnapshot(
-                stage: .firstJhana,
-                date: base.addingTimeInterval(Double(idx * 86_400)),
-                durationSeconds: 300, // below 20 min stage minimum!
+        let sits = [
+            sit(.firstJhana, day: 0),
+            sit(.firstJhana, day: 0, seconds: 300),
+            sit(.firstJhana, day: 2),
+            sit(.secondJhana, day: 3, clarity: .heavyDullness)
+        ]
+        let summary = StagePracticeEngine.summarize(stage: .firstJhana, sessions: sits)
+        XCTAssertEqual(summary.sits, 3, "Every sit counts as practice, however short")
+        XCTAssertEqual(summary.countText, "3 sits")
+        XCTAssertFalse(summary.recentSitFeltDull, "A foggy sit in another stage says nothing about this one")
+        XCTAssertEqual(summary.notedSigns, [VasiMastery.avajjana.fullDescription, VasiMastery.samapajjana.fullDescription])
+
+        let untouched = StagePracticeEngine.summarize(stage: .fourthJhana, sessions: sits)
+        XCTAssertEqual(untouched.sits, 0)
+        XCTAssertTrue(untouched.notedSigns.isEmpty)
+    }
+
+    func testSittingNeverChangesTheChosenStage() async throws {
+        let ctx = try makeInMemoryContext()
+        let profile = UserProfile()
+        profile.activeStage = .secondJhana
+        ctx.insert(profile)
+        for _ in 0..<8 {
+            _ = await ZenGameEngine.recordCompletedSit(
+                stage: .foundation,
+                lineage: .suttaBrasington,
+                actualActiveSeconds: 1500,
+                plannedDurationSeconds: 1500,
                 clarityQuality: .vividAndBright,
-                vasiMasteries: [.avajjana, .samapajjana, .adhitthana]
+                factorTags: [],
+                readinessSigns: ReadinessSign.allCases,
+                vasiMasteries: [],
+                hindranceCounts: [:],
+                spokenVoiceTriggersCount: 0,
+                preSitPranayamaName: nil,
+                soundscape: .silence,
+                profile: profile,
+                context: ctx,
+                healthKit: MockHealthStore()
             )
         }
-        let shortReport = ReadinessEngine.evaluate(stage: .firstJhana, sessions: tooShortSits, timeZone: utc)
-        XCTAssertEqual(shortReport.qualifyingSitsCompleted, 0)
-        XCTAssertFalse(shortReport.isReadyForNextStage)
-
-        // 5 clear 25-min sits across 5 distinct days with canonical Vasī -> READY!
-        let validSits = (0..<5).map { idx in
-            SessionSnapshot(
-                stage: .firstJhana,
-                date: base.addingTimeInterval(Double(idx * 86_400)),
-                durationSeconds: 1500,
-                clarityQuality: .vividAndBright,
-                vasiMasteries: [.avajjana, .samapajjana, .adhitthana, .paccavekkhana]
-            )
-        }
-        let readyReport = ReadinessEngine.evaluate(stage: .firstJhana, sessions: validSits, timeZone: utc)
-        XCTAssertEqual(readyReport.distinctDaysPracticed, 5)
-        XCTAssertTrue(readyReport.isReadyForNextStage)
+        XCTAssertEqual(profile.activeStage, .secondJhana, "Only the meditator moves between stages")
     }
 
     func testDailyXPAndSeedsCapsAreStrictlyEnforced() async throws {
@@ -629,6 +638,128 @@ final class JhayiFunctionalTests: XCTestCase {
         controller.handleVoiceEvent(.groundingHelp)
         XCTAssertEqual(controller.phase, .grounding)
         controller.cleanupAndDiscard()
+    }
+
+    /// Regression: guidance used to be triggered by the on-screen timer view, so it stopped when the phone locked.
+    func testScheduledGuidancePlaysWithoutAnyViewAndHoldsSilentEngineOnlyUntilLastCue() async throws {
+        let clock = MutableTestClock(start: Date(timeIntervalSince1970: 1_800_000_000))
+        let sound = SoundscapeEngine()
+        let controller = SessionController(
+            config: JhanaSitConfig(
+                stage: .foundation,
+                lineage: .suttaBrasington,
+                durationMinutes: 20,
+                guidanceDensity: .openingAndSparse,
+                soundscape: .silence,
+                voiceListeningEnabled: false
+            ),
+            soundscapeEngine: sound,
+            hapticEngine: HapticBreathEngine(),
+            bellScheduler: MockBellScheduler(),
+            draftStore: InMemoryDraftStore(),
+            clockProvider: clock
+        )
+        controller.startIfSitting(profile: UserProfile())
+        XCTAssertTrue(sound.holdsEngineForScheduledGuidance)
+
+        // No view and no explicit tick: the controller's own heartbeat must pick up the 25% cue.
+        clock.advance(by: 301)
+        try await Task.sleep(for: .seconds(2.5))
+        XCTAssertEqual(controller.activeBannerMessage, ContentManifest.shared.cue(for: "u1_wholebody").text)
+        XCTAssertTrue(sound.holdsEngineForScheduledGuidance)
+
+        // After the closing cue (90s before the end) nothing audible is left, so the hold is released.
+        clock.advance(by: 360)
+        controller.evaluateTick()
+        clock.advance(by: 450)
+        controller.evaluateTick()
+        XCTAssertFalse(sound.holdsEngineForScheduledGuidance)
+        controller.cleanupAndDiscard()
+    }
+
+    func testReturningLongAfterTheEndBellCreditsOnlyThePlannedSit() {
+        let clock = MutableTestClock(start: Date(timeIntervalSince1970: 1_800_000_000))
+        let controller = SessionController(
+            config: JhanaSitConfig(
+                stage: .foundation,
+                lineage: .suttaBrasington,
+                durationMinutes: 20,
+                guidanceDensity: .bellsOnly,
+                soundscape: .silence,
+                voiceListeningEnabled: false
+            ),
+            soundscapeEngine: SoundscapeEngine(),
+            hapticEngine: HapticBreathEngine(),
+            bellScheduler: MockBellScheduler(),
+            draftStore: InMemoryDraftStore(),
+            clockProvider: clock
+        )
+        controller.startIfSitting(profile: UserProfile())
+        clock.advance(by: 45 * 60)
+        controller.handleScenePhaseChange(.active)
+        XCTAssertEqual(controller.phase, .emerging)
+        XCTAssertEqual(controller.completedActiveSeconds, 1200)
+        controller.cleanupAndDiscard()
+    }
+
+    // MARK: - Zenny's Behaviour
+
+    /// Plays Zenny at 30 fps from a fixed seed and returns every pose.
+    private func play(_ motion: ZennyMotion, from start: Double = 0, seconds: Double, input: ZennyInput) -> [ZennyPose] {
+        stride(from: start, to: start + seconds, by: 1.0 / 30.0).map { motion.pose(at: $0, input: input) }
+    }
+
+    func testZennyFollowsAnOutsideBreathExactly() {
+        let motion = ZennyMotion(seed: 7)
+        let inhale = ZennyInput(mood: .meditating, breath: ZennyBreath(fullness: 1, duration: 4))
+        let breathingIn = play(motion, seconds: 4.2, input: inhale)
+        XCTAssertLessThan(breathingIn[15].lungs, 0.4)
+        XCTAssertEqual(breathingIn.last?.lungs ?? 0, 1, accuracy: 0.01)
+
+        let exhale = ZennyInput(mood: .meditating, breath: ZennyBreath(fullness: 0, duration: 8))
+        let breathingOut = play(motion, from: 4.2, seconds: 8.2, input: exhale)
+        XCTAssertGreaterThan(breathingOut[60].lungs, 0.6, "A long exhale must not collapse early")
+        XCTAssertEqual(breathingOut.last?.lungs ?? 1, 0, accuracy: 0.01)
+    }
+
+    func testZennyBlinksLikeSomeoneAwakeAndKeepsEyesClosedWhileMeditating() {
+        let awake = play(ZennyMotion(seed: 3), seconds: 60, input: ZennyInput(mood: .idle))
+        XCTAssertEqual(awake.first?.eyeClosure ?? 1, 0, accuracy: 0.01)
+        let blinks = zip(awake, awake.dropFirst()).filter { $0.blink == 0 && $1.blink > 0 }.count
+        XCTAssertTrue((8...35).contains(blinks), "Blinked \(blinks) times in a minute")
+
+        let sitting = play(ZennyMotion(seed: 3), seconds: 60, input: ZennyInput(mood: .meditating))
+        XCTAssertTrue(sitting.allSatisfy { $0.eyeClosure > 0.95 })
+    }
+
+    func testZennyKeepsHimselfBusyWithoutLeavingHisArtwork() {
+        let alone = play(ZennyMotion(seed: 11), seconds: 180, input: ZennyInput(mood: .idle))
+        XCTAssertTrue(alone.contains { $0[.rightHeight] < 320 }, "He should raise a hand within three minutes")
+        for channel in ZennyChannel.allCases {
+            XCTAssertTrue(alone.allSatisfy { $0[channel].isFinite }, "\(channel) went wrong")
+        }
+        XCTAssertTrue(alone.allSatisfy { abs($0[.tilt]) < 26 && abs($0[.squash]) < 0.3 && $0[.leftOut] < 390 && $0[.rightOut] < 390 })
+    }
+
+    func testZennyWatchesAFingerAndGigglesWhenTapped() {
+        var input = ZennyInput(mood: .idle)
+        input.touch = ZennyPoint(x: 0.6, y: -0.3)
+        let motion = ZennyMotion(seed: 11)
+        let looking = play(motion, seconds: 1, input: input)
+        XCTAssertGreaterThan(looking.last?[.gazeX] ?? 0, 0.7)
+        XCTAssertLessThan(looking.last?[.gazeY] ?? 0, -0.3)
+
+        motion.tap()
+        let giggling = play(motion, from: 1, seconds: 1, input: ZennyInput(mood: .idle))
+        XCTAssertTrue(giggling.contains { $0[.joy] > 0.8 && $0[.mouthOpen] > 0.4 })
+    }
+
+    func testZennyGesturesAreInOrderAndEndInTime() {
+        for gesture in ZennyGesture.idle + [.cheer, .giggle, .bow, .startle] {
+            let times = gesture.keys.map(\.time)
+            XCTAssertEqual(times, times.sorted())
+            XCTAssertLessThan(times.last ?? 0, gesture.length)
+        }
     }
 
     // MARK: - 7. Pranayama Catalog Accuracy, Safety & Honest Credit

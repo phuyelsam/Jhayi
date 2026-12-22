@@ -1,40 +1,6 @@
 import SwiftUI
 
-// MARK: - Calm Tactile Button (Replaces Third-Party Branded Button)
-
-private struct ZenTactileButtonStyle: ButtonStyle {
-    let color: Color
-    let bevelColor: Color
-    let textColor: Color
-    let borderColor: Color?
-    let isDisabled: Bool
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-
-    func makeBody(configuration: Configuration) -> some View {
-        let pressed = configuration.isPressed && !isDisabled
-        configuration.label
-            .foregroundStyle(isDisabled ? ZenTheme.inkSecondary : textColor)
-            .frame(maxWidth: .infinity)
-            .padding(.vertical, 14)
-            .padding(.horizontal, 16)
-            .background(
-                RoundedRectangle(cornerRadius: 16, style: .continuous)
-                    .fill(isDisabled ? ZenTheme.subtleSurface : color)
-                    .overlay(
-                        RoundedRectangle(cornerRadius: 16, style: .continuous)
-                            .stroke(borderColor ?? (isDisabled ? ZenTheme.cardBorder : Color.white.opacity(0.18)), lineWidth: 1.5)
-                    )
-            )
-            .background(
-                RoundedRectangle(cornerRadius: 16, style: .continuous)
-                    .fill(isDisabled ? ZenTheme.cardBorder : bevelColor)
-                    .offset(y: pressed ? 1 : 4)
-            )
-            .offset(y: pressed ? 3 : 0)
-            .padding(.bottom, 4)
-            .animation(reduceMotion ? nil : .interactiveSpring(response: 0.16, dampingFraction: 0.72), value: pressed)
-    }
-}
+// MARK: - Primary Button
 
 struct ZenPrimaryButton: View {
     let title: String
@@ -58,16 +24,18 @@ struct ZenPrimaryButton: View {
                         .accessibilityHidden(true)
                 }
                 Text(title)
-                    .font(ZenTheme.font(.headline, weight: .bold))
+                    .font(ZenTheme.font(.headline, weight: .heavy))
                     .multilineTextAlignment(.center)
             }
+            .foregroundStyle(isDisabled ? ZenTheme.inkSecondary : textColor)
+            .frame(maxWidth: .infinity, minHeight: 24)
+            .padding(.vertical, 14)
+            .padding(.horizontal, 16)
         }
-        .buttonStyle(ZenTactileButtonStyle(
-            color: color,
-            bevelColor: bevelColor,
-            textColor: textColor,
-            borderColor: borderColor,
-            isDisabled: isDisabled
+        .buttonStyle(ZenChunkyButtonStyle(
+            fill: isDisabled ? ZenTheme.subtleSurface : color,
+            lip: isDisabled ? ZenTheme.cardBorder : bevelColor,
+            stroke: isDisabled ? ZenTheme.cardBorder : borderColor
         ))
         .disabled(isDisabled)
     }
@@ -93,21 +61,7 @@ struct HoldToBreatheButton: View {
         .frame(maxWidth: .infinity)
         .padding(.vertical, 14)
         .padding(.horizontal, 16)
-        .background(
-            RoundedRectangle(cornerRadius: 16, style: .continuous)
-                .fill(isHolding ? ZenTheme.tranquilBlue.opacity(0.92) : ZenTheme.tranquilBlue)
-                .overlay(
-                    RoundedRectangle(cornerRadius: 16, style: .continuous)
-                        .stroke(Color.white.opacity(isHolding ? 0.4 : 0.2), lineWidth: 1.5)
-                )
-        )
-        .background(
-            RoundedRectangle(cornerRadius: 16, style: .continuous)
-                .fill(ZenTheme.tranquilBevel)
-                .offset(y: isHolding ? 1 : 4)
-        )
-        .offset(y: isHolding ? 3 : 0)
-        .padding(.bottom, 4)
+        .zenRaised(fill: ZenTheme.tranquilBlue, lip: ZenTheme.tranquilBevel, depth: 5, isPressed: isHolding)
         .contentShape(Rectangle())
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(title)
@@ -153,15 +107,16 @@ struct ZenCard<Content: View>: View {
     var body: some View {
         content
             .padding(padding)
-            .background(
+            .background {
                 RoundedRectangle(cornerRadius: 20, style: .continuous)
                     .fill(backgroundColor)
-                    .overlay(
-                        RoundedRectangle(cornerRadius: 20, style: .continuous)
-                            .stroke(ZenTheme.cardBorder, lineWidth: 1.25)
-                    )
-                    .shadow(color: ZenTheme.cardShadow.opacity(0.35), radius: 0, x: 0, y: 2)
-            )
+                    .strokeBorder(ZenTheme.cardBorder, lineWidth: 2)
+            }
+            .background {
+                RoundedRectangle(cornerRadius: 20, style: .continuous)
+                    .fill(ZenTheme.cardBorder)
+                    .offset(y: 4)
+            }
     }
 }
 
@@ -191,7 +146,7 @@ struct StatusPill: View {
                 .fill(ZenTheme.cardBg)
                 .overlay(
                     Capsule()
-                        .stroke(ZenTheme.cardBorder, lineWidth: 1.25)
+                        .strokeBorder(ZenTheme.cardBorder, lineWidth: 2)
                 )
         )
         .accessibilityElement(children: .ignore)
@@ -208,25 +163,23 @@ struct EmptyPracticeCard: View {
     var onAction: (() -> Void)? = nil
 
     var body: some View {
-        ZenCard(backgroundColor: ZenTheme.cardTinted) {
-            VStack(spacing: 12) {
-                ZennyMascotView(mood: .idle, size: 78)
-                Text(title)
-                    .font(ZenTheme.font(.headline, weight: .bold))
-                    .foregroundStyle(ZenTheme.inkPrimary)
-                    .multilineTextAlignment(.center)
-                Text(message)
-                    .font(ZenTheme.font(.subheadline, weight: .medium))
-                    .foregroundStyle(ZenTheme.inkSecondary)
-                    .multilineTextAlignment(.center)
-                if let buttonTitle, let onAction {
-                    ZenPrimaryButton(title: buttonTitle, systemImage: "moon.stars.fill") {
-                        onAction()
-                    }
-                    .padding(.top, 4)
+        VStack(spacing: 14) {
+            ZennySays(greets: true) {
+                VStack(alignment: .leading, spacing: 5) {
+                    Text(title)
+                        .font(ZenTheme.font(.headline, weight: .bold))
+                        .foregroundStyle(ZenTheme.inkPrimary)
+                    Text(message)
+                        .font(ZenTheme.font(.subheadline, weight: .medium))
+                        .foregroundStyle(ZenTheme.inkSecondary)
+                }
+                .fixedSize(horizontal: false, vertical: true)
+            }
+            if let buttonTitle, let onAction {
+                ZenPrimaryButton(title: buttonTitle, systemImage: "moon.stars.fill") {
+                    onAction()
                 }
             }
-            .frame(maxWidth: .infinity)
         }
     }
 }

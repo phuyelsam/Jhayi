@@ -15,7 +15,7 @@ struct SessionCompletionOutcome: Equatable, Sendable {
     let lineage: JhanaLineage
     let factorTags: [JhanaFactorTag]
     let clarityQuality: ClarityQuality
-    let stageReadiness: StageReadinessReport
+    let stagePractice: StagePracticeSummary
     let emergenceOffsetSeconds: Int?
     let persistenceWarning: String?
 }
@@ -127,14 +127,6 @@ enum ZenGameEngine {
             )
         ]
         intentions.forEach { context.insert($0) }
-    }
-
-    static func readinessReport(
-        for stage: JhanaStage,
-        sessions: [SessionRecord],
-        timeZone: TimeZone = .autoupdatingCurrent
-    ) -> StageReadinessReport {
-        ReadinessEngine.evaluate(stage: stage, records: sessions, timeZone: timeZone)
     }
 
     /// Records a Breath Lab session honestly — credit only if at least 1 complete round finished (§1.4).
@@ -296,7 +288,7 @@ enum ZenGameEngine {
 
         let allSessions = (try? context.fetch(FetchDescriptor<SessionRecord>())) ?? []
         let stats = PracticeStatsCalculator.compute(from: allSessions, now: now, timeZone: timeZone)
-        let report = readinessReport(for: stage, sessions: allSessions, timeZone: timeZone)
+        let practice = StagePracticeEngine.summarize(stage: stage, records: allSessions)
 
         return SessionCompletionOutcome(
             actualSeconds: clampedActive,
@@ -311,7 +303,7 @@ enum ZenGameEngine {
             lineage: lineage,
             factorTags: factorTags,
             clarityQuality: clarityQuality,
-            stageReadiness: report,
+            stagePractice: practice,
             emergenceOffsetSeconds: emergenceOffsetSeconds,
             persistenceWarning: warning
         )

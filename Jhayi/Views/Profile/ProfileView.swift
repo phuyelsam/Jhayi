@@ -167,53 +167,45 @@ struct ProfileView: View {
                                 Spacer()
                                 Button("Dismiss") { self.statusBanner = nil }
                                     .font(ZenTheme.font(.caption, weight: .bold))
-                                    .foregroundStyle(ZenTheme.primaryAction)
+                                    .foregroundStyle(ZenTheme.actionInk)
                             }
                         }
                     }
 
                     // Practitioner Header Card (with Edit Name!)
-                    ZenCard {
-                        if dynamicTypeSize >= .xxLarge {
-                            VStack(alignment: .leading, spacing: 10) {
-                                ZennyMascotView(mood: .idle, size: 60)
-                                practitionerHeaderBody
-                            }
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                        } else {
-                            HStack(alignment: .center, spacing: 14) {
-                                ZennyMascotView(mood: .idle, size: 70)
-                                practitionerHeaderBody
-                            }
-                        }
+                    ZennySays(greets: true) {
+                        practitionerHeaderBody
                     }
 
                     // Honest Computed Stats & Weekly Chart (hidden in Quiet Mode)
                     if !profile.quietModeEnabled {
                         if dynamicTypeSize >= .xxLarge {
                             VStack(spacing: 12) {
-                                statCard(icon: "calendar.badge.checkmark", tint: ZenTheme.primaryAction, value: "\(stats.daysPracticedLast7) of 7", label: "Last 7 Days")
-                                statCard(icon: "clock.fill", tint: ZenTheme.tranquilBlue, value: DurationFormatter.honestShort(seconds: stats.totalSeconds), label: "Time on Cushion")
-                                statCard(icon: "mic.fill", tint: ZenTheme.lineageGreen, value: "\(stats.totalHindrancesNoted)", label: "Hindrances Eased")
-                                statCard(icon: "calendar", tint: ZenTheme.lineageViolet, value: "\(stats.daysPracticedLast30) of 30", label: "Last 30 Days")
+                                ZenStatTile(value: "\(stats.daysPracticedLast7) of 7", label: "Last 7 Days", systemImage: "calendar.badge.checkmark", color: ZenTheme.primaryAction)
+                                ZenStatTile(value: DurationFormatter.honestShort(seconds: stats.totalSeconds), label: "Time on Cushion", systemImage: "clock.fill", color: ZenTheme.tranquilBlue)
+                                ZenStatTile(value: "\(stats.totalHindrancesNoted)", label: "Hindrances Eased", systemImage: "mic.fill", color: ZenTone.stage(5).fill)
+                                ZenStatTile(value: "\(stats.daysPracticedLast30) of 30", label: "Last 30 Days", systemImage: "calendar", color: ZenTone.stage(6).fill)
                             }
                         } else if isWideLayout {
                             HStack(spacing: 14) {
-                                statCard(icon: "calendar.badge.checkmark", tint: ZenTheme.primaryAction, value: "\(stats.daysPracticedLast7) of 7", label: "Last 7 Days")
-                                statCard(icon: "clock.fill", tint: ZenTheme.tranquilBlue, value: DurationFormatter.honestShort(seconds: stats.totalSeconds), label: "Time on Cushion")
-                                statCard(icon: "mic.fill", tint: ZenTheme.lineageGreen, value: "\(stats.totalHindrancesNoted)", label: "Hindrances Eased")
-                                statCard(icon: "calendar", tint: ZenTheme.lineageViolet, value: "\(stats.daysPracticedLast30) of 30", label: "Last 30 Days")
+                                ZenStatTile(value: "\(stats.daysPracticedLast7) of 7", label: "Last 7 Days", systemImage: "calendar.badge.checkmark", color: ZenTheme.primaryAction)
+                                ZenStatTile(value: DurationFormatter.honestShort(seconds: stats.totalSeconds), label: "Time on Cushion", systemImage: "clock.fill", color: ZenTheme.tranquilBlue)
+                                ZenStatTile(value: "\(stats.totalHindrancesNoted)", label: "Hindrances Eased", systemImage: "mic.fill", color: ZenTone.stage(5).fill)
+                                ZenStatTile(value: "\(stats.daysPracticedLast30) of 30", label: "Last 30 Days", systemImage: "calendar", color: ZenTone.stage(6).fill)
                             }
+                            .fixedSize(horizontal: false, vertical: true)
                         } else {
                             VStack(spacing: 12) {
                                 HStack(spacing: 12) {
-                                    statCard(icon: "calendar.badge.checkmark", tint: ZenTheme.primaryAction, value: "\(stats.daysPracticedLast7) of 7", label: "Last 7 Days")
-                                    statCard(icon: "clock.fill", tint: ZenTheme.tranquilBlue, value: DurationFormatter.honestShort(seconds: stats.totalSeconds), label: "Time on Cushion")
+                                    ZenStatTile(value: "\(stats.daysPracticedLast7) of 7", label: "Last 7 Days", systemImage: "calendar.badge.checkmark", color: ZenTheme.primaryAction)
+                                    ZenStatTile(value: DurationFormatter.honestShort(seconds: stats.totalSeconds), label: "Time on Cushion", systemImage: "clock.fill", color: ZenTheme.tranquilBlue)
                                 }
+                                .fixedSize(horizontal: false, vertical: true)
                                 HStack(spacing: 12) {
-                                    statCard(icon: "mic.fill", tint: ZenTheme.lineageGreen, value: "\(stats.totalHindrancesNoted)", label: "Hindrances Eased")
-                                    statCard(icon: "calendar", tint: ZenTheme.lineageViolet, value: "\(stats.daysPracticedLast30) of 30", label: "Last 30 Days")
+                                    ZenStatTile(value: "\(stats.totalHindrancesNoted)", label: "Hindrances Eased", systemImage: "mic.fill", color: ZenTone.stage(5).fill)
+                                    ZenStatTile(value: "\(stats.daysPracticedLast30) of 30", label: "Last 30 Days", systemImage: "calendar", color: ZenTone.stage(6).fill)
                                 }
+                                .fixedSize(horizontal: false, vertical: true)
                             }
                         }
 
@@ -309,18 +301,25 @@ struct ProfileView: View {
                                         .foregroundStyle(ZenTheme.inkMuted)
                                 }
 
-                                Chart(stats.last7DaysChart) { point in
-                                    BarMark(
-                                        x: .value("Day", point.label),
-                                        y: .value("Minutes", point.minutes)
-                                    )
-                                    .foregroundStyle(ZenTheme.primaryAction)
-                                    .cornerRadius(6)
+                                if stats.last7DaysChart.allSatisfy({ $0.minutes == 0 }) {
+                                    Text("Your sits from the last seven days will grow here.")
+                                        .font(ZenTheme.font(.subheadline, weight: .medium))
+                                        .foregroundStyle(ZenTheme.inkSecondary)
+                                        .frame(maxWidth: .infinity, alignment: .leading)
+                                } else {
+                                    Chart(stats.last7DaysChart) { point in
+                                        BarMark(
+                                            x: .value("Day", point.label),
+                                            y: .value("Minutes", point.minutes)
+                                        )
+                                        .foregroundStyle(ZenTheme.actionInk)
+                                        .cornerRadius(6)
+                                    }
+                                    .frame(height: 148)
+                                    .chartYAxis { AxisMarks(position: .leading) }
+                                    .accessibilityElement(children: .ignore)
+                                    .accessibilityLabel(weeklyChartAccessibilitySummary)
                                 }
-                                .frame(height: 148)
-                                .chartYAxis { AxisMarks(position: .leading) }
-                                .accessibilityElement(children: .ignore)
-                                .accessibilityLabel(weeklyChartAccessibilitySummary)
                             }
                         }
     }
@@ -344,14 +343,17 @@ struct ProfileView: View {
                                             factorTile(observedTags[0])
                                             factorTile(observedTags[1])
                                         }
+                                        .fixedSize(horizontal: false, vertical: true)
                                         HStack(spacing: 10) {
                                             factorTile(observedTags[2])
                                             factorTile(observedTags[3])
                                         }
+                                        .fixedSize(horizontal: false, vertical: true)
                                         HStack(spacing: 10) {
                                             factorTile(observedTags[4])
                                             factorTile(observedTags[5])
                                         }
+                                        .fixedSize(horizontal: false, vertical: true)
                                     }
                                 } else {
                                     VStack(spacing: 10) {
@@ -360,11 +362,13 @@ struct ProfileView: View {
                                             factorTile(observedTags[1])
                                             factorTile(observedTags[2])
                                         }
+                                        .fixedSize(horizontal: false, vertical: true)
                                         HStack(spacing: 10) {
                                             factorTile(observedTags[3])
                                             factorTile(observedTags[4])
                                             factorTile(observedTags[5])
                                         }
+                                        .fixedSize(horizontal: false, vertical: true)
                                     }
                                 }
                             }
@@ -376,12 +380,7 @@ struct ProfileView: View {
                     ZenCard(backgroundColor: ZenTheme.cardTinted) {
                         VStack(alignment: .leading, spacing: 12) {
                             HStack(spacing: 12) {
-                                Image(systemName: "waveform.badge.mic")
-                                    .font(ZenTheme.font(.title3, weight: .bold))
-                                    .foregroundStyle(ZenTheme.primaryAction)
-                                    .frame(width: 42, height: 42)
-                                    .background(Circle().fill(ZenTheme.primaryAction.opacity(0.14)))
-                                    .accessibilityHidden(true)
+                                ZenIconBadge(systemImage: "waveform.badge.mic", side: 46)
 
                                 VStack(alignment: .leading, spacing: 2) {
                                     Text(soundscapeEngine.narrationEngine.engineDisplayName)
@@ -406,52 +405,36 @@ struct ProfileView: View {
                                             HStack(spacing: 5) {
                                                 Image(systemName: guide.icon)
                                                     .font(ZenTheme.font(.caption, weight: .bold))
-                                                    .foregroundStyle(chosen ? .white : ZenTheme.primaryAction)
+                                                    .foregroundStyle(ZenTheme.actionInk)
                                                     .accessibilityHidden(true)
                                                 Text(guide.shortName)
                                                     .font(ZenTheme.font(.subheadline, weight: .bold))
-                                                    .foregroundStyle(chosen ? .white : ZenTheme.inkPrimary)
+                                                    .foregroundStyle(chosen ? ZenTheme.actionInk : ZenTheme.inkPrimary)
                                                 Spacer()
                                             }
                                             Text(guide.subtitle)
                                                 .font(ZenTheme.font(.caption2, weight: .semibold))
-                                                .foregroundStyle(chosen ? .white.opacity(0.92) : ZenTheme.inkSecondary)
+                                                .foregroundStyle(ZenTheme.inkSecondary)
                                         }
                                         .padding(11)
                                         .frame(maxWidth: .infinity, alignment: .leading)
-                                        .background(
-                                            RoundedRectangle(cornerRadius: 13)
-                                                .fill(chosen ? ZenTheme.primaryAction : ZenTheme.cardBg)
-                                                .overlay(RoundedRectangle(cornerRadius: 13).stroke(chosen ? ZenTheme.primaryBevel : ZenTheme.cardBorder, lineWidth: 1.25))
-                                        )
                                     }
-                                    .buttonStyle(.plain)
+                                    .buttonStyle(.zenTile(isSelected: chosen))
                                     .accessibilityAddTraits(chosen ? .isSelected : [])
                                 }
                             }
 
-                            if isWideLayout {
-                                LazyVGrid(
-                                    columns: [
-                                        GridItem(.flexible(), spacing: 8),
-                                        GridItem(.flexible(), spacing: 8)
-                                    ],
-                                    spacing: 8
-                                ) {
-                                    sampleVoiceButton(title: "Active Lineage", cueID: profile.selectedLineage.introVoiceCueID, fullWidth: true)
-                                    sampleVoiceButton(title: "TWIM 6Rs", cueID: "twim_6rs_antidote", fullWidth: true)
-                                    sampleVoiceButton(title: "Nimitta Cue", cueID: "state_nimitta_stabilize", fullWidth: true)
-                                    sampleVoiceButton(title: "Clarity Check", cueID: "state_dullness_clarity", fullWidth: true)
-                                }
-                            } else {
-                                ScrollView(.horizontal, showsIndicators: false) {
-                                    HStack(spacing: 8) {
-                                        sampleVoiceButton(title: "Active Lineage", cueID: profile.selectedLineage.introVoiceCueID)
-                                        sampleVoiceButton(title: "TWIM 6Rs", cueID: "twim_6rs_antidote")
-                                        sampleVoiceButton(title: "Nimitta Cue", cueID: "state_nimitta_stabilize")
-                                        sampleVoiceButton(title: "Clarity Check", cueID: "state_dullness_clarity")
-                                    }
-                                }
+                            LazyVGrid(
+                                columns: Array(
+                                    repeating: GridItem(.flexible(), spacing: 10),
+                                    count: dynamicTypeSize >= .xxLarge ? 1 : 2
+                                ),
+                                spacing: 8
+                            ) {
+                                sampleVoiceButton(title: "Active Lineage", cueID: profile.selectedLineage.introVoiceCueID)
+                                sampleVoiceButton(title: "TWIM 6Rs", cueID: "twim_6rs_antidote")
+                                sampleVoiceButton(title: "Nimitta Cue", cueID: "state_nimitta_stabilize")
+                                sampleVoiceButton(title: "Clarity Check", cueID: "state_dullness_clarity")
                             }
                         }
                     }
@@ -461,14 +444,12 @@ struct ProfileView: View {
                     // Practice, Audio & Privacy Settings
                     ZenCard {
                         VStack(alignment: .leading, spacing: 14) {
-                            Text("PRACTICE, SENSORY & APPLE HEALTH")
-                                .font(ZenTheme.font(.caption2, weight: .bold))
-                                .foregroundStyle(ZenTheme.inkSecondary)
-                                .accessibilityAddTraits(.isHeader)
+                            ZenSectionTitle("Practice settings")
 
                             Toggle(isOn: $profile.quietModeEnabled) {
                                 VStack(alignment: .leading, spacing: 2) {
                                     Label("Quiet Mode", systemImage: "eye.slash.fill")
+                                        .labelStyle(.zenBadge(ZenTone.stage(6).fill))
                                         .font(ZenTheme.font(.subheadline, weight: .bold))
                                     Text("Hide counts, metrics, and progress bars for a purely contemplative view.")
                                         .font(ZenTheme.font(.caption, weight: .medium))
@@ -483,6 +464,7 @@ struct ProfileView: View {
                             Toggle(isOn: $profile.nightBlackoutEnabled) {
                                 VStack(alignment: .leading, spacing: 2) {
                                     Label("True-Black Night Screen", systemImage: "moon.fill")
+                                        .labelStyle(.zenBadge(ZenTheme.tranquilBlue))
                                         .font(ZenTheme.font(.subheadline, weight: .bold))
                                     Text("Fade active sit screen to pure black after 10 seconds to save OLED battery.")
                                         .font(ZenTheme.font(.caption, weight: .medium))
@@ -497,6 +479,7 @@ struct ProfileView: View {
                             Toggle(isOn: $profile.voiceListeningEnabledByDefault) {
                                 VStack(alignment: .leading, spacing: 2) {
                                     Label("On-Device Voice Mic by Default", systemImage: "mic.fill")
+                                        .labelStyle(.zenBadge(ZenTheme.primaryAction))
                                         .font(ZenTheme.font(.subheadline, weight: .bold))
                                     Text(voiceListener.permissionStatusText)
                                         .font(ZenTheme.font(.caption, weight: .medium))
@@ -512,6 +495,7 @@ struct ProfileView: View {
                             Toggle(isOn: $profile.mixWithOtherAudio) {
                                 VStack(alignment: .leading, spacing: 2) {
                                     Label("Mix With Other Audio Apps", systemImage: "music.note")
+                                        .labelStyle(.zenBadge(ZenTone.stage(2).fill))
                                         .font(ZenTheme.font(.subheadline, weight: .bold))
                                     Text("Off by default so AirPods presses and Lock Screen controls work during sits.")
                                         .font(ZenTheme.font(.caption, weight: .medium))
@@ -540,6 +524,7 @@ struct ProfileView: View {
                             )) {
                                 VStack(alignment: .leading, spacing: 2) {
                                     Label("Apple Health Mindful Minutes", systemImage: "heart.fill")
+                                        .labelStyle(.zenBadge(ZenTheme.alertAccent))
                                         .font(ZenTheme.font(.subheadline, weight: .bold))
                                     Text(healthKitManager.lastStatusMessage)
                                         .font(ZenTheme.font(.caption, weight: .medium))
@@ -553,12 +538,16 @@ struct ProfileView: View {
 
                             Toggle(isOn: $profile.hapticsEnabled) {
                                 Label("Tactile Breath Haptics", systemImage: "iphone.radiowaves.left.and.right")
+                                    .labelStyle(.zenBadge(ZenTone.stage(5).fill))
                                     .font(ZenTheme.font(.subheadline, weight: .bold))
                             }
                             .tint(ZenTheme.primaryAction)
 
+                            Divider()
+
                             Toggle(isOn: $profile.voiceGuidanceEnabled) {
                                 Label("Spoken Meditation Guidance", systemImage: "waveform.circle.fill")
+                                    .labelStyle(.zenBadge(ZenTone.stage(3).fill))
                                     .font(ZenTheme.font(.subheadline, weight: .bold))
                             }
                             .tint(ZenTheme.primaryAction)
@@ -574,8 +563,9 @@ struct ProfileView: View {
                                 }
                             } label: {
                                 Label("Check System End Bell Permission", systemImage: "bell.badge.fill")
+                                    .labelStyle(.zenBadge(ZenTheme.primaryAction))
                                     .font(ZenTheme.font(.subheadline, weight: .bold))
-                                    .foregroundStyle(ZenTheme.primaryAction)
+                                    .foregroundStyle(ZenTheme.actionInk)
                                     .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
                                     .contentShape(Rectangle())
                             }
@@ -588,10 +578,7 @@ struct ProfileView: View {
                     // Data Control, Privacy Policy, Glossary & About (§1.8 & §12)
                     ZenCard {
                         VStack(alignment: .leading, spacing: 12) {
-                            Text("DATA, PRIVACY & ABOUT")
-                                .font(ZenTheme.font(.caption2, weight: .bold))
-                                .foregroundStyle(ZenTheme.inkSecondary)
-                                .accessibilityAddTraits(.isHeader)
+                            ZenSectionTitle("Your data and about")
 
                             HStack(spacing: 10) {
                                 ShareLink(
@@ -602,10 +589,9 @@ struct ProfileView: View {
                                     Label("Export JSON", systemImage: "doc.text")
                                         .font(ZenTheme.font(.footnote, weight: .bold))
                                         .foregroundStyle(ZenTheme.inkPrimary)
-                                        .frame(maxWidth: .infinity, minHeight: 44)
-                                        .background(RoundedRectangle(cornerRadius: 12).fill(ZenTheme.subtleSurface))
+                                        .frame(maxWidth: .infinity, minHeight: 46)
                                 }
-                                .buttonStyle(.plain)
+                                .buttonStyle(.zenSecondary)
 
                                 ShareLink(
                                     item: PracticeCSVFile(doc: PracticeExportDocument(sessions: sessions)),
@@ -615,10 +601,9 @@ struct ProfileView: View {
                                     Label("Export CSV", systemImage: "tablecells")
                                         .font(ZenTheme.font(.footnote, weight: .bold))
                                         .foregroundStyle(ZenTheme.inkPrimary)
-                                        .frame(maxWidth: .infinity, minHeight: 44)
-                                        .background(RoundedRectangle(cornerRadius: 12).fill(ZenTheme.subtleSurface))
+                                        .frame(maxWidth: .infinity, minHeight: 46)
                                 }
-                                .buttonStyle(.plain)
+                                .buttonStyle(.zenSecondary)
                             }
 
                             Divider()
@@ -643,7 +628,7 @@ struct ProfileView: View {
                             } label: {
                                 Label("Delete All Practice Data", systemImage: "trash.fill")
                                     .font(ZenTheme.font(.subheadline, weight: .bold))
-                                    .foregroundStyle(ZenTheme.alertAccent)
+                                    .foregroundStyle(ZenTheme.alertInk)
                                     .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
                                     .contentShape(Rectangle())
                             }
@@ -669,7 +654,7 @@ struct ProfileView: View {
         .buttonStyle(.plain)
     }
 
-    private func sampleVoiceButton(title: String, cueID: String, fullWidth: Bool = false) -> some View {
+    private func sampleVoiceButton(title: String, cueID: String) -> some View {
         Button {
             soundscapeEngine.previewGuidedCue(
                 ContentManifest.shared.cue(for: cueID, fallbackText: title),
@@ -681,11 +666,9 @@ struct ProfileView: View {
                 .font(ZenTheme.font(.caption, weight: .bold))
                 .foregroundStyle(.white)
                 .padding(.horizontal, 14)
-                .frame(maxWidth: fullWidth ? .infinity : nil, minHeight: 44)
-                .background(Capsule().fill(ZenTheme.primaryAction).padding(.vertical, 4))
-                .contentShape(Rectangle())
+                .frame(maxWidth: .infinity, minHeight: 44)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(ZenChunkyButtonStyle(radius: 14, depth: 4))
     }
 
     private var editNameButton: some View {
@@ -722,7 +705,7 @@ struct ProfileView: View {
     private var practitionerHeaderSublines: some View {
         Text("\(profile.selectedLineage.displayName) · Stage \(profile.activeStageNumber)")
             .font(ZenTheme.font(.caption, weight: .bold))
-            .foregroundStyle(ZenTheme.named(profile.selectedLineage.accentColorName))
+            .foregroundStyle(ZenTheme.ink(profile.selectedLineage.accentColorName))
             .fixedSize(horizontal: false, vertical: true)
 
         if !profile.quietModeEnabled {
@@ -742,7 +725,7 @@ struct ProfileView: View {
         VStack(spacing: 4) {
             Image(systemName: tag.symbolName)
                 .font(ZenTheme.font(.body, weight: .bold))
-                .foregroundStyle(ZenTheme.tranquilBlue)
+                .foregroundStyle(ZenTheme.blueInk)
                 .accessibilityHidden(true)
             Text("\(factorCount(tag))")
                 .font(ZenTheme.font(.headline, weight: .bold))
@@ -753,36 +736,10 @@ struct ProfileView: View {
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
         }
-        .frame(maxWidth: .infinity)
         .padding(.vertical, 10)
         .padding(.horizontal, 6)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .background(RoundedRectangle(cornerRadius: 13).fill(ZenTheme.subtleSurface))
-        .accessibilityElement(children: .combine)
-    }
-
-    private func statCard(icon: String, tint: Color, value: String, label: String) -> some View {
-        ZenCard(padding: 14) {
-            HStack(spacing: 10) {
-                Image(systemName: icon)
-                    .font(ZenTheme.font(.title3, weight: .bold))
-                    .foregroundStyle(tint)
-                    .frame(width: 34, height: 34)
-                    .background(Circle().fill(tint.opacity(0.14)))
-                    .accessibilityHidden(true)
-
-                VStack(alignment: .leading, spacing: 1) {
-                    Text(value)
-                        .font(ZenTheme.font(.subheadline, weight: .bold))
-                        .foregroundStyle(ZenTheme.inkPrimary)
-                        .fixedSize(horizontal: false, vertical: true)
-                    Text(label)
-                        .font(ZenTheme.font(.caption, weight: .semibold))
-                        .foregroundStyle(ZenTheme.inkSecondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                Spacer(minLength: 0)
-            }
-        }
         .accessibilityElement(children: .combine)
     }
 }
