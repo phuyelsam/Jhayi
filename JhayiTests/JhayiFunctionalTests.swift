@@ -143,9 +143,7 @@ final class JhayiFunctionalTests: XCTestCase {
     func testAllRequiredArtworkAssetsLoadCleanly() {
         let requiredImages = [
             "ZennyCelebrating", "ZennyIdle", "ZennySleepy",
-            "ZennyMedCloud",
-            "ZennyRigHead", "ZennyRigNose", "ZennyRigSprout", "ZennyRigBody",
-            "ZennyRigTorso", "ZennyRigMedBody", "ZennyRigMedTorso",
+            "ZennyMedCloud", "ZennyMedBody", "ZennyMedSprout",
             "BiomeMeadow", "BiomeBamboo", "BiomeTwilight",
             "BiomeSpringLake", "BiomeLotusPond", "BiomeRadiantSky"
         ]
@@ -715,29 +713,44 @@ final class JhayiFunctionalTests: XCTestCase {
         XCTAssertEqual(breathingOut.last?.lungs ?? 1, 0, accuracy: 0.01)
     }
 
-    func testZennyBlinksWhileAwakeAndKeepsEyesClosedWhileMeditating() {
+    func testZennyBlinksLikeSomeoneAwakeAndKeepsEyesClosedWhileMeditating() {
         let awake = play(ZennyMotion(seed: 3), seconds: 60, input: ZennyInput(mood: .idle))
-        XCTAssertEqual(awake.first?.eyeOpen ?? 0, 1, accuracy: 0.01)
-        XCTAssertTrue(awake.contains { $0.eyeOpen < 0.3 }, "He should blink within a minute")
-        XCTAssertGreaterThan(awake.filter { $0.eyeOpen > 0.9 }.count, awake.count * 8 / 10)
+        XCTAssertEqual(awake.first?.eyeClosure ?? 1, 0, accuracy: 0.01)
+        let blinks = zip(awake, awake.dropFirst()).filter { $0.blink == 0 && $1.blink > 0 }.count
+        XCTAssertTrue((8...35).contains(blinks), "Blinked \(blinks) times in a minute")
 
         let sitting = play(ZennyMotion(seed: 3), seconds: 60, input: ZennyInput(mood: .meditating))
-        XCTAssertTrue(sitting.allSatisfy { $0.eyeOpen < 0.05 })
+        XCTAssertTrue(sitting.allSatisfy { $0.eyeClosure > 0.95 })
     }
 
-    func testZennyLooksTowardAFingerAndStaysWithinArtworkLimits() {
+    func testZennyKeepsHimselfBusyWithoutLeavingHisArtwork() {
+        let alone = play(ZennyMotion(seed: 11), seconds: 180, input: ZennyInput(mood: .idle))
+        XCTAssertTrue(alone.contains { $0[.rightHeight] < 320 }, "He should raise a hand within three minutes")
+        for channel in ZennyChannel.allCases {
+            XCTAssertTrue(alone.allSatisfy { $0[channel].isFinite }, "\(channel) went wrong")
+        }
+        XCTAssertTrue(alone.allSatisfy { abs($0[.tilt]) < 26 && abs($0[.squash]) < 0.3 && $0[.leftOut] < 390 && $0[.rightOut] < 390 })
+    }
+
+    func testZennyWatchesAFingerAndGigglesWhenTapped() {
         var input = ZennyInput(mood: .idle)
         input.touch = ZennyPoint(x: 0.6, y: -0.3)
         let motion = ZennyMotion(seed: 11)
-        let looking = play(motion, seconds: 1.5, input: input)
-        XCTAssertGreaterThan(looking.last?.gazeX ?? 0, 0.7)
-        XCTAssertLessThan(looking.last?.gazeY ?? 0, -0.3)
+        let looking = play(motion, seconds: 1, input: input)
+        XCTAssertGreaterThan(looking.last?[.gazeX] ?? 0, 0.7)
+        XCTAssertLessThan(looking.last?[.gazeY] ?? 0, -0.3)
 
         motion.tap()
-        motion.bow()
-        let after = play(motion, from: 1.5, seconds: 90, input: ZennyInput(mood: .idle))
-        XCTAssertTrue(after.allSatisfy { abs($0.headTilt) < 14 && abs($0.headX) < 26 && $0.headY > -24 && $0.headY < 44 })
-        XCTAssertTrue(after.allSatisfy { abs($0.sproutAngle) <= 26 })
+        let giggling = play(motion, from: 1, seconds: 1, input: ZennyInput(mood: .idle))
+        XCTAssertTrue(giggling.contains { $0[.joy] > 0.8 && $0[.mouthOpen] > 0.4 })
+    }
+
+    func testZennyGesturesAreInOrderAndEndInTime() {
+        for gesture in ZennyGesture.idle + [.cheer, .giggle, .bow, .startle] {
+            let times = gesture.keys.map(\.time)
+            XCTAssertEqual(times, times.sorted())
+            XCTAssertLessThan(times.last ?? 0, gesture.length)
+        }
     }
 
     // MARK: - 7. Pranayama Catalog Accuracy, Safety & Honest Credit

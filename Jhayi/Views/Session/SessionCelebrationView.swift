@@ -26,8 +26,7 @@ struct SessionCelebrationView: View {
                         ZennyMascotView(
                             mood: outcome.clarityQuality.suggestsSubtleDullness ? .idle : .celebrating,
                             size: 112,
-                            isInteractive: true,
-                            bowsOnAppear: true
+                            isInteractive: true
                         )
 
                         Text(outcome.isShortSit ? "Short Sit Logged" : "Sit Logged")
