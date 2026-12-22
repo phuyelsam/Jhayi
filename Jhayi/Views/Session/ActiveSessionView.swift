@@ -421,7 +421,6 @@ struct ActiveSessionFlowView: View {
                         .multilineTextAlignment(.center)
                         .fixedSize(horizontal: false, vertical: true)
                         .padding(.horizontal, 24)
-                        .lineLimit(3)
 
                     // Vasī Lab & Grounding Quick Strip
                     HStack(spacing: 10) {

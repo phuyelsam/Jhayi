@@ -17,9 +17,7 @@ struct SessionCelebrationView: View {
     }
 
     var body: some View {
-        ZStack {
-            ZenTheme.parchmentBg.ignoresSafeArea()
-
+        VStack(spacing: 0) {
             ScrollView(showsIndicators: false) {
                 VStack(spacing: 16) {
                     VStack(spacing: 10) {
@@ -34,7 +32,7 @@ struct SessionCelebrationView: View {
                             .foregroundStyle(ZenTheme.actionInk)
                             .accessibilityAddTraits(.isHeader)
 
-                        Text("You sat \(DurationFormatter.honestShort(seconds: outcome.actualSeconds)) in \(outcome.stageTitle). Mind felt \(outcome.clarityQuality.displayName.lowercased()).")
+                        Text("You sat \(DurationFormatter.honestShort(seconds: outcome.actualSeconds)) in \(outcome.stageTitle). Clarity: \(outcome.clarityQuality.displayName.lowercased()).")
                             .font(ZenTheme.font(.body, weight: .medium))
                             .foregroundStyle(ZenTheme.inkSecondary)
                             .multilineTextAlignment(.center)
@@ -164,30 +162,23 @@ struct SessionCelebrationView: View {
                             .foregroundStyle(ZenTheme.lineageGreen)
                     }
 
-                    Spacer(minLength: 84)
+                    Spacer(minLength: 12)
                 }
                 .padding(.horizontal, 20)
                 .duoReadableContainer()
             }
 
-            VStack {
-                Spacer()
+            VStack(spacing: 6) {
+                Divider().overlay(ZenTheme.cardBorder)
                 ZenPrimaryButton(title: "Return to Jhayi") {
                     onContinue()
                 }
                 .padding(.horizontal, 20)
-                .padding(.top, 10)
+                .padding(.top, 8)
                 .padding(.bottom, 16)
                 .duoReadableContainer()
-                .background(
-                    LinearGradient(
-                        colors: [ZenTheme.parchmentBg.opacity(0), ZenTheme.parchmentBg],
-                        startPoint: .top,
-                        endPoint: .bottom
-                    )
-                    .ignoresSafeArea()
-                )
             }
         }
+        .background(ZenTheme.parchmentBg.ignoresSafeArea())
     }
 }

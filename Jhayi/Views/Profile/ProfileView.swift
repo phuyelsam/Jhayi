@@ -301,18 +301,25 @@ struct ProfileView: View {
                                         .foregroundStyle(ZenTheme.inkMuted)
                                 }
 
-                                Chart(stats.last7DaysChart) { point in
-                                    BarMark(
-                                        x: .value("Day", point.label),
-                                        y: .value("Minutes", point.minutes)
-                                    )
-                                    .foregroundStyle(ZenTheme.actionInk)
-                                    .cornerRadius(6)
+                                if stats.last7DaysChart.allSatisfy({ $0.minutes == 0 }) {
+                                    Text("Your sits from the last seven days will grow here.")
+                                        .font(ZenTheme.font(.subheadline, weight: .medium))
+                                        .foregroundStyle(ZenTheme.inkSecondary)
+                                        .frame(maxWidth: .infinity, alignment: .leading)
+                                } else {
+                                    Chart(stats.last7DaysChart) { point in
+                                        BarMark(
+                                            x: .value("Day", point.label),
+                                            y: .value("Minutes", point.minutes)
+                                        )
+                                        .foregroundStyle(ZenTheme.actionInk)
+                                        .cornerRadius(6)
+                                    }
+                                    .frame(height: 148)
+                                    .chartYAxis { AxisMarks(position: .leading) }
+                                    .accessibilityElement(children: .ignore)
+                                    .accessibilityLabel(weeklyChartAccessibilitySummary)
                                 }
-                                .frame(height: 148)
-                                .chartYAxis { AxisMarks(position: .leading) }
-                                .accessibilityElement(children: .ignore)
-                                .accessibilityLabel(weeklyChartAccessibilitySummary)
                             }
                         }
     }
@@ -412,28 +419,17 @@ struct ProfileView: View {
                                 }
                             }
 
-                            if isWideLayout {
-                                LazyVGrid(
-                                    columns: [
-                                        GridItem(.flexible(), spacing: 8),
-                                        GridItem(.flexible(), spacing: 8)
-                                    ],
-                                    spacing: 8
-                                ) {
-                                    sampleVoiceButton(title: "Active Lineage", cueID: profile.selectedLineage.introVoiceCueID, fullWidth: true)
-                                    sampleVoiceButton(title: "TWIM 6Rs", cueID: "twim_6rs_antidote", fullWidth: true)
-                                    sampleVoiceButton(title: "Nimitta Cue", cueID: "state_nimitta_stabilize", fullWidth: true)
-                                    sampleVoiceButton(title: "Clarity Check", cueID: "state_dullness_clarity", fullWidth: true)
-                                }
-                            } else {
-                                ScrollView(.horizontal, showsIndicators: false) {
-                                    HStack(spacing: 8) {
-                                        sampleVoiceButton(title: "Active Lineage", cueID: profile.selectedLineage.introVoiceCueID)
-                                        sampleVoiceButton(title: "TWIM 6Rs", cueID: "twim_6rs_antidote")
-                                        sampleVoiceButton(title: "Nimitta Cue", cueID: "state_nimitta_stabilize")
-                                        sampleVoiceButton(title: "Clarity Check", cueID: "state_dullness_clarity")
-                                    }
-                                }
+                            LazyVGrid(
+                                columns: Array(
+                                    repeating: GridItem(.flexible(), spacing: 10),
+                                    count: dynamicTypeSize >= .xxLarge ? 1 : 2
+                                ),
+                                spacing: 8
+                            ) {
+                                sampleVoiceButton(title: "Active Lineage", cueID: profile.selectedLineage.introVoiceCueID)
+                                sampleVoiceButton(title: "TWIM 6Rs", cueID: "twim_6rs_antidote")
+                                sampleVoiceButton(title: "Nimitta Cue", cueID: "state_nimitta_stabilize")
+                                sampleVoiceButton(title: "Clarity Check", cueID: "state_dullness_clarity")
                             }
                         }
                     }
@@ -541,6 +537,8 @@ struct ProfileView: View {
                                     .font(ZenTheme.font(.subheadline, weight: .bold))
                             }
                             .tint(ZenTheme.primaryAction)
+
+                            Divider()
 
                             Toggle(isOn: $profile.voiceGuidanceEnabled) {
                                 Label("Spoken Meditation Guidance", systemImage: "waveform.circle.fill")
@@ -651,7 +649,7 @@ struct ProfileView: View {
         .buttonStyle(.plain)
     }
 
-    private func sampleVoiceButton(title: String, cueID: String, fullWidth: Bool = false) -> some View {
+    private func sampleVoiceButton(title: String, cueID: String) -> some View {
         Button {
             soundscapeEngine.previewGuidedCue(
                 ContentManifest.shared.cue(for: cueID, fallbackText: title),
@@ -663,7 +661,7 @@ struct ProfileView: View {
                 .font(ZenTheme.font(.caption, weight: .bold))
                 .foregroundStyle(.white)
                 .padding(.horizontal, 14)
-                .frame(maxWidth: fullWidth ? .infinity : nil, minHeight: 44)
+                .frame(maxWidth: .infinity, minHeight: 44)
         }
         .buttonStyle(ZenChunkyButtonStyle(radius: 14, depth: 4))
     }

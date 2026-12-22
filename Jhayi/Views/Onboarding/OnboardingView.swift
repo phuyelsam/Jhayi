@@ -252,8 +252,12 @@ struct OnboardingView: View {
         VStack(alignment: .leading, spacing: 14) {
             zennyIntroduces(
                 title: "Practice safely",
-                detail: "Concentration practice is generally gentle, yet research shows meditation can occasionally bring intense energy, anxiety, or disorientation. These optional questions stay strictly on this device and tailor gentle suggestions."
+                detail: "Three optional questions, so I can suggest what suits you. Your answers stay on this device."
             )
+
+            Text("Concentration practice is generally gentle, yet research shows meditation can occasionally bring intense energy, anxiety, or disorientation.")
+                .font(ZenTheme.font(.subheadline, weight: .medium))
+                .foregroundStyle(ZenTheme.inkSecondary)
 
             ZenCard {
                 VStack(alignment: .leading, spacing: 12) {

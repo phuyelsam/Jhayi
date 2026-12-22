@@ -82,6 +82,8 @@ private struct PathTrail: View {
     let onOpenGuide: () -> Void
     let onSit: () -> Void
 
+    @Environment(\.colorScheme) private var colorScheme
+
     private static let slot: CGFloat = 96
     private static let sway: CGFloat = 68
     private static let width: CGFloat = 330
@@ -157,7 +159,9 @@ private struct PathTrail: View {
         Image(spec.biomeAssetName)
             .resizable()
             .scaledToFill()
-            .frame(width: 108, height: 108)
+            // The middle of each picture is open ground. The trees, pools and flowers are at the sides.
+            .frame(width: 108, height: 108, alignment: spec.stage.rawValue <= 3 ? .leading : .trailing)
+            .overlay(Color.black.opacity(colorScheme == .dark ? 0.3 : 0))
             .clipShape(Circle())
             .overlay(Circle().strokeBorder(ZenTheme.cardBg, lineWidth: 5))
             .background(Circle().fill(tone.lip).offset(y: 5))

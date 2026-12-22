@@ -97,6 +97,10 @@ struct JhayiApp: App {
     init() {
         self.bootstrap = PersistentStoreBootstrap.makeContainer()
         ZenMetricsManager.shared.start()
+        if let ink = UIColor(named: "ZenInkPrimary") {
+            UINavigationBar.appearance().largeTitleTextAttributes = [.foregroundColor: ink]
+            UINavigationBar.appearance().titleTextAttributes = [.foregroundColor: ink]
+        }
         #if DEBUG
         if let container = bootstrap.container {
             let ctx = ModelContext(container)

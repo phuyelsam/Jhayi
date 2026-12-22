@@ -49,6 +49,9 @@ struct UnitGuidebookView: View {
                                 }
                             }
                         }
+                        // Scrolls right to the edges of the banner.
+                        .contentMargins(.horizontal, 18, for: .scrollContent)
+                        .padding(.horizontal, -18)
                     }
                     .padding(18)
                     .zenRaised(
