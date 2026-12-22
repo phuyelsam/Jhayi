@@ -277,6 +277,10 @@ final class SoundscapeEngine {
         }
     }
 
+    /// Lowers the bells and ambience to sit with the voice. The clips are left at −22.5 LUFS because
+    /// bringing them up to the old −18 needs a limiter, which made them sound robotic. (0.6 ≈ −4.5 dB)
+    private static let voiceMatchGain: Float = 0.6
+
     var ambientVolume: Double = 0.35 {
         didSet { applyAmbientGain() }
     }
@@ -284,7 +288,7 @@ final class SoundscapeEngine {
     var chimeAndVoiceVolume: Double = 0.85 {
         didSet {
             let clamped = Float(max(0, min(1, chimeAndVoiceVolume)))
-            chimeMixer.outputVolume = clamped
+            chimeMixer.outputVolume = clamped * Self.voiceMatchGain
             voiceMixer.outputVolume = clamped
         }
     }
@@ -535,7 +539,7 @@ final class SoundscapeEngine {
 
         applyAmbientGain()
         let voiceVol = Float(max(0, min(1, chimeAndVoiceVolume)))
-        chimeMixer.outputVolume = voiceVol
+        chimeMixer.outputVolume = voiceVol * Self.voiceMatchGain
         voiceMixer.outputVolume = voiceVol
         isGraphConfigured = true
     }
@@ -713,7 +717,7 @@ final class SoundscapeEngine {
     }
 
     private func applyAmbientGain() {
-        let base = Float(max(0, min(1, ambientVolume)))
+        let base = Float(max(0, min(1, ambientVolume))) * Self.voiceMatchGain
         // Duck ambience by ≈ −12 dB (0.25x amplitude) while spoken guidance plays
         ambientMixer.outputVolume = isDuckedForVoice ? (base * 0.25) : base
     }
@@ -928,8 +932,8 @@ final class SoundscapeEngine {
         )
     }
 
-    /// Plays an explicit user-triggered sample preview (Onboarding, Lineage Picker, Profile)
-    /// regardless of whether spoken guidance is muted for silent sits (fixes F8).
+    /// Plays something the user has just asked to hear (a sample in Onboarding, Lineage Picker or Profile, or
+    /// grounding support) regardless of whether spoken guidance is muted for silent sits (fixes F8).
     @discardableResult
     func previewGuidedCue(_ cue: GuidedVoiceCue, guide: MeditationVoiceGuide, volume: Double) -> TimeInterval {
         activeVoiceGuide = guide
@@ -947,23 +951,6 @@ final class SoundscapeEngine {
     func speakHindranceAntidote(_ hindrance: HindranceCategory, lineage: JhanaLineage) -> TimeInterval {
         let cue = hindrance.antidoteCue(for: lineage)
         return speakGuidedCue(cue)
-    }
-
-    @discardableResult
-    func speakDynamicPhrase(_ phrase: String, onFinished: (@MainActor () -> Void)? = nil) -> TimeInterval {
-        guard voiceGuidanceEnabled, chimeAndVoiceVolume > 0.05 else {
-            onFinished?()
-            return 0
-        }
-        let est = narrationEngine.speak(
-            cueID: nil,
-            guide: activeVoiceGuide,
-            fallbackText: phrase,
-            volume: Float(min(1.0, chimeAndVoiceVolume)),
-            onFinished: onFinished
-        )
-        onOutputPlaybackStarted?(est + 0.6)
-        return est
     }
 
     // MARK: - Now Playing & AirPods Headphone Remote Controls (§8.4)

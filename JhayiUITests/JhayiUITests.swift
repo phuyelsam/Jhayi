@@ -59,6 +59,18 @@ final class JhayiUITests: XCTestCase {
         attachScreenshot(app, named: "03_stage1_guidebook")
         app.buttons["Done"].tap()
 
+        // Open the guided first week, start day 1 and leave it
+        let weekBtn = app.buttons["Choose a day"].firstMatch
+        XCTAssertTrue(weekBtn.waitForExistence(timeout: 5))
+        weekBtn.tap()
+        XCTAssertTrue(app.navigationBars["Your First Week"].waitForExistence(timeout: 5))
+        attachScreenshot(app, named: "03b_first_week")
+        app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Day 1, Arriving'")).firstMatch.tap()
+        XCTAssertTrue(app.buttons["End Sit"].waitForExistence(timeout: 6))
+        attachScreenshot(app, named: "03c_first_week_day1")
+        app.buttons["End Sit"].tap()
+        app.buttons["Leave Without Saving"].tap()
+
         // 2. Tab 3: Breath Lab — Verify 7 Practices Including Cyclic Sighing & Resonance Breathing
         waitForTabButton(app, named: "Breath Lab").tap()
         XCTAssertTrue(app.navigationBars["Breath Lab"].waitForExistence(timeout: 5))

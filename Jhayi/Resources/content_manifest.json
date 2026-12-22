@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "loudnessTargetLUFS": -18.0,
+  "loudnessTargetLUFS": -22.5,
   "licenseNote": "Commercial distribution requires audio generated under a paid ElevenLabs commercial plan (or licensed human voice talent). Do not ship Free-tier generated audio.",
   "cues": [
     {
@@ -17,8 +17,8 @@
         "bodhi": "male_hindrance_craving.m4a"
       },
       "durationSec": {
-        "maya": 8.67,
-        "bodhi": 8.12
+        "maya": 10.56,
+        "bodhi": 10.69
       },
       "textSHA256": "090a05403261863a6d5cb0896b833bbd65ae9a612e912e332d3548cb22635287",
       "audioBundled": true,
@@ -39,8 +39,8 @@
         "bodhi": "male_hindrance_aversion.m4a"
       },
       "durationSec": {
-        "maya": 8.2,
-        "bodhi": 8.28
+        "maya": 10.95,
+        "bodhi": 10.75
       },
       "textSHA256": "23f05eb3918ecc57b321c2f06dcc5e1f6905fffa6638b7fc2ba9c972123b783c",
       "audioBundled": true,
@@ -61,8 +61,8 @@
         "bodhi": "male_hindrance_drowsiness.m4a"
       },
       "durationSec": {
-        "maya": 8.36,
-        "bodhi": 8.67
+        "maya": 11.29,
+        "bodhi": 10.96
       },
       "textSHA256": "c6f97e05792264b461fcd052c5f15b828ae741e6fd07a1709fc5e2ddb7bb73d3",
       "audioBundled": true,
@@ -83,8 +83,8 @@
         "bodhi": "male_hindrance_restlessness.m4a"
       },
       "durationSec": {
-        "maya": 9.56,
-        "bodhi": 9.4
+        "maya": 11.85,
+        "bodhi": 11.38
       },
       "textSHA256": "d02d13b27cdbcb050a533d9e6c2dc24a6df2624c002ff3ef2c24f3c4287ad1e7",
       "audioBundled": true,
@@ -105,8 +105,8 @@
         "bodhi": "male_hindrance_doubt.m4a"
       },
       "durationSec": {
-        "maya": 7.16,
-        "bodhi": 7.08
+        "maya": 8.99,
+        "bodhi": 8.62
       },
       "textSHA256": "787602116297d936cb6ab54c74b6c946ac165f30e50792fe52d7d223a99bb79a",
       "audioBundled": true,
@@ -125,8 +125,8 @@
         "bodhi": "male_u1_settle.m4a"
       },
       "durationSec": {
-        "maya": 8.44,
-        "bodhi": 8.44
+        "maya": 9.98,
+        "bodhi": 9.67
       },
       "textSHA256": "fc3a9ab8000bf55cab9193fc15b03bf5b7547f31652434d3509bf1d259da8157",
       "audioBundled": true,
@@ -146,8 +146,8 @@
         "bodhi": "male_u1_wholebody.m4a"
       },
       "durationSec": {
-        "maya": 9.25,
-        "bodhi": 9.33
+        "maya": 11.07,
+        "bodhi": 11.15
       },
       "textSHA256": "a97b56da0c7c354200884ba969fc978c9355ae97573fd400820f57bc1760a55d",
       "audioBundled": true,
@@ -166,8 +166,8 @@
         "bodhi": "male_u1_smile.m4a"
       },
       "durationSec": {
-        "maya": 8.2,
-        "bodhi": 8.2
+        "maya": 9.73,
+        "bodhi": 9.52
       },
       "textSHA256": "fcf9bf0a6c855277519f1e679fe8a02d4bb30231264f21a11e58ca548c8d0362",
       "audioBundled": true,
@@ -188,8 +188,8 @@
         "bodhi": "male_u2_clouds.m4a"
       },
       "durationSec": {
-        "maya": 9.4,
-        "bodhi": 9.33
+        "maya": 10.81,
+        "bodhi": 11.65
       },
       "textSHA256": "1cabf760f9fe0315b475408cc2263b8e8790f2b908dadd471987f28a0b86de07",
       "audioBundled": true,
@@ -208,8 +208,8 @@
         "bodhi": "male_u2_ease.m4a"
       },
       "durationSec": {
-        "maya": 7.16,
-        "bodhi": 6.84
+        "maya": 9.22,
+        "bodhi": 8.94
       },
       "textSHA256": "c17ddf8ced8cbd461c4b4fd7d75975b08bb1598dceab16b148102fd483305ea9",
       "audioBundled": true,
@@ -228,8 +228,8 @@
         "bodhi": "male_u2_clear.m4a"
       },
       "durationSec": {
-        "maya": 6.35,
-        "bodhi": 6.35
+        "maya": 7.21,
+        "bodhi": 7.25
       },
       "textSHA256": "43fcf53e2fa1adab7b8ac689ec69247624a563076c1ac8dafc942bdd6af57f8a",
       "audioBundled": true,
@@ -250,8 +250,8 @@
         "bodhi": "male_u3_beautiful_breath.m4a"
       },
       "durationSec": {
-        "maya": 8.28,
-        "bodhi": 7.97
+        "maya": 10.4,
+        "bodhi": 10.05
       },
       "textSHA256": "9aa059f5132c5eacb6bf7fb45129e03ab58a49704cce97af098644adc1fcd619",
       "audioBundled": true,
@@ -271,8 +271,8 @@
         "bodhi": "male_u3_pleasant_anchor.m4a"
       },
       "durationSec": {
-        "maya": 9.87,
-        "bodhi": 9.8
+        "maya": 11.4,
+        "bodhi": 12.08
       },
       "textSHA256": "7a0ae3b41a0afc8a4abb3508d691fedf4b3087b3771318ac7845e07811da6b5c",
       "audioBundled": true,
@@ -291,8 +291,8 @@
         "bodhi": "male_u3_metta.m4a"
       },
       "durationSec": {
-        "maya": 9.87,
-        "bodhi": 9.87
+        "maya": 12.91,
+        "bodhi": 12.36
       },
       "textSHA256": "f087628dd49b61c61fa47a79507b3c5a1eab1f364967601015e4f9ae65721103",
       "audioBundled": true,
@@ -311,8 +311,8 @@
         "bodhi": "male_u4_jhana1_open.m4a"
       },
       "durationSec": {
-        "maya": 9.17,
-        "bodhi": 8.91
+        "maya": 10.43,
+        "bodhi": 10.47
       },
       "textSHA256": "70de77f5c37bd685b6bcdea9f47f70e71f207c8c6dcc94e915ca0f4c87d9d258",
       "audioBundled": true,
@@ -331,8 +331,8 @@
         "bodhi": "male_u4_jhana1_pervade.m4a"
       },
       "durationSec": {
-        "maya": 8.91,
-        "bodhi": 8.75
+        "maya": 9.72,
+        "bodhi": 10.85
       },
       "textSHA256": "aafb908f5513b92fd2b1e08665e5d6006b235480c5718a0384847a22e0acde4f",
       "audioBundled": true,
@@ -351,8 +351,8 @@
         "bodhi": "male_u4_jhana1_rest.m4a"
       },
       "durationSec": {
-        "maya": 7.63,
-        "bodhi": 7.55
+        "maya": 10.49,
+        "bodhi": 10.1
       },
       "textSHA256": "1bf343a1fce9a82fb41ac13ce44ba4fd5e2db53b981fa98a0c39fd65ca9bbac8",
       "audioBundled": true,
@@ -371,8 +371,8 @@
         "bodhi": "male_u5_jhana2_release.m4a"
       },
       "durationSec": {
-        "maya": 8.2,
-        "bodhi": 7.97
+        "maya": 9.82,
+        "bodhi": 10.04
       },
       "textSHA256": "822ce07a1343cd79af5bd50a5c11b4853ecf7b9d1c6f9807ec0ee259f3bb5d0d",
       "audioBundled": true,
@@ -391,8 +391,8 @@
         "bodhi": "male_u5_jhana2_spring.m4a"
       },
       "durationSec": {
-        "maya": 9.72,
-        "bodhi": 9.4
+        "maya": 10.81,
+        "bodhi": 11.27
       },
       "textSHA256": "f7e134b9d90d34f8aea2711ea48bc8ebfebdd8fdbcac5a5e3682d7f40ccb0b7d",
       "audioBundled": true,
@@ -411,8 +411,8 @@
         "bodhi": "male_u6_jhana3_settle.m4a"
       },
       "durationSec": {
-        "maya": 8.91,
-        "bodhi": 8.59
+        "maya": 10.88,
+        "bodhi": 10.97
       },
       "textSHA256": "c1dc30bb01e26f7bc26a05dd6880ea1879720c01ed0a25b61858b12e101b4786",
       "audioBundled": true,
@@ -431,8 +431,8 @@
         "bodhi": "male_u6_jhana3_lotus.m4a"
       },
       "durationSec": {
-        "maya": 9.87,
-        "bodhi": 10.03
+        "maya": 11.82,
+        "bodhi": 13.13
       },
       "textSHA256": "f5cd409b35acc5ba487810c2bd2adc68df2bb856c2ee38a0a3dbc4b979338b30",
       "audioBundled": true,
@@ -451,8 +451,8 @@
         "bodhi": "male_u7_jhana4_equanimity.m4a"
       },
       "durationSec": {
-        "maya": 8.05,
-        "bodhi": 8.05
+        "maya": 9.6,
+        "bodhi": 10.42
       },
       "textSHA256": "ca998a74b0703fc785c672e569ca48db32c442ae96886ddb2c00b963191e65b1",
       "audioBundled": true,
@@ -471,8 +471,8 @@
         "bodhi": "male_u7_jhana4_cloth.m4a"
       },
       "durationSec": {
-        "maya": 9.17,
-        "bodhi": 8.83
+        "maya": 10.67,
+        "bodhi": 11.61
       },
       "textSHA256": "2e629dc6a07e0bff01778dcc5cdc511007bd8281001f8d468072258871513400",
       "audioBundled": true,
@@ -491,8 +491,8 @@
         "bodhi": "male_u7_insight_emerge.m4a"
       },
       "durationSec": {
-        "maya": 10.68,
-        "bodhi": 11.08
+        "maya": 12.62,
+        "bodhi": 12.76
       },
       "textSHA256": "dc95fab99a37913800c735925a6b0283988a0c5fc8eda50ad06b22676ce04cd5",
       "audioBundled": true,
@@ -511,8 +511,8 @@
         "bodhi": "male_session_return.m4a"
       },
       "durationSec": {
-        "maya": 9.95,
-        "bodhi": 9.95
+        "maya": 12.26,
+        "bodhi": 12.04
       },
       "textSHA256": "a7a13863b57adac93319bb3af2c5be617e981fcb530796cc019f890aed662615",
       "audioBundled": true,
@@ -531,8 +531,8 @@
         "bodhi": "male_lineage_brasington_intro.m4a"
       },
       "durationSec": {
-        "maya": 13.4,
-        "bodhi": 13.24
+        "maya": 15.06,
+        "bodhi": 15.13
       },
       "textSHA256": "6416f1feff7ef062db3702ec263efbb5e70806523657b4bb9f1d6838b8bc4466",
       "audioBundled": true,
@@ -551,8 +551,8 @@
         "bodhi": "male_lineage_brahm_intro.m4a"
       },
       "durationSec": {
-        "maya": 13.48,
-        "bodhi": 13.4
+        "maya": 16.11,
+        "bodhi": 16.63
       },
       "textSHA256": "da63e70765d9e8dc9643065ee151f60220c7f83e88a9e725d1778492b707de89",
       "audioBundled": true,
@@ -571,8 +571,8 @@
         "bodhi": "male_lineage_thanissaro_intro.m4a"
       },
       "durationSec": {
-        "maya": 12.83,
-        "bodhi": 12.59
+        "maya": 14.85,
+        "bodhi": 15.38
       },
       "textSHA256": "2c2d841f79cef3dc2b7a3cda9d8753a446bfc6c4a54634c0ae8c6979bcb3d039",
       "audioBundled": true,
@@ -591,8 +591,8 @@
         "bodhi": "male_lineage_twim_intro.m4a"
       },
       "durationSec": {
-        "maya": 16.43,
-        "bodhi": 16.59
+        "maya": 19.38,
+        "bodhi": 19.81
       },
       "textSHA256": "e2b850ef0c691eb18801e52afdcf0f58526cd810a7d6a712fa9d150431f1aca9",
       "audioBundled": true,
@@ -611,8 +611,8 @@
         "bodhi": "male_twim_6rs_antidote.m4a"
       },
       "durationSec": {
-        "maya": 13.09,
-        "bodhi": 13.32
+        "maya": 16.37,
+        "bodhi": 16.05
       },
       "textSHA256": "88275b9d4549a5d4cdba8e4ff6ca04a61e1256e0a26ae0a99efc35b964b79da8",
       "audioBundled": true,
@@ -631,8 +631,8 @@
         "bodhi": "male_state_piti_stabilize.m4a"
       },
       "durationSec": {
-        "maya": 11.96,
-        "bodhi": 11.89
+        "maya": 13.24,
+        "bodhi": 14.0
       },
       "textSHA256": "14059686cf8e7b4f1b211c941e11763f8d4d5a13f6c7ab6800335845adc1fdd7",
       "audioBundled": true,
@@ -651,8 +651,8 @@
         "bodhi": "male_state_nimitta_stabilize.m4a"
       },
       "durationSec": {
-        "maya": 11.65,
-        "bodhi": 11.47
+        "maya": 13.6,
+        "bodhi": 13.74
       },
       "textSHA256": "73d4a7ca5162f4e31c2eb1c3eba213f12df6827d6fd742f10d9bb17866dd3766",
       "audioBundled": true,
@@ -671,8 +671,8 @@
         "bodhi": "male_state_dullness_clarity.m4a"
       },
       "durationSec": {
-        "maya": 12.75,
-        "bodhi": 12.93
+        "maya": 16.27,
+        "bodhi": 16.32
       },
       "textSHA256": "6f393b84b995fabdc42646173cc39b748d8948093cf2654547f693e58ca15e58",
       "audioBundled": true,
@@ -691,8 +691,8 @@
         "bodhi": "male_pranayama_478_intro.m4a"
       },
       "durationSec": {
-        "maya": 12.51,
-        "bodhi": 12.75
+        "maya": 17.02,
+        "bodhi": 16.9
       },
       "textSHA256": "bd6de704cff9fca97184953c965250ee3a81cbeb1b9e72373b3a358e6f91342b",
       "audioBundled": true,
@@ -711,8 +711,8 @@
         "bodhi": "male_pranayama_nadi_intro.m4a"
       },
       "durationSec": {
-        "maya": 10.84,
-        "bodhi": 11.0
+        "maya": 13.87,
+        "bodhi": 13.93
       },
       "textSHA256": "2d395cbef1f72fcbd0f70a43754b7d18fcfd61c2437a8218fc19c8caaa6f0a85",
       "audioBundled": true,
@@ -731,8 +731,8 @@
         "bodhi": "male_pranayama_bhramari_intro.m4a"
       },
       "durationSec": {
-        "maya": 12.2,
-        "bodhi": 12.43
+        "maya": 15.03,
+        "bodhi": 14.74
       },
       "textSHA256": "6f4e0ad4321a597d7f5904e4487b805ed855dac720af9a4b01ca4a4a8ad475e9",
       "audioBundled": true,
@@ -751,8 +751,8 @@
         "bodhi": "male_pranayama_kapalabhati_intro.m4a"
       },
       "durationSec": {
-        "maya": 12.93,
-        "bodhi": 13.01
+        "maya": 15.53,
+        "bodhi": 15.94
       },
       "textSHA256": "072aa83e5997f47d2dd08d2f4946e62a1da85fef3a6ad72ce30cf79c74116fbc",
       "audioBundled": true,
@@ -771,8 +771,8 @@
         "bodhi": "male_prep_to_sit_bridge.m4a"
       },
       "durationSec": {
-        "maya": 12.67,
-        "bodhi": 12.67
+        "maya": 16.17,
+        "bodhi": 15.37
       },
       "textSHA256": "f41515858af5e7e9b17d24f97d4d2a758a73c8ef25b439e70f4045d504a4d97c",
       "audioBundled": true,
@@ -785,14 +785,17 @@
       "lineages": [
         "all"
       ],
-      "text": "Let the quiet happiness and bodily contentment rest steadily without pushing or clinging... simple, cool, and deeply clear.",
+      "text": "There's happiness here, the quiet kind. You don't need to hold on to it, or add to it. Let the body rest inside it, cool and clear.",
       "files": {
         "maya": "female_state_sukha_stabilize.m4a",
         "bodhi": "male_state_sukha_stabilize.m4a"
       },
-      "durationSec": null,
-      "textSHA256": "3beab10284a9321cf7eabb2cc0899dabcef6cf5a023a7ee26e9fee41f41c5909",
-      "audioBundled": false,
+      "durationSec": {
+        "maya": 13.46,
+        "bodhi": 13.12
+      },
+      "textSHA256": "6436a2bdd55918a28fa81ac48a6f9f5bda46773c32e97a31c90c27db96d1ed59",
+      "audioBundled": true,
       "reviewedBy": "Pending lineage teacher review",
       "reviewedOn": null
     },
@@ -802,14 +805,17 @@
       "lineages": [
         "all"
       ],
-      "text": "Settle your shoulders for Sama Vritti equal breathing... tracing four smooth, unstrained sides of a breath—inhale, gentle pause, exhale, and quiet rest.",
+      "text": "This is equal breathing. Breathe in for four... rest for four... breathe out for four... and rest again. Keep the rests soft. If you want air, take it.",
       "files": {
         "maya": "female_pranayama_sama_vritti_intro.m4a",
         "bodhi": "male_pranayama_sama_vritti_intro.m4a"
       },
-      "durationSec": null,
-      "textSHA256": "d470ead31ca26e1c1a040919927b3e363ad8555b41efe0e6dcc65a6c5c53599e",
-      "audioBundled": false,
+      "durationSec": {
+        "maya": 19.43,
+        "bodhi": 18.35
+      },
+      "textSHA256": "63ab63485fe2276c7dbe622ea235f9814054de72e0cd30b5a3168d5280f0e9cc",
+      "audioBundled": true,
       "reviewedBy": "Pending lineage teacher review",
       "reviewedOn": null
     },
@@ -819,14 +825,17 @@
       "lineages": [
         "all"
       ],
-      "text": "For cyclic sighing... take a smooth nasal inhale, add a short second sip of air at the top, and let out a long, slow, unhurried exhale.",
+      "text": "Breathe in through the nose... then take one more small sip of air on top... and let it all go in a long, slow breath out. Keep it easy. If you feel lightheaded, go back to normal breathing.",
       "files": {
         "maya": "female_pranayama_cyclic_sighing_intro.m4a",
         "bodhi": "male_pranayama_cyclic_sighing_intro.m4a"
       },
-      "durationSec": null,
-      "textSHA256": "6130feb46c018e6fe988bb532c9c3a302139767a6fbc4b69e41e2c1c95712a57",
-      "audioBundled": false,
+      "durationSec": {
+        "maya": 18.82,
+        "bodhi": 18.29
+      },
+      "textSHA256": "c1c6abdc1dd6632d0160693b60bfaa05df3dd27b0110d58e1162d2c2db1208e1",
+      "audioBundled": true,
       "reviewedBy": "Pending lineage teacher review",
       "reviewedOn": null
     },
@@ -836,14 +845,17 @@
       "lineages": [
         "all"
       ],
-      "text": "For resonance breathing... rest into a steady rhythm of about six breaths per minute—soft five-second inhale, smooth five-second exhale.",
+      "text": "Breathe in for five seconds... and out for five. That's about six breaths a minute. If it feels too slow, make each breath smaller, and keep it soft.",
       "files": {
         "maya": "female_pranayama_resonance_intro.m4a",
         "bodhi": "male_pranayama_resonance_intro.m4a"
       },
-      "durationSec": null,
-      "textSHA256": "777f408b15c3d4f11d8eeb7db00d0c1d01ad279ae5f110db059c08821e910bfe",
-      "audioBundled": false,
+      "durationSec": {
+        "maya": 14.83,
+        "bodhi": 14.68
+      },
+      "textSHA256": "eb76db40864f41f31fe4098c36278b0461e94f54c581868585dac5c1c4d60809",
+      "audioBundled": true,
       "reviewedBy": "Pending lineage teacher review",
       "reviewedOn": null
     },
@@ -853,14 +865,2117 @@
       "lineages": [
         "all"
       ],
-      "text": "Open your eyes gently and let meditation go for now... feel both feet resting firmly on the floor... look around the room and quietly name five things you can see... take a slow, ordinary breath.",
+      "text": "You can stop now. The sit is over, and stopping was a good choice. Open your eyes... Press your feet into the floor, or your hands into your legs. Feel how solid that is... Look around the room. Find something blue... something with a corner... something you like... Let your breathing do whatever it wants. You're here, in this room. If you'd like to talk to someone, there are people you can reach on this screen.",
       "files": {
         "maya": "female_safety_grounding.m4a",
         "bodhi": "male_safety_grounding.m4a"
       },
-      "durationSec": null,
-      "textSHA256": "96e8c43e684529c0bb9ae13e21ea07bf5d6c729fc39f83e678851412fd5aa691",
-      "audioBundled": false,
+      "durationSec": {
+        "maya": 54.09,
+        "bodhi": 52.99
+      },
+      "textSHA256": "afd487f040135242c8ef53a985cdffc8373832741a36f118ebd071a2a120486c",
+      "audioBundled": true,
+      "reviewedBy": "Pending lineage teacher review",
+      "reviewedOn": null
+    },
+    {
+      "id": "safety_grounding_followup",
+      "category": "safety",
+      "lineages": [
+        "all"
+      ],
+      "text": "I'm still here. There's nothing you need to do next. When you're ready, have some water, or go and stand by a window.",
+      "files": {
+        "maya": "female_safety_grounding_followup.m4a",
+        "bodhi": "male_safety_grounding_followup.m4a"
+      },
+      "durationSec": {
+        "maya": 12.99,
+        "bodhi": 11.47
+      },
+      "textSHA256": "e3928fb87eed80b3a6ecd1be94866c4e6236520142699a006bb490c6851da5b3",
+      "audioBundled": true,
+      "reviewedBy": "Pending lineage teacher review",
+      "reviewedOn": null
+    },
+    {
+      "id": "ask_finish",
+      "category": "session_control",
+      "lineages": [
+        "all"
+      ],
+      "text": "Finish here? Say yes, or just keep sitting.",
+      "files": {
+        "maya": "female_ask_finish.m4a",
+        "bodhi": "male_ask_finish.m4a"
+      },
+      "durationSec": {
+        "maya": 5.4,
+        "bodhi": 5.07
+      },
+      "textSHA256": "fda78302174dc44044ab545151498db20f51b231cd18c8fbba156d1e60425e79",
+      "audioBundled": true,
+      "reviewedBy": "Pending lineage teacher review",
+      "reviewedOn": null
+    },
+    {
+      "id": "ask_pause",
+      "category": "session_control",
+      "lineages": [
+        "all"
+      ],
+      "text": "Pause here? Say yes, or just keep sitting.",
+      "files": {
+        "maya": "female_ask_pause.m4a",
+        "bodhi": "male_ask_pause.m4a"
+      },
+      "durationSec": {
+        "maya": 5.13,
+        "bodhi": 4.96
+      },
+      "textSHA256": "2e393b2ef733a94a81a566a7d147c73180e1fc24f89b5a389dc75343b674a538",
+      "audioBundled": true,
+      "reviewedBy": "Pending lineage teacher review",
+      "reviewedOn": null
+    },
+    {
+      "id": "time_left_01",
+      "category": "session_control",
+      "lineages": [
+        "all"
+      ],
+      "text": "About one minute left.",
+      "files": {
+        "maya": "female_time_left_01.m4a",
+        "bodhi": "male_time_left_01.m4a"
+      },
+      "durationSec": {
+        "maya": 2.36,
+        "bodhi": 2.08
+      },
+      "textSHA256": "f2c5a0f7a7528133b375222ce3976de48240e4f8d35aac1cc21c688b308f834e",
+      "audioBundled": true,
+      "reviewedBy": "Pending lineage teacher review",
+      "reviewedOn": null
+    },
+    {
+      "id": "time_left_02",
+      "category": "session_control",
+      "lineages": [
+        "all"
+      ],
+      "text": "About two minutes left.",
+      "files": {
+        "maya": "female_time_left_02.m4a",
+        "bodhi": "male_time_left_02.m4a"
+      },
+      "durationSec": {
+        "maya": 2.16,
+        "bodhi": 2.07
+      },
+      "textSHA256": "cef05502d512a19c77c8cdab447396d13c8e75cffeaa8d4f54a6b4b1d24ee32c",
+      "audioBundled": true,
+      "reviewedBy": "Pending lineage teacher review",
+      "reviewedOn": null
+    },
+    {
+      "id": "time_left_03",
+      "category": "session_control",
+      "lineages": [
+        "all"
+      ],
+      "text": "About three minutes left.",
+      "files": {
+        "maya": "female_time_left_03.m4a",
+        "bodhi": "male_time_left_03.m4a"
+      },
+      "durationSec": {
+        "maya": 2.24,
+        "bodhi": 2.04
+      },
+      "textSHA256": "c65d4ca850058da930d87db4f14817fe94efe98d2b57ff1cb7b1b6c158d483e2",
+      "audioBundled": true,
+      "reviewedBy": "Pending lineage teacher review",
+      "reviewedOn": null
+    },
+    {
+      "id": "time_left_04",
+      "category": "session_control",
+      "lineages": [
+        "all"
+      ],
+      "text": "About four minutes left.",
+      "files": {
+        "maya": "female_time_left_04.m4a",
+        "bodhi": "male_time_left_04.m4a"
+      },
+      "durationSec": {
+        "maya": 2.13,
+        "bodhi": 2.02
+      },
+      "textSHA256": "d986a5418fd4becb817bfb3bf258838e09506ea820c2c216e3ddb6870a47ff98",
+      "audioBundled": true,
+      "reviewedBy": "Pending lineage teacher review",
+      "reviewedOn": null
+    },
+    {
+      "id": "time_left_05",
+      "category": "session_control",
+      "lineages": [
+        "all"
+      ],
+      "text": "About five minutes left.",
+      "files": {
+        "maya": "female_time_left_05.m4a",
+        "bodhi": "male_time_left_05.m4a"
+      },
+      "durationSec": {
+        "maya": 2.21,
+        "bodhi": 2.0
+      },
+      "textSHA256": "3c62e65803e73d934ef0ea9dcd685d35650d8f7a2e8334bf3a27943a78067e7d",
+      "audioBundled": true,
+      "reviewedBy": "Pending lineage teacher review",
+      "reviewedOn": null
+    },
+    {
+      "id": "time_left_06",
+      "category": "session_control",
+      "lineages": [
+        "all"
+      ],
+      "text": "About six minutes left.",
+      "files": {
+        "maya": "female_time_left_06.m4a",
+        "bodhi": "male_time_left_06.m4a"
+      },
+      "durationSec": {
+        "maya": 2.15,
+        "bodhi": 1.99
+      },
+      "textSHA256": "7a8734189ba0e06c4120f17f6c9c664db83b5cabf42365bee867aed226699280",
+      "audioBundled": true,
+      "reviewedBy": "Pending lineage teacher review",
+      "reviewedOn": null
+    },
+    {
+      "id": "time_left_07",
+      "category": "session_control",
+      "lineages": [
+        "all"
+      ],
+      "text": "About seven minutes left.",
+      "files": {
+        "maya": "female_time_left_07.m4a",
+        "bodhi": "male_time_left_07.m4a"
+      },
+      "durationSec": {
+        "maya": 2.18,
+        "bodhi": 2.03
+      },
+      "textSHA256": "7a39caed0536eb007b66e73fdfdadace77e0775a12b0b4e707183e7ad277f9cd",
+      "audioBundled": true,
+      "reviewedBy": "Pending lineage teacher review",
+      "reviewedOn": null
+    },
+    {
+      "id": "time_left_08",
+      "category": "session_control",
+      "lineages": [
+        "all"
+      ],
+      "text": "About eight minutes left.",
+      "files": {
+        "maya": "female_time_left_08.m4a",
+        "bodhi": "male_time_left_08.m4a"
+      },
+      "durationSec": {
+        "maya": 2.08,
+        "bodhi": 1.92
+      },
+      "textSHA256": "c90a152ff146adf8fff262872d2a8a9f2c4876e9671255de8d6e327438039ea3",
+      "audioBundled": true,
+      "reviewedBy": "Pending lineage teacher review",
+      "reviewedOn": null
+    },
+    {
+      "id": "time_left_09",
+      "category": "session_control",
+      "lineages": [
+        "all"
+      ],
+      "text": "About nine minutes left.",
+      "files": {
+        "maya": "female_time_left_09.m4a",
+        "bodhi": "male_time_left_09.m4a"
+      },
+      "durationSec": {
+        "maya": 2.13,
+        "bodhi": 1.93
+      },
+      "textSHA256": "d69e4edaa1c659370f325b65df42df4a3edc3583e83740bf5f5548e974409adc",
+      "audioBundled": true,
+      "reviewedBy": "Pending lineage teacher review",
+      "reviewedOn": null
+    },
+    {
+      "id": "time_left_10",
+      "category": "session_control",
+      "lineages": [
+        "all"
+      ],
+      "text": "About ten minutes left.",
+      "files": {
+        "maya": "female_time_left_10.m4a",
+        "bodhi": "male_time_left_10.m4a"
+      },
+      "durationSec": {
+        "maya": 2.06,
+        "bodhi": 1.96
+      },
+      "textSHA256": "c221770d6eac338365f9aca0d7069916005ead72e4fcb6df94c2e32cb706ee24",
+      "audioBundled": true,
+      "reviewedBy": "Pending lineage teacher review",
+      "reviewedOn": null
+    },
+    {
+      "id": "time_left_15",
+      "category": "session_control",
+      "lineages": [
+        "all"
+      ],
+      "text": "About fifteen minutes left.",
+      "files": {
+        "maya": "female_time_left_15.m4a",
+        "bodhi": "male_time_left_15.m4a"
+      },
+      "durationSec": {
+        "maya": 2.37,
+        "bodhi": 2.22
+      },
+      "textSHA256": "e5131ab9311fbad88e94bd538bd8f4b368aedc8e22c3269db69efa38f0033699",
+      "audioBundled": true,
+      "reviewedBy": "Pending lineage teacher review",
+      "reviewedOn": null
+    },
+    {
+      "id": "time_left_20",
+      "category": "session_control",
+      "lineages": [
+        "all"
+      ],
+      "text": "About twenty minutes left.",
+      "files": {
+        "maya": "female_time_left_20.m4a",
+        "bodhi": "male_time_left_20.m4a"
+      },
+      "durationSec": {
+        "maya": 2.13,
+        "bodhi": 2.08
+      },
+      "textSHA256": "7223b8a9cfdf9e7e84743a24a6db83875956ae4774792b49e8c1da9f0f06764f",
+      "audioBundled": true,
+      "reviewedBy": "Pending lineage teacher review",
+      "reviewedOn": null
+    },
+    {
+      "id": "time_left_25",
+      "category": "session_control",
+      "lineages": [
+        "all"
+      ],
+      "text": "About twenty-five minutes left.",
+      "files": {
+        "maya": "female_time_left_25.m4a",
+        "bodhi": "male_time_left_25.m4a"
+      },
+      "durationSec": {
+        "maya": 2.45,
+        "bodhi": 2.36
+      },
+      "textSHA256": "1fcb4a514630e61dd50c85ceb5fca9039bef9d039bc76426cb8bfacdd021ca28",
+      "audioBundled": true,
+      "reviewedBy": "Pending lineage teacher review",
+      "reviewedOn": null
+    },
+    {
+      "id": "time_left_30",
+      "category": "session_control",
+      "lineages": [
+        "all"
+      ],
+      "text": "About thirty minutes left.",
+      "files": {
+        "maya": "female_time_left_30.m4a",
+        "bodhi": "male_time_left_30.m4a"
+      },
+      "durationSec": {
+        "maya": 2.16,
+        "bodhi": 2.08
+      },
+      "textSHA256": "69ed37db884d256e625f787ffd8be87d4a2b846cfe97f573e9ac92e788b9ad0e",
+      "audioBundled": true,
+      "reviewedBy": "Pending lineage teacher review",
+      "reviewedOn": null
+    },
+    {
+      "id": "time_left_35",
+      "category": "session_control",
+      "lineages": [
+        "all"
+      ],
+      "text": "About thirty-five minutes left.",
+      "files": {
+        "maya": "female_time_left_35.m4a",
+        "bodhi": "male_time_left_35.m4a"
+      },
+      "durationSec": {
+        "maya": 2.41,
+        "bodhi": 2.34
+      },
+      "textSHA256": "7cee6c7e131524efe9b7dc19db229074ca6d919e0ac82bdf8f83614907094cb3",
+      "audioBundled": true,
+      "reviewedBy": "Pending lineage teacher review",
+      "reviewedOn": null
+    },
+    {
+      "id": "time_left_40",
+      "category": "session_control",
+      "lineages": [
+        "all"
+      ],
+      "text": "About forty minutes left.",
+      "files": {
+        "maya": "female_time_left_40.m4a",
+        "bodhi": "male_time_left_40.m4a"
+      },
+      "durationSec": {
+        "maya": 2.08,
+        "bodhi": 2.07
+      },
+      "textSHA256": "692e67929be9d963aa3ab780faeee6fd6c11f237324ef3d287b9338f0ed73ef8",
+      "audioBundled": true,
+      "reviewedBy": "Pending lineage teacher review",
+      "reviewedOn": null
+    },
+    {
+      "id": "time_left_45",
+      "category": "session_control",
+      "lineages": [
+        "all"
+      ],
+      "text": "About forty-five minutes left.",
+      "files": {
+        "maya": "female_time_left_45.m4a",
+        "bodhi": "male_time_left_45.m4a"
+      },
+      "durationSec": {
+        "maya": 2.51,
+        "bodhi": 2.41
+      },
+      "textSHA256": "0df74642dc06199d97428cb0d5cb087eddc92abbd72fb47e2c38305135a86817",
+      "audioBundled": true,
+      "reviewedBy": "Pending lineage teacher review",
+      "reviewedOn": null
+    },
+    {
+      "id": "time_left_50",
+      "category": "session_control",
+      "lineages": [
+        "all"
+      ],
+      "text": "About fifty minutes left.",
+      "files": {
+        "maya": "female_time_left_50.m4a",
+        "bodhi": "male_time_left_50.m4a"
+      },
+      "durationSec": {
+        "maya": 2.14,
+        "bodhi": 2.06
+      },
+      "textSHA256": "27eda618083b2c7011a988544b7d55741f73c5596a2ad666f7e5af93893497cf",
+      "audioBundled": true,
+      "reviewedBy": "Pending lineage teacher review",
+      "reviewedOn": null
+    },
+    {
+      "id": "time_left_55",
+      "category": "session_control",
+      "lineages": [
+        "all"
+      ],
+      "text": "About fifty-five minutes left.",
+      "files": {
+        "maya": "female_time_left_55.m4a",
+        "bodhi": "male_time_left_55.m4a"
+      },
+      "durationSec": {
+        "maya": 2.44,
+        "bodhi": 2.35
+      },
+      "textSHA256": "2d62d8a0082b749b35a1937a1d406fa9a80817604035a640a3c266fbb1389e00",
+      "audioBundled": true,
+      "reviewedBy": "Pending lineage teacher review",
+      "reviewedOn": null
+    },
+    {
+      "id": "time_left_60",
+      "category": "session_control",
+      "lineages": [
+        "all"
+      ],
+      "text": "About sixty minutes left.",
+      "files": {
+        "maya": "female_time_left_60.m4a",
+        "bodhi": "male_time_left_60.m4a"
+      },
+      "durationSec": {
+        "maya": 2.18,
+        "bodhi": 2.06
+      },
+      "textSHA256": "ad23864e6c32ac1eeeca70aee566e06591a97641caa87a9e3e6379bb1b3c5616",
+      "audioBundled": true,
+      "reviewedBy": "Pending lineage teacher review",
+      "reviewedOn": null
+    },
+    {
+      "id": "time_left_65",
+      "category": "session_control",
+      "lineages": [
+        "all"
+      ],
+      "text": "About sixty-five minutes left.",
+      "files": {
+        "maya": "female_time_left_65.m4a",
+        "bodhi": "male_time_left_65.m4a"
+      },
+      "durationSec": {
+        "maya": 2.48,
+        "bodhi": 2.35
+      },
+      "textSHA256": "7e380b0d7b20757d0a892a3e06bda98a6c20731a6962e62869dfa1216250e47a",
+      "audioBundled": true,
+      "reviewedBy": "Pending lineage teacher review",
+      "reviewedOn": null
+    },
+    {
+      "id": "time_left_70",
+      "category": "session_control",
+      "lineages": [
+        "all"
+      ],
+      "text": "About seventy minutes left.",
+      "files": {
+        "maya": "female_time_left_70.m4a",
+        "bodhi": "male_time_left_70.m4a"
+      },
+      "durationSec": {
+        "maya": 2.21,
+        "bodhi": 2.14
+      },
+      "textSHA256": "eeb4ddf415e385beec42aefd565b29d67ad4b4e6f50fc27aa83aa0487d20c19c",
+      "audioBundled": true,
+      "reviewedBy": "Pending lineage teacher review",
+      "reviewedOn": null
+    },
+    {
+      "id": "time_left_75",
+      "category": "session_control",
+      "lineages": [
+        "all"
+      ],
+      "text": "About seventy-five minutes left.",
+      "files": {
+        "maya": "female_time_left_75.m4a",
+        "bodhi": "male_time_left_75.m4a"
+      },
+      "durationSec": {
+        "maya": 2.49,
+        "bodhi": 2.4
+      },
+      "textSHA256": "3645ee4eeaca69699d197e23d14452288623fd193d7c064a56b47183977a7476",
+      "audioBundled": true,
+      "reviewedBy": "Pending lineage teacher review",
+      "reviewedOn": null
+    },
+    {
+      "id": "time_left_80",
+      "category": "session_control",
+      "lineages": [
+        "all"
+      ],
+      "text": "About eighty minutes left.",
+      "files": {
+        "maya": "female_time_left_80.m4a",
+        "bodhi": "male_time_left_80.m4a"
+      },
+      "durationSec": {
+        "maya": 2.1,
+        "bodhi": 2.09
+      },
+      "textSHA256": "671eb04ed0e6846b7ef7363d2afaf8a373757954ddf997862f3dded238163ce2",
+      "audioBundled": true,
+      "reviewedBy": "Pending lineage teacher review",
+      "reviewedOn": null
+    },
+    {
+      "id": "time_left_85",
+      "category": "session_control",
+      "lineages": [
+        "all"
+      ],
+      "text": "About eighty-five minutes left.",
+      "files": {
+        "maya": "female_time_left_85.m4a",
+        "bodhi": "male_time_left_85.m4a"
+      },
+      "durationSec": {
+        "maya": 2.39,
+        "bodhi": 2.33
+      },
+      "textSHA256": "0bfa182ddcadf0e944a85bc5dd0ebf3dbe3a2c6d5d1ad31702d25f1378d22252",
+      "audioBundled": true,
+      "reviewedBy": "Pending lineage teacher review",
+      "reviewedOn": null
+    },
+    {
+      "id": "time_left_90",
+      "category": "session_control",
+      "lineages": [
+        "all"
+      ],
+      "text": "About ninety minutes left.",
+      "files": {
+        "maya": "female_time_left_90.m4a",
+        "bodhi": "male_time_left_90.m4a"
+      },
+      "durationSec": {
+        "maya": 2.21,
+        "bodhi": 2.12
+      },
+      "textSHA256": "40bb5ddf75554338c03c7c7b50a68ad252f914e0662d0ca0c4edeb1f43643a39",
+      "audioBundled": true,
+      "reviewedBy": "Pending lineage teacher review",
+      "reviewedOn": null
+    },
+    {
+      "id": "nadi_in_left",
+      "category": "pranayama",
+      "lineages": [
+        "all"
+      ],
+      "text": "In, left.",
+      "files": {
+        "maya": "female_nadi_in_left.m4a",
+        "bodhi": "male_nadi_in_left.m4a"
+      },
+      "durationSec": {
+        "maya": 1.96,
+        "bodhi": 1.83
+      },
+      "textSHA256": "16f722f4435e3f340c1c028b7ea38b2317714254b2919f7ba6ff98cd95253606",
+      "audioBundled": true,
+      "reviewedBy": "Pending lineage teacher review",
+      "reviewedOn": null
+    },
+    {
+      "id": "nadi_out_right",
+      "category": "pranayama",
+      "lineages": [
+        "all"
+      ],
+      "text": "Out, right.",
+      "files": {
+        "maya": "female_nadi_out_right.m4a",
+        "bodhi": "male_nadi_out_right.m4a"
+      },
+      "durationSec": {
+        "maya": 1.91,
+        "bodhi": 1.89
+      },
+      "textSHA256": "da1d8bc814a38b14493c5755a9d780a2f475d16c3f99b3e94962fe57c4142e4d",
+      "audioBundled": true,
+      "reviewedBy": "Pending lineage teacher review",
+      "reviewedOn": null
+    },
+    {
+      "id": "nadi_in_right",
+      "category": "pranayama",
+      "lineages": [
+        "all"
+      ],
+      "text": "In, right.",
+      "files": {
+        "maya": "female_nadi_in_right.m4a",
+        "bodhi": "male_nadi_in_right.m4a"
+      },
+      "durationSec": {
+        "maya": 1.89,
+        "bodhi": 1.81
+      },
+      "textSHA256": "f9eedccc17096ea30ad71dbdb32e1db1dd2375b1bebe7c830c37415a9a1d8a16",
+      "audioBundled": true,
+      "reviewedBy": "Pending lineage teacher review",
+      "reviewedOn": null
+    },
+    {
+      "id": "nadi_out_left",
+      "category": "pranayama",
+      "lineages": [
+        "all"
+      ],
+      "text": "Out, left.",
+      "files": {
+        "maya": "female_nadi_out_left.m4a",
+        "bodhi": "male_nadi_out_left.m4a"
+      },
+      "durationSec": {
+        "maya": 1.66,
+        "bodhi": 1.53
+      },
+      "textSHA256": "d4e858c4b31588219037621e44da21135277387cd4375215b78019e866bd8b62",
+      "audioBundled": true,
+      "reviewedBy": "Pending lineage teacher review",
+      "reviewedOn": null
+    },
+    {
+      "id": "week1_day1_01",
+      "category": "first_week",
+      "lineages": [
+        "all"
+      ],
+      "text": "Hello, and welcome. This is ten minutes with very little to do. Find a way of sitting that feels upright, and kind to your back. A chair is fine. So is a cushion, or the edge of a bed.",
+      "files": {
+        "maya": "female_week1_day1_01.m4a",
+        "bodhi": "male_week1_day1_01.m4a"
+      },
+      "durationSec": {
+        "maya": 20.49,
+        "bodhi": 19.95
+      },
+      "textSHA256": "9fe5867c9dc20a134b50dee87da9a88b0092d09198f3029aa002bbf7ca4b2110",
+      "audioBundled": true,
+      "reviewedBy": "Pending lineage teacher review",
+      "reviewedOn": null
+    },
+    {
+      "id": "week1_day1_02",
+      "category": "first_week",
+      "lineages": [
+        "all"
+      ],
+      "text": "If you like, let your eyes close. If you'd rather keep them open, rest them on one spot, low down in front of you. You can open your eyes or stop at any time. Nothing will be spoiled.",
+      "files": {
+        "maya": "female_week1_day1_02.m4a",
+        "bodhi": "male_week1_day1_02.m4a"
+      },
+      "durationSec": {
+        "maya": 19.39,
+        "bodhi": 18.29
+      },
+      "textSHA256": "b44f2bb9c5340ae553a3cdd8cd040c83d81dd61a316fc50217893c5659a8310e",
+      "audioBundled": true,
+      "reviewedBy": "Pending lineage teacher review",
+      "reviewedOn": null
+    },
+    {
+      "id": "week1_day1_03",
+      "category": "first_week",
+      "lineages": [
+        "all"
+      ],
+      "text": "Start with what's holding you up. The floor under you... the seat... your hands, wherever they've landed. Let each of them take a little more of your weight.",
+      "files": {
+        "maya": "female_week1_day1_03.m4a",
+        "bodhi": "male_week1_day1_03.m4a"
+      },
+      "durationSec": {
+        "maya": 19.78,
+        "bodhi": 19.07
+      },
+      "textSHA256": "c26f535d2b31cfd365ff03b2369ec9622ab268e49523f4e11d0922ac13368200",
+      "audioBundled": true,
+      "reviewedBy": "Pending lineage teacher review",
+      "reviewedOn": null
+    },
+    {
+      "id": "week1_day1_04",
+      "category": "first_week",
+      "lineages": [
+        "all"
+      ],
+      "text": "Now the shoulders. They may have been working all day without being asked. On the next breath out, let them come down a little. And the jaw... and the small muscles around the eyes.",
+      "files": {
+        "maya": "female_week1_day1_04.m4a",
+        "bodhi": "male_week1_day1_04.m4a"
+      },
+      "durationSec": {
+        "maya": 21.04,
+        "bodhi": 18.9
+      },
+      "textSHA256": "a757f9d707ad07b507b222a798a9ef741d7f6c58e1a593de17e7facafa3cd63c",
+      "audioBundled": true,
+      "reviewedBy": "Pending lineage teacher review",
+      "reviewedOn": null
+    },
+    {
+      "id": "week1_day1_05",
+      "category": "first_week",
+      "lineages": [
+        "all"
+      ],
+      "text": "You've been breathing all this time without any help from you. See if that can carry on, just as it is. Short or long, smooth or uneven. This breath doesn't need improving.",
+      "files": {
+        "maya": "female_week1_day1_05.m4a",
+        "bodhi": "male_week1_day1_05.m4a"
+      },
+      "durationSec": {
+        "maya": 18.81,
+        "bodhi": 18.14
+      },
+      "textSHA256": "c58060a7c3a34cdb644d703ff9da0d8d06cc4799d9cb1017b1d38b9f4b1b271c",
+      "audioBundled": true,
+      "reviewedBy": "Pending lineage teacher review",
+      "reviewedOn": null
+    },
+    {
+      "id": "week1_day1_06",
+      "category": "first_week",
+      "lineages": [
+        "all"
+      ],
+      "text": "At some point your mind will wander off. It might be planning dinner, or going over a conversation. Minds do that. When you realize, you're already back. Feel the seat underneath you, and carry on from there.",
+      "files": {
+        "maya": "female_week1_day1_06.m4a",
+        "bodhi": "male_week1_day1_06.m4a"
+      },
+      "durationSec": {
+        "maya": 21.09,
+        "bodhi": 20.45
+      },
+      "textSHA256": "cee63a3b6b7fbcd2f12a2728807278d5645b3407fc03e9386ad2307c5c93e0cf",
+      "audioBundled": true,
+      "reviewedBy": "Pending lineage teacher review",
+      "reviewedOn": null
+    },
+    {
+      "id": "week1_day1_07",
+      "category": "first_week",
+      "lineages": [
+        "all"
+      ],
+      "text": "Wherever your attention is now, come and feel the body sitting here. The weight of it... the warmth of it... the breath moving somewhere inside.",
+      "files": {
+        "maya": "female_week1_day1_07.m4a",
+        "bodhi": "male_week1_day1_07.m4a"
+      },
+      "durationSec": {
+        "maya": 18.84,
+        "bodhi": 16.73
+      },
+      "textSHA256": "ed7b3a38788efd98763cbf94633c667b04483b1622e52339344a21ee9bef86f3",
+      "audioBundled": true,
+      "reviewedBy": "Pending lineage teacher review",
+      "reviewedOn": null
+    },
+    {
+      "id": "week1_day1_08",
+      "category": "first_week",
+      "lineages": [
+        "all"
+      ],
+      "text": "If it's quiet, enjoy the quiet. If it's noisy in there, you're still sitting, and you're still breathing. Both of these count as a good sit.",
+      "files": {
+        "maya": "female_week1_day1_08.m4a",
+        "bodhi": "male_week1_day1_08.m4a"
+      },
+      "durationSec": {
+        "maya": 14.51,
+        "bodhi": 13.38
+      },
+      "textSHA256": "a488b1aa83e01c6e20f393d25e61747168682d4493d10a54a01bc30905da7ea6",
+      "audioBundled": true,
+      "reviewedBy": "Pending lineage teacher review",
+      "reviewedOn": null
+    },
+    {
+      "id": "week1_day1_09",
+      "category": "first_week",
+      "lineages": [
+        "all"
+      ],
+      "text": "We're close to the end. You can stop trying to do any of this well. Just sit, like someone resting on a bench.",
+      "files": {
+        "maya": "female_week1_day1_09.m4a",
+        "bodhi": "male_week1_day1_09.m4a"
+      },
+      "durationSec": {
+        "maya": 11.36,
+        "bodhi": 10.39
+      },
+      "textSHA256": "e255597027a3b747e5a8367c32f00f225a2c2d0f2fa77efacdcf838e5d2c6be6",
+      "audioBundled": true,
+      "reviewedBy": "Pending lineage teacher review",
+      "reviewedOn": null
+    },
+    {
+      "id": "week1_day1_10",
+      "category": "first_week",
+      "lineages": [
+        "all"
+      ],
+      "text": "In a moment you'll hear the bell. Take your time moving. That was the first of seven, and you already know how the next one starts.",
+      "files": {
+        "maya": "female_week1_day1_10.m4a",
+        "bodhi": "male_week1_day1_10.m4a"
+      },
+      "durationSec": {
+        "maya": 12.12,
+        "bodhi": 11.29
+      },
+      "textSHA256": "b3bd9e625e768202f14a59e70d8956df97eb2159467caceb7bcbc888086884e7",
+      "audioBundled": true,
+      "reviewedBy": "Pending lineage teacher review",
+      "reviewedOn": null
+    },
+    {
+      "id": "week1_day2_01",
+      "category": "first_week",
+      "lineages": [
+        "all"
+      ],
+      "text": "Welcome back. Take the seat you took last time, or try a different one. Upright, and comfortable enough to stay a while.",
+      "files": {
+        "maya": "female_week1_day2_01.m4a",
+        "bodhi": "male_week1_day2_01.m4a"
+      },
+      "durationSec": {
+        "maya": 12.3,
+        "bodhi": 11.96
+      },
+      "textSHA256": "fd52f410d4a641de6cf7e0d5bb51e4394206627a0df15012e84eca646a0fe798",
+      "audioBundled": true,
+      "reviewedBy": "Pending lineage teacher review",
+      "reviewedOn": null
+    },
+    {
+      "id": "week1_day2_02",
+      "category": "first_week",
+      "lineages": [
+        "all"
+      ],
+      "text": "Let your eyes close, or rest them low. Feel the body's weight going down into whatever is holding it. Give the shoulders one breath out to drop.",
+      "files": {
+        "maya": "female_week1_day2_02.m4a",
+        "bodhi": "male_week1_day2_02.m4a"
+      },
+      "durationSec": {
+        "maya": 14.81,
+        "bodhi": 15.71
+      },
+      "textSHA256": "e6a16c1205452858058711e34f9493aace571a01dbace462805b2d4f90bca359",
+      "audioBundled": true,
+      "reviewedBy": "Pending lineage teacher review",
+      "reviewedOn": null
+    },
+    {
+      "id": "week1_day2_03",
+      "category": "first_week",
+      "lineages": [
+        "all"
+      ],
+      "text": "Today we'll find a home for your attention. The breath can be felt in a few different places. We'll visit each one, and you can see which you like.",
+      "files": {
+        "maya": "female_week1_day2_03.m4a",
+        "bodhi": "male_week1_day2_03.m4a"
+      },
+      "durationSec": {
+        "maya": 13.78,
+        "bodhi": 12.98
+      },
+      "textSHA256": "eb628e1bd7c4c29eb1ce22470b584f9f865d6f1807f7c8a0a3f0643b83da257e",
+      "audioBundled": true,
+      "reviewedBy": "Pending lineage teacher review",
+      "reviewedOn": null
+    },
+    {
+      "id": "week1_day2_04",
+      "category": "first_week",
+      "lineages": [
+        "all"
+      ],
+      "text": "First, the nose. The air may feel slightly cool as it comes in... and warmer as it leaves. Stay here for a few breaths.",
+      "files": {
+        "maya": "female_week1_day2_04.m4a",
+        "bodhi": "male_week1_day2_04.m4a"
+      },
+      "durationSec": {
+        "maya": 16.03,
+        "bodhi": 15.67
+      },
+      "textSHA256": "c6234e117aa2e09dda8d32e126566f3db802a5646605ad795f8d5535c50a9ca5",
+      "audioBundled": true,
+      "reviewedBy": "Pending lineage teacher review",
+      "reviewedOn": null
+    },
+    {
+      "id": "week1_day2_05",
+      "category": "first_week",
+      "lineages": [
+        "all"
+      ],
+      "text": "Now the chest. It widens, and it settles. There's no need to make it bigger. Just feel it move.",
+      "files": {
+        "maya": "female_week1_day2_05.m4a",
+        "bodhi": "male_week1_day2_05.m4a"
+      },
+      "durationSec": {
+        "maya": 12.8,
+        "bodhi": 12.13
+      },
+      "textSHA256": "2a0920499e3ede334b0e172f1cc04bbc27ae7685f8a11d960da9233c79c86302",
+      "audioBundled": true,
+      "reviewedBy": "Pending lineage teacher review",
+      "reviewedOn": null
+    },
+    {
+      "id": "week1_day2_06",
+      "category": "first_week",
+      "lineages": [
+        "all"
+      ],
+      "text": "And now the belly, low down. It swells a little as the breath comes in... and sinks back as the breath goes out.",
+      "files": {
+        "maya": "female_week1_day2_06.m4a",
+        "bodhi": "male_week1_day2_06.m4a"
+      },
+      "durationSec": {
+        "maya": 13.11,
+        "bodhi": 12.91
+      },
+      "textSHA256": "449cb8f8db68609c7efc6f644537f71fa983d9cbf0c5324b28325009245ccdc1",
+      "audioBundled": true,
+      "reviewedBy": "Pending lineage teacher review",
+      "reviewedOn": null
+    },
+    {
+      "id": "week1_day2_07",
+      "category": "first_week",
+      "lineages": [
+        "all"
+      ],
+      "text": "Choose the place that was easiest to feel, or the one you liked most. If none of them felt good, choose your hands instead, and feel them resting. That's your place for today, so you can stop looking.",
+      "files": {
+        "maya": "female_week1_day2_07.m4a",
+        "bodhi": "male_week1_day2_07.m4a"
+      },
+      "durationSec": {
+        "maya": 17.53,
+        "bodhi": 17.34
+      },
+      "textSHA256": "45c8bcd03b9476644a18cb3243e85633ec13517813f8da144d42038ededc0da4",
+      "audioBundled": true,
+      "reviewedBy": "Pending lineage teacher review",
+      "reviewedOn": null
+    },
+    {
+      "id": "week1_day2_08",
+      "category": "first_week",
+      "lineages": [
+        "all"
+      ],
+      "text": "Rest your attention there lightly, the way you'd rest a hand on a sleeping cat. Close enough to feel each breath. Gentle enough not to wake it.",
+      "files": {
+        "maya": "female_week1_day2_08.m4a",
+        "bodhi": "male_week1_day2_08.m4a"
+      },
+      "durationSec": {
+        "maya": 13.63,
+        "bodhi": 13.09
+      },
+      "textSHA256": "52f437224c4d1bc1b6ee4e08f5cb8c5bae70b46c0d87b28204bfd2ad2529c0e0",
+      "audioBundled": true,
+      "reviewedBy": "Pending lineage teacher review",
+      "reviewedOn": null
+    },
+    {
+      "id": "week1_day2_09",
+      "category": "first_week",
+      "lineages": [
+        "all"
+      ],
+      "text": "Is your attention still in its place? If it has wandered, that's fine. Bring it home with the next breath in.",
+      "files": {
+        "maya": "female_week1_day2_09.m4a",
+        "bodhi": "male_week1_day2_09.m4a"
+      },
+      "durationSec": {
+        "maya": 10.13,
+        "bodhi": 10.1
+      },
+      "textSHA256": "1e495560a68ec7ad1498f8f2f19eaeedc27fe10a1417371b75e7d1633dccf70d",
+      "audioBundled": true,
+      "reviewedBy": "Pending lineage teacher review",
+      "reviewedOn": null
+    },
+    {
+      "id": "week1_day2_10",
+      "category": "first_week",
+      "lineages": [
+        "all"
+      ],
+      "text": "See if you can feel one whole breath. The very beginning of it... the middle... the end... and the small gap before the next one comes.",
+      "files": {
+        "maya": "female_week1_day2_10.m4a",
+        "bodhi": "male_week1_day2_10.m4a"
+      },
+      "durationSec": {
+        "maya": 20.63,
+        "bodhi": 19.67
+      },
+      "textSHA256": "38c062791a4f84b787665eaa863624e08889e8b3bf61fd1bc922b6144047d6b0",
+      "audioBundled": true,
+      "reviewedBy": "Pending lineage teacher review",
+      "reviewedOn": null
+    },
+    {
+      "id": "week1_day2_11",
+      "category": "first_week",
+      "lineages": [
+        "all"
+      ],
+      "text": "Let your attention open out now, from that one place to the whole body sitting here.",
+      "files": {
+        "maya": "female_week1_day2_11.m4a",
+        "bodhi": "male_week1_day2_11.m4a"
+      },
+      "durationSec": {
+        "maya": 7.26,
+        "bodhi": 6.47
+      },
+      "textSHA256": "d1fb086541adac1ad2ae092d6fa89c7442f17eaf51a75004b4e54d34e75bc314",
+      "audioBundled": true,
+      "reviewedBy": "Pending lineage teacher review",
+      "reviewedOn": null
+    },
+    {
+      "id": "week1_day2_12",
+      "category": "first_week",
+      "lineages": [
+        "all"
+      ],
+      "text": "The bell is about to ring. The place you chose goes with you. You can find it in a checkout line, or on a train, for one breath at a time.",
+      "files": {
+        "maya": "female_week1_day2_12.m4a",
+        "bodhi": "male_week1_day2_12.m4a"
+      },
+      "durationSec": {
+        "maya": 13.07,
+        "bodhi": 12.69
+      },
+      "textSHA256": "2f38e5cf9e61f076db120803d186b007ae335ad59518c8c16fd218b458ef435c",
+      "audioBundled": true,
+      "reviewedBy": "Pending lineage teacher review",
+      "reviewedOn": null
+    },
+    {
+      "id": "week1_day3_01",
+      "category": "first_week",
+      "lineages": [
+        "all"
+      ],
+      "text": "Welcome. Settle in the way you know. Upright, eyes resting, weight going down.",
+      "files": {
+        "maya": "female_week1_day3_01.m4a",
+        "bodhi": "male_week1_day3_01.m4a"
+      },
+      "durationSec": {
+        "maya": 11.71,
+        "bodhi": 10.61
+      },
+      "textSHA256": "abfb057c00507a869d4341c5dc1132c819d980b0abf3167fecf386e095841497",
+      "audioBundled": true,
+      "reviewedBy": "Pending lineage teacher review",
+      "reviewedOn": null
+    },
+    {
+      "id": "week1_day3_02",
+      "category": "first_week",
+      "lineages": [
+        "all"
+      ],
+      "text": "Let a few breaths go by without doing anything about them. The body often needs a minute before the mind will join it.",
+      "files": {
+        "maya": "female_week1_day3_02.m4a",
+        "bodhi": "male_week1_day3_02.m4a"
+      },
+      "durationSec": {
+        "maya": 9.68,
+        "bodhi": 9.8
+      },
+      "textSHA256": "be062bcb53ce4aaad560576410830c6235e1a591fa9861c90f9557bdb05ebb54",
+      "audioBundled": true,
+      "reviewedBy": "Pending lineage teacher review",
+      "reviewedOn": null
+    },
+    {
+      "id": "week1_day3_03",
+      "category": "first_week",
+      "lineages": [
+        "all"
+      ],
+      "text": "Now go to your place, the one where the breath is easy to feel. Nose, chest, belly, or hands. Rest there.",
+      "files": {
+        "maya": "female_week1_day3_03.m4a",
+        "bodhi": "male_week1_day3_03.m4a"
+      },
+      "durationSec": {
+        "maya": 14.95,
+        "bodhi": 13.84
+      },
+      "textSHA256": "3ad962bcb444b560eac1f3f204518ed65001b9b3a0c4e2e12f2760aa52bd5221",
+      "audioBundled": true,
+      "reviewedBy": "Pending lineage teacher review",
+      "reviewedOn": null
+    },
+    {
+      "id": "week1_day3_04",
+      "category": "first_week",
+      "lineages": [
+        "all"
+      ],
+      "text": "Today is about the moment you come back. Your mind will leave. It could be gone for two seconds, or for two minutes. Then something in you notices. You can't make that happen, but you can be glad when it does.",
+      "files": {
+        "maya": "female_week1_day3_04.m4a",
+        "bodhi": "male_week1_day3_04.m4a"
+      },
+      "durationSec": {
+        "maya": 21.93,
+        "bodhi": 21.85
+      },
+      "textSHA256": "d52de17f58351b343697bf0c402c6b2d5894b78ebfa8dc791a5d462bd15de8e3",
+      "audioBundled": true,
+      "reviewedBy": "Pending lineage teacher review",
+      "reviewedOn": null
+    },
+    {
+      "id": "week1_day3_05",
+      "category": "first_week",
+      "lineages": [
+        "all"
+      ],
+      "text": "If you've been away, say one quiet word to yourself. Thinking. Say it the way you'd name a bird. Then let the next breath bring you home.",
+      "files": {
+        "maya": "female_week1_day3_05.m4a",
+        "bodhi": "male_week1_day3_05.m4a"
+      },
+      "durationSec": {
+        "maya": 15.5,
+        "bodhi": 15.15
+      },
+      "textSHA256": "b303676c09e1a4e1007e2fd4d90ae90435f5d353783fb44c9f9e1fcbe9413d3c",
+      "audioBundled": true,
+      "reviewedBy": "Pending lineage teacher review",
+      "reviewedOn": null
+    },
+    {
+      "id": "week1_day3_06",
+      "category": "first_week",
+      "lineages": [
+        "all"
+      ],
+      "text": "Have you been away? Good, you noticed. There's no need to go back and find out how you left. Just feel this breath.",
+      "files": {
+        "maya": "female_week1_day3_06.m4a",
+        "bodhi": "male_week1_day3_06.m4a"
+      },
+      "durationSec": {
+        "maya": 12.66,
+        "bodhi": 12.63
+      },
+      "textSHA256": "cfb1fdf60970a015bb68515bf257a8ce981611589c43ad8efa3491eb6bb51582",
+      "audioBundled": true,
+      "reviewedBy": "Pending lineage teacher review",
+      "reviewedOn": null
+    },
+    {
+      "id": "week1_day3_07",
+      "category": "first_week",
+      "lineages": [
+        "all"
+      ],
+      "text": "Look at how you come back. If there's a tug in it, or a little scolding, try it more slowly. Think of walking a sleepy child back to bed. No lecture, just a hand to hold.",
+      "files": {
+        "maya": "female_week1_day3_07.m4a",
+        "bodhi": "male_week1_day3_07.m4a"
+      },
+      "durationSec": {
+        "maya": 18.05,
+        "bodhi": 17.79
+      },
+      "textSHA256": "25e673251fa267d2bc7317da046d92467b8c26b95c89dbe466cd5bb0efc19ce7",
+      "audioBundled": true,
+      "reviewedBy": "Pending lineage teacher review",
+      "reviewedOn": null
+    },
+    {
+      "id": "week1_day3_08",
+      "category": "first_week",
+      "lineages": [
+        "all"
+      ],
+      "text": "You might come back ten times in one sit, or fifty. Each time is practice at the very thing you're here to learn.",
+      "files": {
+        "maya": "female_week1_day3_08.m4a",
+        "bodhi": "male_week1_day3_08.m4a"
+      },
+      "durationSec": {
+        "maya": 10.11,
+        "bodhi": 10.08
+      },
+      "textSHA256": "e52e69eb15373204629166e98e4ee5471aae9e3db3dd876988d8caabc72769dc",
+      "audioBundled": true,
+      "reviewedBy": "Pending lineage teacher review",
+      "reviewedOn": null
+    },
+    {
+      "id": "week1_day3_09",
+      "category": "first_week",
+      "lineages": [
+        "all"
+      ],
+      "text": "Let the word go now, and the place too. Sit for a moment with nowhere to come back to.",
+      "files": {
+        "maya": "female_week1_day3_09.m4a",
+        "bodhi": "male_week1_day3_09.m4a"
+      },
+      "durationSec": {
+        "maya": 8.27,
+        "bodhi": 8.05
+      },
+      "textSHA256": "388cd5f96dbf5070313c766bfada6dcd11832f1fa345407de0894869a8173b2e",
+      "audioBundled": true,
+      "reviewedBy": "Pending lineage teacher review",
+      "reviewedOn": null
+    },
+    {
+      "id": "week1_day3_10",
+      "category": "first_week",
+      "lineages": [
+        "all"
+      ],
+      "text": "The bell is close. Later on, you may catch your mind wandering while you wash a cup, or walk somewhere. That's the same moment. You can be glad of it there too.",
+      "files": {
+        "maya": "female_week1_day3_10.m4a",
+        "bodhi": "male_week1_day3_10.m4a"
+      },
+      "durationSec": {
+        "maya": 15.11,
+        "bodhi": 15.15
+      },
+      "textSHA256": "c010ddf11765dae1b49fc98b0942cc391b860a37ff1db27bbc9560b6fa5944d7",
+      "audioBundled": true,
+      "reviewedBy": "Pending lineage teacher review",
+      "reviewedOn": null
+    },
+    {
+      "id": "week1_day4_01",
+      "category": "first_week",
+      "lineages": [
+        "all"
+      ],
+      "text": "Welcome. Find your seat, and let your eyes rest. If anything is pinching, or cold, fix that first. Comfort helps.",
+      "files": {
+        "maya": "female_week1_day4_01.m4a",
+        "bodhi": "male_week1_day4_01.m4a"
+      },
+      "durationSec": {
+        "maya": 15.39,
+        "bodhi": 14.42
+      },
+      "textSHA256": "709b9f8e7001189c0f1f371c775cbdb7aabd4b9cdcbc358a61c5e411f012b922",
+      "audioBundled": true,
+      "reviewedBy": "Pending lineage teacher review",
+      "reviewedOn": null
+    },
+    {
+      "id": "week1_day4_02",
+      "category": "first_week",
+      "lineages": [
+        "all"
+      ],
+      "text": "Go to your place, and rest there for a few breaths. Let the day slow down around you.",
+      "files": {
+        "maya": "female_week1_day4_02.m4a",
+        "bodhi": "male_week1_day4_02.m4a"
+      },
+      "durationSec": {
+        "maya": 8.9,
+        "bodhi": 8.22
+      },
+      "textSHA256": "d402395f79562a2d8d2b2ce931029109f7b2cb17258f2349ffc90c9ea6b113fe",
+      "audioBundled": true,
+      "reviewedBy": "Pending lineage teacher review",
+      "reviewedOn": null
+    },
+    {
+      "id": "week1_day4_03",
+      "category": "first_week",
+      "lineages": [
+        "all"
+      ],
+      "text": "So far the breath has had one small room. Today we'll give it the whole house. Feel the belly move as you breathe... now the ribs, at the front and the sides... and now the back.",
+      "files": {
+        "maya": "female_week1_day4_03.m4a",
+        "bodhi": "male_week1_day4_03.m4a"
+      },
+      "durationSec": {
+        "maya": 24.7,
+        "bodhi": 23.72
+      },
+      "textSHA256": "44da9095af11d596f629cd86a5895acb0fa2c954a55310eed4082b4b98fcb9a0",
+      "audioBundled": true,
+      "reviewedBy": "Pending lineage teacher review",
+      "reviewedOn": null
+    },
+    {
+      "id": "week1_day4_04",
+      "category": "first_week",
+      "lineages": [
+        "all"
+      ],
+      "text": "The shoulders ride along too, very slightly. And the arms, all the way down to the hands. You may feel movement there, or warmth, or nothing much. Any of those is fine.",
+      "files": {
+        "maya": "female_week1_day4_04.m4a",
+        "bodhi": "male_week1_day4_04.m4a"
+      },
+      "durationSec": {
+        "maya": 19.33,
+        "bodhi": 17.84
+      },
+      "textSHA256": "db6539ad2fd79f7b00fee3db3b43f49e4608b1d93d1028d81c3047158c6f7b9f",
+      "audioBundled": true,
+      "reviewedBy": "Pending lineage teacher review",
+      "reviewedOn": null
+    },
+    {
+      "id": "week1_day4_05",
+      "category": "first_week",
+      "lineages": [
+        "all"
+      ],
+      "text": "Go down through the hips and the legs, to the feet. On each breath out, let them soften a little.",
+      "files": {
+        "maya": "female_week1_day4_05.m4a",
+        "bodhi": "male_week1_day4_05.m4a"
+      },
+      "durationSec": {
+        "maya": 10.13,
+        "bodhi": 9.02
+      },
+      "textSHA256": "ec20c063566798358c99600c47db7b2fc2f30b4b5e62257cdd4211cd71e4b122",
+      "audioBundled": true,
+      "reviewedBy": "Pending lineage teacher review",
+      "reviewedOn": null
+    },
+    {
+      "id": "week1_day4_06",
+      "category": "first_week",
+      "lineages": [
+        "all"
+      ],
+      "text": "Now all of it at once. One body, breathing. Let your attention be as wide as your skin.",
+      "files": {
+        "maya": "female_week1_day4_06.m4a",
+        "bodhi": "male_week1_day4_06.m4a"
+      },
+      "durationSec": {
+        "maya": 11.7,
+        "bodhi": 10.22
+      },
+      "textSHA256": "7cba596999b4756dcbba6dc21d130f96a690d0e2abf365e3b1461660c669f7a0",
+      "audioBundled": true,
+      "reviewedBy": "Pending lineage teacher review",
+      "reviewedOn": null
+    },
+    {
+      "id": "week1_day4_07",
+      "category": "first_week",
+      "lineages": [
+        "all"
+      ],
+      "text": "What kind of breath would feel good right now? Try one that's a little longer... or a little shorter. See which the body prefers, and then let it carry on by itself.",
+      "files": {
+        "maya": "female_week1_day4_07.m4a",
+        "bodhi": "male_week1_day4_07.m4a"
+      },
+      "durationSec": {
+        "maya": 18.46,
+        "bodhi": 17.16
+      },
+      "textSHA256": "c6227d6b016831c48f21037989725e64dcd31f6cb9a4465e544ada43b331a787",
+      "audioBundled": true,
+      "reviewedBy": "Pending lineage teacher review",
+      "reviewedOn": null
+    },
+    {
+      "id": "week1_day4_08",
+      "category": "first_week",
+      "lineages": [
+        "all"
+      ],
+      "text": "If some part of you is tight, you don't have to win against it. Let the breath move around it, the way water goes around a stone. If it really hurts, move. That's always allowed.",
+      "files": {
+        "maya": "female_week1_day4_08.m4a",
+        "bodhi": "male_week1_day4_08.m4a"
+      },
+      "durationSec": {
+        "maya": 18.63,
+        "bodhi": 17.73
+      },
+      "textSHA256": "33cb7695a596efe955e5d3969e930eadf5ded55e2a5f9d4031f21b2b1b4d6080",
+      "audioBundled": true,
+      "reviewedBy": "Pending lineage teacher review",
+      "reviewedOn": null
+    },
+    {
+      "id": "week1_day4_09",
+      "category": "first_week",
+      "lineages": [
+        "all"
+      ],
+      "text": "Is there anywhere that feels pleasant, even slightly? Warm hands, perhaps, or an easy belly. Let yourself like it.",
+      "files": {
+        "maya": "female_week1_day4_09.m4a",
+        "bodhi": "male_week1_day4_09.m4a"
+      },
+      "durationSec": {
+        "maya": 12.68,
+        "bodhi": 11.72
+      },
+      "textSHA256": "6ee6af09bdeafd23a3c581a7e863b3ec774c9059346b4db652627e563a1a969c",
+      "audioBundled": true,
+      "reviewedBy": "Pending lineage teacher review",
+      "reviewedOn": null
+    },
+    {
+      "id": "week1_day4_10",
+      "category": "first_week",
+      "lineages": [
+        "all"
+      ],
+      "text": "The bell is about to ring. When it does, keep feeling the whole body as you start to move. See how long it stays with you.",
+      "files": {
+        "maya": "female_week1_day4_10.m4a",
+        "bodhi": "male_week1_day4_10.m4a"
+      },
+      "durationSec": {
+        "maya": 12.26,
+        "bodhi": 11.4
+      },
+      "textSHA256": "3d07fcedc6dc47db9354b2f8011c459d97732de9c5af069452a6fe988e505f85",
+      "audioBundled": true,
+      "reviewedBy": "Pending lineage teacher review",
+      "reviewedOn": null
+    },
+    {
+      "id": "week1_day5_01",
+      "category": "first_week",
+      "lineages": [
+        "all"
+      ],
+      "text": "Welcome. Upright, and at ease. Let your eyes rest, and feel the body's weight settling.",
+      "files": {
+        "maya": "female_week1_day5_01.m4a",
+        "bodhi": "male_week1_day5_01.m4a"
+      },
+      "durationSec": {
+        "maya": 11.27,
+        "bodhi": 10.53
+      },
+      "textSHA256": "9055c2970826b09aca841069e36ccf38383b4b5669c54f84eb11246a0e22b916",
+      "audioBundled": true,
+      "reviewedBy": "Pending lineage teacher review",
+      "reviewedOn": null
+    },
+    {
+      "id": "week1_day5_02",
+      "category": "first_week",
+      "lineages": [
+        "all"
+      ],
+      "text": "Go to your place, or to the whole body breathing. Whichever feels more like home today.",
+      "files": {
+        "maya": "female_week1_day5_02.m4a",
+        "bodhi": "male_week1_day5_02.m4a"
+      },
+      "durationSec": {
+        "maya": 8.79,
+        "bodhi": 8.77
+      },
+      "textSHA256": "c945b38db3d606c619c66b047bd89e07815a1f84274cca6194f4a83b320eb9a2",
+      "audioBundled": true,
+      "reviewedBy": "Pending lineage teacher review",
+      "reviewedOn": null
+    },
+    {
+      "id": "week1_day5_03",
+      "category": "first_week",
+      "lineages": [
+        "all"
+      ],
+      "text": "Sooner or later, some weather blows in. People who meditate have been meeting the same five kinds for more than two thousand years, so you're in good company.",
+      "files": {
+        "maya": "female_week1_day5_03.m4a",
+        "bodhi": "male_week1_day5_03.m4a"
+      },
+      "durationSec": {
+        "maya": 13.18,
+        "bodhi": 12.78
+      },
+      "textSHA256": "99cae10805eeee1b9c101008facb2c0e7be92a6aeb8ac6b5d545fdcc5bbdc3eb",
+      "audioBundled": true,
+      "reviewedBy": "Pending lineage teacher review",
+      "reviewedOn": null
+    },
+    {
+      "id": "week1_day5_04",
+      "category": "first_week",
+      "lineages": [
+        "all"
+      ],
+      "text": "There's wanting. The mind leans toward something nicer. A snack, a message, a better sit than this one.",
+      "files": {
+        "maya": "female_week1_day5_04.m4a",
+        "bodhi": "male_week1_day5_04.m4a"
+      },
+      "durationSec": {
+        "maya": 11.42,
+        "bodhi": 11.35
+      },
+      "textSHA256": "b7cd2bf750b4f5b9fcb8503e6acf67beef351bb2aaccb4607d6b93bc3d7c9d40",
+      "audioBundled": true,
+      "reviewedBy": "Pending lineage teacher review",
+      "reviewedOn": null
+    },
+    {
+      "id": "week1_day5_05",
+      "category": "first_week",
+      "lineages": [
+        "all"
+      ],
+      "text": "There's not wanting. An itch, a noise next door, something someone said on Tuesday.",
+      "files": {
+        "maya": "female_week1_day5_05.m4a",
+        "bodhi": "male_week1_day5_05.m4a"
+      },
+      "durationSec": {
+        "maya": 8.87,
+        "bodhi": 8.5
+      },
+      "textSHA256": "85ce18ba57731339f00b807d6ef37e296b99ea806d01dbce2ce94ded564e7712",
+      "audioBundled": true,
+      "reviewedBy": "Pending lineage teacher review",
+      "reviewedOn": null
+    },
+    {
+      "id": "week1_day5_06",
+      "category": "first_week",
+      "lineages": [
+        "all"
+      ],
+      "text": "There's sleepiness, when everything turns to wool. And there's restlessness, when everything turns to bees.",
+      "files": {
+        "maya": "female_week1_day5_06.m4a",
+        "bodhi": "male_week1_day5_06.m4a"
+      },
+      "durationSec": {
+        "maya": 10.75,
+        "bodhi": 10.29
+      },
+      "textSHA256": "5a33e50e728e471f0d4f6294e9df066bfe340bcbaf5625aeb06c2beb54eafc4c",
+      "audioBundled": true,
+      "reviewedBy": "Pending lineage teacher review",
+      "reviewedOn": null
+    },
+    {
+      "id": "week1_day5_07",
+      "category": "first_week",
+      "lineages": [
+        "all"
+      ],
+      "text": "And there's doubt. It sounds very sensible. It says, this isn't working. Or, other people can do this.",
+      "files": {
+        "maya": "female_week1_day5_07.m4a",
+        "bodhi": "male_week1_day5_07.m4a"
+      },
+      "durationSec": {
+        "maya": 12.61,
+        "bodhi": 12.63
+      },
+      "textSHA256": "7bc2b08468351eefee6a3b27a4049b2cd7f3c45b6a5a6f88df166535d656f9f7",
+      "audioBundled": true,
+      "reviewedBy": "Pending lineage teacher review",
+      "reviewedOn": null
+    },
+    {
+      "id": "week1_day5_08",
+      "category": "first_week",
+      "lineages": [
+        "all"
+      ],
+      "text": "When one of them comes, know which one it is. Feel where it sits in the body, for a breath or two. Then come home.",
+      "files": {
+        "maya": "female_week1_day5_08.m4a",
+        "bodhi": "male_week1_day5_08.m4a"
+      },
+      "durationSec": {
+        "maya": 11.73,
+        "bodhi": 12.15
+      },
+      "textSHA256": "e17986c23371cdd9c611ed8d0f456b06719b8551275733dcac256d71eeb56d30",
+      "audioBundled": true,
+      "reviewedBy": "Pending lineage teacher review",
+      "reviewedOn": null
+    },
+    {
+      "id": "week1_day5_09",
+      "category": "first_week",
+      "lineages": [
+        "all"
+      ],
+      "text": "What's the weather now? If it's clear, enjoy it. If something's here, greet it by name. Hello, wanting. Hello, bees.",
+      "files": {
+        "maya": "female_week1_day5_09.m4a",
+        "bodhi": "male_week1_day5_09.m4a"
+      },
+      "durationSec": {
+        "maya": 15.31,
+        "bodhi": 15.06
+      },
+      "textSHA256": "ef305699cbc4a6e03a7cbef96e760d405213bf4fcaa6c3835f95f78797fab835",
+      "audioBundled": true,
+      "reviewedBy": "Pending lineage teacher review",
+      "reviewedOn": null
+    },
+    {
+      "id": "week1_day5_10",
+      "category": "first_week",
+      "lineages": [
+        "all"
+      ],
+      "text": "You don't have to chase it away. Give it some room, and keep breathing beside it. Weather changes by itself.",
+      "files": {
+        "maya": "female_week1_day5_10.m4a",
+        "bodhi": "male_week1_day5_10.m4a"
+      },
+      "durationSec": {
+        "maya": 10.57,
+        "bodhi": 10.67
+      },
+      "textSHA256": "44369ca2898b71623413edad0847f0dc9466df47dd61344b86a375c3892f1069",
+      "audioBundled": true,
+      "reviewedBy": "Pending lineage teacher review",
+      "reviewedOn": null
+    },
+    {
+      "id": "week1_day5_11",
+      "category": "first_week",
+      "lineages": [
+        "all"
+      ],
+      "text": "Let the names go now. Feel the whole body sitting here, in whatever weather is left.",
+      "files": {
+        "maya": "female_week1_day5_11.m4a",
+        "bodhi": "male_week1_day5_11.m4a"
+      },
+      "durationSec": {
+        "maya": 8.25,
+        "bodhi": 7.97
+      },
+      "textSHA256": "56ab4133005db10e4c71d2fc4a49630a0f4c44b01266a2f2fad2f6f002271bce",
+      "audioBundled": true,
+      "reviewedBy": "Pending lineage teacher review",
+      "reviewedOn": null
+    },
+    {
+      "id": "week1_day5_12",
+      "category": "first_week",
+      "lineages": [
+        "all"
+      ],
+      "text": "The bell is close. If one of the five turns up later today, you'll know its name. Sometimes that's enough to loosen it a little.",
+      "files": {
+        "maya": "female_week1_day5_12.m4a",
+        "bodhi": "male_week1_day5_12.m4a"
+      },
+      "durationSec": {
+        "maya": 11.79,
+        "bodhi": 11.66
+      },
+      "textSHA256": "4f816cd6f0e171e4cebc9c218af6d423e3e6c8ef58990c6780c001ffa0494179",
+      "audioBundled": true,
+      "reviewedBy": "Pending lineage teacher review",
+      "reviewedOn": null
+    },
+    {
+      "id": "week1_day6_01",
+      "category": "first_week",
+      "lineages": [
+        "all"
+      ],
+      "text": "Welcome. Make yourself comfortable today. Properly comfortable. Let your eyes rest.",
+      "files": {
+        "maya": "female_week1_day6_01.m4a",
+        "bodhi": "male_week1_day6_01.m4a"
+      },
+      "durationSec": {
+        "maya": 12.23,
+        "bodhi": 10.46
+      },
+      "textSHA256": "34825da05d4079273cfbfab413e1eefef8402ddb36f95085b4c1e2c5063a6aef",
+      "audioBundled": true,
+      "reviewedBy": "Pending lineage teacher review",
+      "reviewedOn": null
+    },
+    {
+      "id": "week1_day6_02",
+      "category": "first_week",
+      "lineages": [
+        "all"
+      ],
+      "text": "Take a few breaths in your place. Let the shoulders down, and soften the hands.",
+      "files": {
+        "maya": "female_week1_day6_02.m4a",
+        "bodhi": "male_week1_day6_02.m4a"
+      },
+      "durationSec": {
+        "maya": 7.96,
+        "bodhi": 7.77
+      },
+      "textSHA256": "9647ef4770efc3bb0c1ce9929e86404c62961e17bf0edc8576313dca60638d7a",
+      "audioBundled": true,
+      "reviewedBy": "Pending lineage teacher review",
+      "reviewedOn": null
+    },
+    {
+      "id": "week1_day6_03",
+      "category": "first_week",
+      "lineages": [
+        "all"
+      ],
+      "text": "Bring to mind someone who's easy to love. Keep it simple. A child, an old friend, a dog. If the first one to come feels too tender today, choose another.",
+      "files": {
+        "maya": "female_week1_day6_03.m4a",
+        "bodhi": "male_week1_day6_03.m4a"
+      },
+      "durationSec": {
+        "maya": 17.6,
+        "bodhi": 16.71
+      },
+      "textSHA256": "912027e487d764f08d36c7d76a0e235dfda629eea7bf16431f8547d0e1d29edc",
+      "audioBundled": true,
+      "reviewedBy": "Pending lineage teacher review",
+      "reviewedOn": null
+    },
+    {
+      "id": "week1_day6_04",
+      "category": "first_week",
+      "lineages": [
+        "all"
+      ],
+      "text": "Imagine them close by, and glad to see you. See what happens in the chest, or around the eyes. There may be some warmth. It may be very small. Small is plenty.",
+      "files": {
+        "maya": "female_week1_day6_04.m4a",
+        "bodhi": "male_week1_day6_04.m4a"
+      },
+      "durationSec": {
+        "maya": 19.35,
+        "bodhi": 18.46
+      },
+      "textSHA256": "cfffb5caa431fffe73b3db034ffec072997b59fdd15248710fb27f8272b0f343",
+      "audioBundled": true,
+      "reviewedBy": "Pending lineage teacher review",
+      "reviewedOn": null
+    },
+    {
+      "id": "week1_day6_05",
+      "category": "first_week",
+      "lineages": [
+        "all"
+      ],
+      "text": "Wish them something good, in your own words or in these. May you be happy... May you be safe... May you be at ease.",
+      "files": {
+        "maya": "female_week1_day6_05.m4a",
+        "bodhi": "male_week1_day6_05.m4a"
+      },
+      "durationSec": {
+        "maya": 17.38,
+        "bodhi": 16.47
+      },
+      "textSHA256": "d6e508f3d5a3c664b5584c8fa68004c470293f7e666c25d9746227f35daf1497",
+      "audioBundled": true,
+      "reviewedBy": "Pending lineage teacher review",
+      "reviewedOn": null
+    },
+    {
+      "id": "week1_day6_06",
+      "category": "first_week",
+      "lineages": [
+        "all"
+      ],
+      "text": "If a small smile comes, let it. You don't have to hold it there.",
+      "files": {
+        "maya": "female_week1_day6_06.m4a",
+        "bodhi": "male_week1_day6_06.m4a"
+      },
+      "durationSec": {
+        "maya": 6.97,
+        "bodhi": 6.21
+      },
+      "textSHA256": "d12fef0e1c3db0176e91b7546f4e41c6d8d9e957a5bba38b82fc8435d7503ca9",
+      "audioBundled": true,
+      "reviewedBy": "Pending lineage teacher review",
+      "reviewedOn": null
+    },
+    {
+      "id": "week1_day6_07",
+      "category": "first_week",
+      "lineages": [
+        "all"
+      ],
+      "text": "Now turn the same wish around, so that you're included in it. May I be happy... May I be safe... May I be at ease.",
+      "files": {
+        "maya": "female_week1_day6_07.m4a",
+        "bodhi": "male_week1_day6_07.m4a"
+      },
+      "durationSec": {
+        "maya": 17.79,
+        "bodhi": 17.12
+      },
+      "textSHA256": "950da61cc6b0ed7afa5b2568e48b0db019116c81b57684d7ee84f1b0d823f595",
+      "audioBundled": true,
+      "reviewedBy": "Pending lineage teacher review",
+      "reviewedOn": null
+    },
+    {
+      "id": "week1_day6_08",
+      "category": "first_week",
+      "lineages": [
+        "all"
+      ],
+      "text": "If that felt awkward, it does for many people. Go back to the one who's easy to love, and imagine them wishing it for you.",
+      "files": {
+        "maya": "female_week1_day6_08.m4a",
+        "bodhi": "male_week1_day6_08.m4a"
+      },
+      "durationSec": {
+        "maya": 10.6,
+        "bodhi": 10.35
+      },
+      "textSHA256": "47a71503b8baaacfbf53e7932b8afea0950474606af27f311037f494e9db727d",
+      "audioBundled": true,
+      "reviewedBy": "Pending lineage teacher review",
+      "reviewedOn": null
+    },
+    {
+      "id": "week1_day6_09",
+      "category": "first_week",
+      "lineages": [
+        "all"
+      ],
+      "text": "If the warmth is there, rest in it, the way you've been resting with the breath. If it isn't, rest with the breath. The wish still counts.",
+      "files": {
+        "maya": "female_week1_day6_09.m4a",
+        "bodhi": "male_week1_day6_09.m4a"
+      },
+      "durationSec": {
+        "maya": 13.68,
+        "bodhi": 12.78
+      },
+      "textSHA256": "d702119e6dd9e4e5d0cb01d72aaf0035e091d554c4c724021b6721fbc9390139",
+      "audioBundled": true,
+      "reviewedBy": "Pending lineage teacher review",
+      "reviewedOn": null
+    },
+    {
+      "id": "week1_day6_10",
+      "category": "first_week",
+      "lineages": [
+        "all"
+      ],
+      "text": "Let the words go. Feel the whole body sitting here, and whatever warmth is left in it.",
+      "files": {
+        "maya": "female_week1_day6_10.m4a",
+        "bodhi": "male_week1_day6_10.m4a"
+      },
+      "durationSec": {
+        "maya": 8.31,
+        "bodhi": 7.91
+      },
+      "textSHA256": "f1314a4dd414507b6eb6a15bf3ea7dcc785fb44c30f79446f89189dd8b634e6f",
+      "audioBundled": true,
+      "reviewedBy": "Pending lineage teacher review",
+      "reviewedOn": null
+    },
+    {
+      "id": "week1_day6_11",
+      "category": "first_week",
+      "lineages": [
+        "all"
+      ],
+      "text": "The bell is about to ring. You might try one of these wishes on a stranger today. They won't know. You will.",
+      "files": {
+        "maya": "female_week1_day6_11.m4a",
+        "bodhi": "male_week1_day6_11.m4a"
+      },
+      "durationSec": {
+        "maya": 11.49,
+        "bodhi": 11.05
+      },
+      "textSHA256": "b60dec6c8d74e5b3697c339222bd870de742f67bb14f30f9476f1ad4f8e0b27d",
+      "audioBundled": true,
+      "reviewedBy": "Pending lineage teacher review",
+      "reviewedOn": null
+    },
+    {
+      "id": "week1_day7_01",
+      "category": "first_week",
+      "lineages": [
+        "all"
+      ],
+      "text": "Welcome. You know how this starts, so I'll say less today. Settle the body in your own way.",
+      "files": {
+        "maya": "female_week1_day7_01.m4a",
+        "bodhi": "male_week1_day7_01.m4a"
+      },
+      "durationSec": {
+        "maya": 11.45,
+        "bodhi": 10.24
+      },
+      "textSHA256": "7ce43299b7c73aa21a97b6904295cd97244cece5adafdea55e2ac105720322d8",
+      "audioBundled": true,
+      "reviewedBy": "Pending lineage teacher review",
+      "reviewedOn": null
+    },
+    {
+      "id": "week1_day7_02",
+      "category": "first_week",
+      "lineages": [
+        "all"
+      ],
+      "text": "Find your home for this sit. The breath in its place... the whole body breathing... or the warmth of a kind wish. Choose the one you'd be glad to stay with.",
+      "files": {
+        "maya": "female_week1_day7_02.m4a",
+        "bodhi": "male_week1_day7_02.m4a"
+      },
+      "durationSec": {
+        "maya": 21.65,
+        "bodhi": 20.39
+      },
+      "textSHA256": "a4e37b0327aa87e315280cc6b9c1f0965a65db7b5b55179d99455b1b40c6eeaf",
+      "audioBundled": true,
+      "reviewedBy": "Pending lineage teacher review",
+      "reviewedOn": null
+    },
+    {
+      "id": "week1_day7_03",
+      "category": "first_week",
+      "lineages": [
+        "all"
+      ],
+      "text": "If you've been away, welcome back.",
+      "files": {
+        "maya": "female_week1_day7_03.m4a",
+        "bodhi": "male_week1_day7_03.m4a"
+      },
+      "durationSec": {
+        "maya": 3.28,
+        "bodhi": 2.9
+      },
+      "textSHA256": "bd448f582eed7fb00dc14cb58b4ed5bd6b3ff272dd7a885298aa5c8b0b7a23f3",
+      "audioBundled": true,
+      "reviewedBy": "Pending lineage teacher review",
+      "reviewedOn": null
+    },
+    {
+      "id": "week1_day7_04",
+      "category": "first_week",
+      "lineages": [
+        "all"
+      ],
+      "text": "Is there something pleasant here? It may be very quiet. An ease in the breath, or in having nothing to do. If you find it, rest your attention there. If you don't, stay with your home.",
+      "files": {
+        "maya": "female_week1_day7_04.m4a",
+        "bodhi": "male_week1_day7_04.m4a"
+      },
+      "durationSec": {
+        "maya": 21.08,
+        "bodhi": 19.7
+      },
+      "textSHA256": "58732039010a50d0be7c0fbf27df9120bc83502975362274956464b7f8803bfe",
+      "audioBundled": true,
+      "reviewedBy": "Pending lineage teacher review",
+      "reviewedOn": null
+    },
+    {
+      "id": "week1_day7_05",
+      "category": "first_week",
+      "lineages": [
+        "all"
+      ],
+      "text": "Still sitting. Still breathing.",
+      "files": {
+        "maya": "female_week1_day7_05.m4a",
+        "bodhi": "male_week1_day7_05.m4a"
+      },
+      "durationSec": {
+        "maya": 5.0,
+        "bodhi": 4.13
+      },
+      "textSHA256": "8a39c20a5a300023c9bcd82aeca5d110d6b214261572f63494137c707565d834",
+      "audioBundled": true,
+      "reviewedBy": "Pending lineage teacher review",
+      "reviewedOn": null
+    },
+    {
+      "id": "week1_day7_06",
+      "category": "first_week",
+      "lineages": [
+        "all"
+      ],
+      "text": "Let go of the home you chose, and feel the whole body here.",
+      "files": {
+        "maya": "female_week1_day7_06.m4a",
+        "bodhi": "male_week1_day7_06.m4a"
+      },
+      "durationSec": {
+        "maya": 5.65,
+        "bodhi": 5.1
+      },
+      "textSHA256": "96f3ddad27a4d0c3bf397c99c62853747be43e95cc8a53bdd797befc0cd794a2",
+      "audioBundled": true,
+      "reviewedBy": "Pending lineage teacher review",
+      "reviewedOn": null
+    },
+    {
+      "id": "week1_day7_07",
+      "category": "first_week",
+      "lineages": [
+        "all"
+      ],
+      "text": "This is the last of the seven. You've found a seat, a place to rest, and a kind way of coming back. Where you go from here is up to you, and so is when. You can return to any of these, as often as you like. The bell is close.",
+      "files": {
+        "maya": "female_week1_day7_07.m4a",
+        "bodhi": "male_week1_day7_07.m4a"
+      },
+      "durationSec": {
+        "maya": 23.88,
+        "bodhi": 22.5
+      },
+      "textSHA256": "95ba66e831aa8f9ebe7b646fd3c0fe04b55155d3a754070505079dba95cb1f81",
+      "audioBundled": true,
       "reviewedBy": "Pending lineage teacher review",
       "reviewedOn": null
     }

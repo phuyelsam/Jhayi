@@ -91,6 +91,11 @@ struct CueScheduler: Sendable {
     let events: [ScheduledSessionEvent]
     private(set) var firedIDs: Set<String> = []
 
+    /// A guided sit has its own fixed lines, so the lineage's cues and interval bells stay out of it.
+    init(guidedDay: FirstWeekDay) {
+        self.events = guidedDay.events
+    }
+
     init(
         protocolPlan: StageProtocolPlan,
         plannedDuration: TimeInterval,

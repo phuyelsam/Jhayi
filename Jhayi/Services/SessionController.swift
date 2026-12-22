@@ -18,6 +18,8 @@ struct JhanaSitConfig: Identifiable, Hashable, Sendable {
     let preSitPranayama: PranayamaPractice?
     /// Vasī Lab: Vuṭṭhāna emergence practice (no target bell; safety bell 10 min after target).
     let emergencePracticeMode: Bool
+    /// Set for a sit from the guided first week, whose own lines replace the lineage's cues.
+    let guidedDay: FirstWeekDay?
 
     init(
         id: UUID = UUID(),
@@ -30,7 +32,8 @@ struct JhanaSitConfig: Identifiable, Hashable, Sendable {
         soundscape: AmbientSoundscape,
         voiceListeningEnabled: Bool,
         preSitPranayama: PranayamaPractice? = nil,
-        emergencePracticeMode: Bool = false
+        emergencePracticeMode: Bool = false,
+        guidedDay: FirstWeekDay? = nil
     ) {
         self.id = id
         self.stage = stage
@@ -43,7 +46,23 @@ struct JhanaSitConfig: Identifiable, Hashable, Sendable {
         self.voiceListeningEnabled = voiceListeningEnabled
         self.preSitPranayama = preSitPranayama
         self.emergencePracticeMode = emergencePracticeMode
+        self.guidedDay = guidedDay
     }
+
+    /// A sit from the guided first week. It belongs to the first stage, whichever stage the meditator has chosen.
+    init(guidedDay: FirstWeekDay, profile: UserProfile) {
+        self.init(
+            stage: .foundation,
+            lineage: profile.selectedLineage,
+            durationMinutes: FirstWeekDay.minutes,
+            guidanceDensity: .openingAndSparse,
+            soundscape: profile.preferredSoundscape,
+            voiceListeningEnabled: profile.voiceListeningEnabledByDefault,
+            guidedDay: guidedDay
+        )
+    }
+
+    var title: String { guidedDay?.sitTitle ?? stage.shortTitle }
 }
 
 enum PauseReason: Equatable, Sendable {
@@ -108,7 +127,10 @@ final class SessionController {
     private var confirmationTimeoutTask: Task<Void, Never>?
     private var emergenceAdvanceTask: Task<Void, Never>?
     private var heartbeatTask: Task<Void, Never>?
+    private var groundingFollowUpTask: Task<Void, Never>?
     private var startedFromPrepBridge: Bool = false
+    /// The last scheduled line, kept so that pausing in the middle of one does not lose it.
+    private var lastLine: (cue: GuidedVoiceCue, duration: TimeInterval, endsAt: TimeInterval)?
 
     init(
         config: JhanaSitConfig,
@@ -138,20 +160,30 @@ final class SessionController {
         self.lastInteractionAt = now
         self.activeBannerMessage = "Close your eyes gently and place your phone beside your cushion."
 
-        self.scheduler = CueScheduler(
-            protocolPlan: protocolPlan,
-            plannedDuration: plannedSec,
-            guidanceDensity: config.guidanceDensity,
-            closingCueEnabled: config.closingCueEnabled,
-            intervalBell: config.intervalBell,
-            startedFromPrepBridge: false
-        )
+        self.scheduler = Self.makeScheduler(config: config, plan: protocolPlan, plannedDuration: plannedSec, fromPrepBridge: false)
 
         if let prep = config.preSitPranayama {
             self.phase = .preparing(prep)
         } else {
             self.phase = .sitting
         }
+    }
+
+    private static func makeScheduler(
+        config: JhanaSitConfig,
+        plan: StageProtocolPlan,
+        plannedDuration: TimeInterval,
+        fromPrepBridge: Bool
+    ) -> CueScheduler {
+        if let day = config.guidedDay { return CueScheduler(guidedDay: day) }
+        return CueScheduler(
+            protocolPlan: plan,
+            plannedDuration: plannedDuration,
+            guidanceDensity: config.guidanceDensity,
+            closingCueEnabled: config.closingCueEnabled,
+            intervalBell: config.intervalBell,
+            startedFromPrepBridge: fromPrepBridge
+        )
     }
 
     // MARK: - Live Wall-Clock Accessors
@@ -197,19 +229,14 @@ final class SessionController {
         timeToSettleSeconds = nil
         emergenceOffsetSeconds = nil
 
-        scheduler = CueScheduler(
-            protocolPlan: protocolPlan,
-            plannedDuration: plannedSec,
-            guidanceDensity: config.guidanceDensity,
-            closingCueEnabled: config.closingCueEnabled,
-            intervalBell: config.intervalBell,
-            startedFromPrepBridge: fromPrepBridge
-        )
+        scheduler = Self.makeScheduler(config: config, plan: protocolPlan, plannedDuration: plannedSec, fromPrepBridge: fromPrepBridge)
+        lastLine = nil
 
         hapticEngine.isEnabled = profile.hapticsEnabled
         soundscapeEngine.ambientVolume = profile.ambientVolume
         soundscapeEngine.chimeAndVoiceVolume = profile.chimeAndVoiceVolume
-        soundscapeEngine.voiceGuidanceEnabled = profile.voiceGuidanceEnabled
+        // Choosing a guided sit is asking to be spoken to, even with spoken guidance turned off elsewhere.
+        soundscapeEngine.voiceGuidanceEnabled = profile.voiceGuidanceEnabled || config.guidedDay != nil
         soundscapeEngine.activeVoiceGuide = profile.selectedVoiceGuide
         soundscapeEngine.mixWithOtherAudio = profile.mixWithOtherAudio
 
@@ -258,7 +285,7 @@ final class SessionController {
         let bellDelay = config.emergencePracticeMode ? (plannedSec + 600) : plannedSec
         Task { [weak self] in
             guard let self else { return }
-            await self.bellScheduler.scheduleEndBell(after: bellDelay, stageTitle: self.config.stage.shortTitle)
+            await self.bellScheduler.scheduleEndBell(after: bellDelay, stageTitle: self.config.title)
         }
 
         persistDraft(now: now)
@@ -312,7 +339,8 @@ final class SessionController {
             case .voiceCue(let cueID):
                 let cue = ContentManifest.shared.cue(for: cueID)
                 activeBannerMessage = cue.text
-                soundscapeEngine.speakGuidedCue(cue)
+                let duration = soundscapeEngine.speakGuidedCue(cue)
+                lastLine = (cue, duration, elapsed + duration)
             case .intervalBell:
                 soundscapeEngine.playBell(.interval)
             }
@@ -388,6 +416,7 @@ final class SessionController {
         activeBannerMessage = "Returning gently to stillness."
 
         soundscapeEngine.start(soundscape: config.soundscape)
+        repeatInterruptedLine(elapsed: clock.elapsed(at: now))
         if isMicEnabled && !voiceListener.isListening {
             Task { [weak self] in
                 guard let self else { return }
@@ -400,10 +429,21 @@ final class SessionController {
         if bellDelay >= 5 {
             Task { [weak self] in
                 guard let self else { return }
-                await self.bellScheduler.scheduleEndBell(after: bellDelay, stageTitle: self.config.stage.shortTitle)
+                await self.bellScheduler.scheduleEndBell(after: bellDelay, stageTitle: self.config.title)
             }
         }
         updateNowPlayingAndIdleTimer()
+    }
+
+    /// Says a line again if the pause cut it short, unless that would run into the next one.
+    private func repeatInterruptedLine(elapsed: TimeInterval) {
+        guard let line = lastLine, elapsed < line.endsAt else { return }
+        let end = elapsed + line.duration
+        let nextStart = scheduler.events.first { $0.fireAtSeconds > elapsed }?.fireAtSeconds ?? clock.plannedDuration
+        guard end + 1 < nextStart else { return }
+        activeBannerMessage = line.cue.text
+        soundscapeEngine.speakGuidedCue(line.cue)
+        lastLine = (line.cue, line.duration, end)
     }
 
     func togglePause() {
@@ -464,8 +504,26 @@ final class SessionController {
         let groundingCue = ContentManifest.shared.cue(for: "safety_grounding")
         activeBannerMessage = groundingCue.text
         soundscapeEngine.narrationEngine.stop()
-        soundscapeEngine.speakGuidedCue(groundingCue)
+        let duration = speakSupport(groundingCue)
         updateNowPlayingAndIdleTimer()
+
+        // Someone still on this screen a little later hears that they have not been left alone.
+        groundingFollowUpTask?.cancel()
+        groundingFollowUpTask = Task { @MainActor [weak self] in
+            try? await Task.sleep(for: .seconds(duration + 25))
+            guard let self, !Task.isCancelled, case .grounding = self.phase else { return }
+            self.speakSupport(ContentManifest.shared.cue(for: "safety_grounding_followup"))
+        }
+    }
+
+    /// Grounding is always spoken. Someone who asks for help should hear it even if they turned guidance off for quiet sits.
+    @discardableResult
+    private func speakSupport(_ cue: GuidedVoiceCue) -> TimeInterval {
+        soundscapeEngine.previewGuidedCue(
+            cue,
+            guide: soundscapeEngine.activeVoiceGuide,
+            volume: soundscapeEngine.chimeAndVoiceVolume
+        )
     }
 
     // MARK: - Gentle Emergence & Finishing (§10)
@@ -504,6 +562,7 @@ final class SessionController {
 
     func proceedFromEmergenceToReflection() {
         emergenceAdvanceTask?.cancel()
+        groundingFollowUpTask?.cancel()
         phase = .reflecting
     }
 
@@ -529,6 +588,7 @@ final class SessionController {
         let outcome = await ZenGameEngine.recordCompletedSit(
             stage: config.stage,
             lineage: config.lineage,
+            title: config.title,
             actualActiveSeconds: exactElapsed,
             plannedDurationSeconds: plannedSec,
             pausedSeconds: pausedSec,
@@ -563,6 +623,7 @@ final class SessionController {
         soundscapeEngine.holdsEngineForScheduledGuidance = false
         confirmationTimeoutTask?.cancel()
         emergenceAdvanceTask?.cancel()
+        groundingFollowUpTask?.cancel()
         UIApplication.shared.isIdleTimerDisabled = false
         voiceListener.stopListening(restorePlaybackSession: false)
         soundscapeEngine.onOutputPlaybackStarted = nil
@@ -654,15 +715,14 @@ final class SessionController {
     private func requestVoiceConfirmation(_ action: PendingVoiceConfirmation) {
         pendingConfirmation = action
         voiceListener.awaitingConfirmation = true
-        let prompt = action == .finish
-            ? "Finish the sit? Say yes, or stay silent to continue."
-            : "Pause the sit? Say yes, or stay silent to continue."
-        activeBannerMessage = prompt
-        soundscapeEngine.speakDynamicPhrase(prompt)
+        let cue = ContentManifest.shared.cue(for: action == .finish ? "ask_finish" : "ask_pause")
+        activeBannerMessage = cue.text
+        let promptDuration = soundscapeEngine.speakGuidedCue(cue)
 
         confirmationTimeoutTask?.cancel()
         confirmationTimeoutTask = Task { @MainActor [weak self] in
-            try? await Task.sleep(for: .seconds(6.5))
+            // The mic is closed while the prompt plays, so the time to answer starts after it.
+            try? await Task.sleep(for: .seconds(max(6.5, promptDuration + 5)))
             guard let self, !Task.isCancelled, self.pendingConfirmation == action else { return }
             self.cancelPendingConfirmation(announce: false)
         }
@@ -692,9 +752,18 @@ final class SessionController {
     private func announceTimeRemaining() {
         let rem = remainingSeconds()
         let mins = max(1, Int(ceil(Double(rem) / 60.0)))
-        let phrase = "About \(mins) minute\(mins == 1 ? "" : "s") remaining."
-        activeBannerMessage = phrase
-        soundscapeEngine.speakDynamicPhrase(phrase)
+        let cue = Self.timeLeftCue(minutes: mins)
+        activeBannerMessage = cue.text
+        soundscapeEngine.speakGuidedCue(cue)
+    }
+
+    /// Recorded for each of the last ten minutes, and for every fifth minute before that.
+    static func timeLeftCue(minutes: Int) -> GuidedVoiceCue {
+        let spoken = minutes <= 10 ? minutes : Int((Double(minutes) / 5).rounded()) * 5
+        return ContentManifest.shared.cue(
+            for: String(format: "time_left_%02d", spoken),
+            fallbackText: "About \(spoken) minutes left."
+        )
     }
 
     // MARK: - System Audio Events & AirPods Presses (§1.5, §1.6, §8.4)
@@ -749,7 +818,7 @@ final class SessionController {
         UIApplication.shared.isIdleTimerDisabled = isSittingActive && isMicEnabled && voiceListener.isListening
 
         soundscapeEngine.updateNowPlaying(
-            stageTitle: config.stage.shortTitle,
+            stageTitle: config.title,
             lineageName: config.lineage.shortBadge,
             plannedDuration: clock.plannedDuration,
             elapsed: clock.elapsed(at: clockProvider.now),

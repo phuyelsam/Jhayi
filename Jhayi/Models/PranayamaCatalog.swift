@@ -11,6 +11,8 @@ struct PranayamaStep: Identifiable, Hashable, Sendable {
     let id: String
     let label: String
     let spokenCue: String
+    /// The recorded clip for this step, where it has one. Other steps are marked by a tone.
+    let voiceCueID: String?
     let instruction: String
     let durationSeconds: Int
     let targetScale: CGFloat
@@ -24,6 +26,7 @@ struct PranayamaStep: Identifiable, Hashable, Sendable {
         id: String,
         label: String,
         spokenCue: String? = nil,
+        voiceCueID: String? = nil,
         instruction: String,
         durationSeconds: Int,
         targetScale: CGFloat,
@@ -36,6 +39,7 @@ struct PranayamaStep: Identifiable, Hashable, Sendable {
         self.id = id
         self.label = label
         self.spokenCue = spokenCue ?? label
+        self.voiceCueID = voiceCueID
         self.instruction = instruction
         self.durationSeconds = durationSeconds
         self.targetScale = targetScale
@@ -110,10 +114,10 @@ enum PranayamaCatalog {
             hasBreathHold: false,
             isHighEnergy: false,
             stepsPerRound: [
-                PranayamaStep(id: "nadi_in_l", label: "Inhale Left", spokenCue: "Inhale left", instruction: "Close right nostril softly — inhale smoothly through left", durationSeconds: 4, targetScale: 1.24, nostril: .left, isInhale: true),
-                PranayamaStep(id: "nadi_ex_r", label: "Exhale Right", spokenCue: "Exhale right", instruction: "Close left nostril — exhale gently through right", durationSeconds: 4, targetScale: 0.90, nostril: .right),
-                PranayamaStep(id: "nadi_in_r", label: "Inhale Right", spokenCue: "Inhale right", instruction: "Keep left closed — inhale smoothly through right", durationSeconds: 4, targetScale: 1.24, nostril: .right, isInhale: true),
-                PranayamaStep(id: "nadi_ex_l", label: "Exhale Left", spokenCue: "Exhale left", instruction: "Close right nostril — exhale gently through left", durationSeconds: 4, targetScale: 0.90, nostril: .left)
+                PranayamaStep(id: "nadi_in_l", label: "Inhale Left", spokenCue: "Inhale left", voiceCueID: "nadi_in_left", instruction: "Close right nostril softly — inhale smoothly through left", durationSeconds: 4, targetScale: 1.24, nostril: .left, isInhale: true),
+                PranayamaStep(id: "nadi_ex_r", label: "Exhale Right", spokenCue: "Exhale right", voiceCueID: "nadi_out_right", instruction: "Close left nostril — exhale gently through right", durationSeconds: 4, targetScale: 0.90, nostril: .right),
+                PranayamaStep(id: "nadi_in_r", label: "Inhale Right", spokenCue: "Inhale right", voiceCueID: "nadi_in_right", instruction: "Keep left closed — inhale smoothly through right", durationSeconds: 4, targetScale: 1.24, nostril: .right, isInhale: true),
+                PranayamaStep(id: "nadi_ex_l", label: "Exhale Left", spokenCue: "Exhale left", voiceCueID: "nadi_out_left", instruction: "Close right nostril — exhale gently through left", durationSeconds: 4, targetScale: 0.90, nostril: .left)
             ]
         ),
 

@@ -596,8 +596,8 @@ struct PranayamaSessionView: View {
         // 2. Eyes-closed tonal / audio cues (Nāḍī Śodhana gets gentle spoken nostril cues since both hands are busy!)
         if step.isHumming {
             soundscapeEngine.playBell(.bhramariHum)
-        } else if practice.id == "nadi-shodhana" && profile.voiceGuidanceEnabled && spokenNostrilCuesEnabled {
-            soundscapeEngine.speakDynamicPhrase(step.spokenCue)
+        } else if let cueID = step.voiceCueID, profile.voiceGuidanceEnabled, spokenNostrilCuesEnabled {
+            soundscapeEngine.speakGuidedCue(ContentManifest.shared.cue(for: cueID, fallbackText: step.spokenCue))
         } else if step.isInhale {
             soundscapeEngine.playBell(.breathInhale)
         } else if step.isHold {

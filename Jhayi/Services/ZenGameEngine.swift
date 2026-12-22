@@ -187,6 +187,7 @@ enum ZenGameEngine {
     static func recordCompletedSit(
         stage: JhanaStage,
         lineage: JhanaLineage,
+        title: String? = nil,
         actualActiveSeconds: Int,
         plannedDurationSeconds: Int,
         pausedSeconds: Int = 0,
@@ -247,7 +248,7 @@ enum ZenGameEngine {
         let record = SessionRecord(
             stage: stage,
             lineage: lineage,
-            title: stage.shortTitle,
+            title: title ?? stage.shortTitle,
             date: now,
             durationSeconds: clampedActive,
             plannedDurationSeconds: plannedDurationSeconds,

@@ -7,6 +7,7 @@ private enum PathSheet: Identifiable {
     case launch(JhanaStageCurriculum, SitSetupModel)
     case glossary
     case stageChoice
+    case firstWeek
 
     var id: String {
         switch self {
@@ -15,6 +16,7 @@ private enum PathSheet: Identifiable {
         case .launch(let c, _): return "launch-\(c.id)"
         case .glossary: return "glossary"
         case .stageChoice: return "stage-choice"
+        case .firstWeek: return "first-week"
         }
     }
 }
@@ -39,6 +41,7 @@ struct PathHomeView: View {
     @State private var pendingSitAfterSheetDismiss: JhanaSitConfig?
     @State private var cachedPractice: [JhanaStage: StagePracticeSummary] = [:]
     @State private var cachedStats: PracticeRhythmStats = PracticeStatsCalculator.compute(from: [SessionSnapshot]())
+    @State private var finishedFirstWeekDays: Set<Int> = []
     @State private var canvasWidth: CGFloat = 0
 
     private var isWideLayout: Bool {
@@ -120,6 +123,13 @@ struct PathHomeView: View {
                     }
                     _ = ZenGameEngine.saveContext(modelContext, operation: "set-active-stage")
                 }
+            case .firstWeek:
+                FirstWeekSheet(profile: profile, finished: finishedFirstWeekDays) { day in
+                    _ = ZenGameEngine.saveContext(modelContext, operation: "first-week-teacher")
+                    pendingSitAfterSheetDismiss = JhanaSitConfig(guidedDay: day, profile: profile)
+                    activeSheet = nil
+                }
+                .presentationSizing(.page)
             case .launch(let spec, let setupModel):
                 NavigationStack {
                     ScrollView(showsIndicators: false) {
@@ -169,6 +179,7 @@ struct PathHomeView: View {
         }
         cachedPractice = summaries
         cachedStats = PracticeStatsCalculator.compute(from: snapshots)
+        finishedFirstWeekDays = FirstWeekDay.finishedNumbers(in: sessions)
     }
 
     // MARK: - Top Status Header (Quiet Mode Aware)
@@ -313,6 +324,7 @@ struct PathHomeView: View {
                 title: "Your first sit plants the first seed",
                 message: "New to this? Stage 1 is a kind place to start. If you already practice, choose the stage that fits you."
             )
+            firstWeekCard
         } else {
             ZennySays(greets: true) {
                 VStack(alignment: .leading, spacing: 5) {
@@ -342,6 +354,12 @@ struct PathHomeView: View {
                 }
             }
         }
+
+        if !sessions.isEmpty { firstWeekCard }
+    }
+
+    private var firstWeekCard: some View {
+        FirstWeekCard(finished: finishedFirstWeekDays) { activeSheet = .firstWeek }
     }
 
     // MARK: - Stages

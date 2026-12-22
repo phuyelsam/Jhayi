@@ -247,10 +247,11 @@ struct ActiveSessionFlowView: View {
                 .accessibilityLabel("End Sit")
 
                 VStack(spacing: 2) {
-                    Text(config.stage.shortTitle.uppercased())
+                    Text(config.title.uppercased())
                         .font(ZenTheme.font(.caption2, weight: .bold))
                         .foregroundStyle(ZenTheme.sitTextPrimary)
-                    Text("\(config.lineage.shortBadge) · \(config.guidanceDensity.displayName)")
+                    Text(config.guidedDay.map { "\($0.title) · Guided by \(soundscapeEngine.activeVoiceGuide.shortName)" }
+                         ?? "\(config.lineage.shortBadge) · \(config.guidanceDensity.displayName)")
                         .font(ZenTheme.font(.caption2, weight: .semibold))
                         .foregroundStyle(ZenTheme.sitTextSecondary)
                         .lineLimit(1)
