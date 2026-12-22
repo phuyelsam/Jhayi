@@ -4,7 +4,7 @@ Jhayi — Manifest-Driven Dual-Teacher Studio Voice Pack Generator
 ------------------------------------------------------------------
 Reads `Jhayi/Resources/content_manifest.json` as the SINGLE source of truth for
 all spoken guidance cues, synthesizes missing or modified cues (checked via SHA-256),
-normalizes loudness to -18 LUFS (matching bells & ambience), transcodes to 64 kbps AAC `.m4a`,
+sets one plain volume per clip (-22.5 LUFS, no limiter), transcodes to AAC `.m4a`,
 and writes exact measured durations back to `content_manifest.json`.
 
 COMMERCIAL LICENSING NOTICE:
@@ -46,10 +46,12 @@ MANIFEST_PATH = PROJECT_ROOT / "Jhayi" / "Resources" / "content_manifest.json"
 OUT_DIR = PROJECT_ROOT / "Jhayi" / "Resources" / "Voices"
 
 # Paid commercial ElevenLabs plan required before App Store distribution!
-DEFAULT_FEMALE_VOICE_ID = "EXAVITQu4vr4xnSDxMaL"  # Maya
-DEFAULT_MALE_VOICE_ID = "JBFqnCBsd6RMkjVDRZzb"    # Bodhi
-DEFAULT_MODEL_ID = "eleven_multilingual_v2"
-TARGET_LUFS = -18.0
+DEFAULT_FEMALE_VOICE_ID = "3Tw8C9N2okjMpXowdRPp"  # Maya (Lumi)
+DEFAULT_MALE_VOICE_ID = "KtX1v8wBPOh9X9TWDPlB"    # Bodhi (Julian)
+DEFAULT_MODEL_ID = "eleven_v4"
+# As loud as the takes go without a limiter, which made them sound robotic. The app lowers its bells
+# and ambience to match (SoundscapeEngine.voiceMatchGain).
+TARGET_LUFS = -22.5
 MAX_RETRIES = 4
 
 
@@ -58,6 +60,8 @@ def sha256_text(text: str) -> str:
 
 
 def format_text_for_model(text: str, model_id: str) -> str:
+    if model_id.startswith("eleven_v4"):
+        return "[softly] [slowly] " + re.sub(r"\.\.\.\s*", "… [pause] ", text)
     if model_id.startswith("eleven_multilingual_v2") or model_id.startswith("eleven_flash_v2"):
         return re.sub(r"\.\.\.\s*", ' <break time="1.1s"/> ', text)
     return text
@@ -65,7 +69,7 @@ def format_text_for_model(text: str, model_id: str) -> str:
 
 def build_voice_settings(model_id: str, speed: float) -> VoiceSettings:
     if model_id.startswith("eleven_v4"):
-        return VoiceSettings(stability=0.72, similarity_boost=0.65)
+        return VoiceSettings(stability=0.8)
     return VoiceSettings(
         stability=0.70,
         similarity_boost=0.75,
@@ -75,17 +79,15 @@ def build_voice_settings(model_id: str, speed: float) -> VoiceSettings:
     )
 
 
-def loudness_filter(ffmpeg_bin: str, source: Path, target_lufs: float) -> str:
-    """Measures integrated loudness and returns a fixed gain plus a peak limiter.
-
-    One-pass `loudnorm` never settles on clips this short and left them 2 to 8 LU under target.
-    """
+def volume_filter(ffmpeg_bin: str, source: Path, target_lufs: float) -> str:
+    """Measures the clip and returns one plain gain, held back where it would push a peak past -1.5 dB."""
     report = subprocess.run(
         [ffmpeg_bin, "-hide_banner", "-i", str(source), "-af", "loudnorm=print_format=json", "-f", "null", "-"],
         stderr=subprocess.PIPE, text=True, check=True,
     ).stderr
-    measured = float(json.loads(report[report.rindex("{"):report.rindex("}") + 1])["input_i"])
-    return f"volume={target_lufs - measured:.2f}dB,alimiter=limit=0.7:attack=3:release=60:level=disabled"
+    measured = json.loads(report[report.rindex("{"):report.rindex("}") + 1])
+    gain = min(target_lufs - float(measured["input_i"]), -1.5 - float(measured["input_tp"]))
+    return f"volume={gain:.2f}dB"
 
 
 def encode_aac(ffmpeg_bin: str, wav_path: Path, m4a_path: Path) -> None:
@@ -109,7 +111,7 @@ def normalize_and_transcode(source: Path, m4a_path: Path, target_lufs: float = T
         subprocess.run(
             [
                 ffmpeg_bin, "-y", "-v", "error", "-i", str(source),
-                "-af", loudness_filter(ffmpeg_bin, source, target_lufs),
+                "-af", volume_filter(ffmpeg_bin, source, target_lufs),
                 "-ar", "44100", "-ac", "1", str(wav_path),
             ],
             check=True,

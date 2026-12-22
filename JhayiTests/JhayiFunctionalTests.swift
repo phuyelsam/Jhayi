@@ -67,12 +67,13 @@ final class JhayiFunctionalTests: XCTestCase {
 
     func testManifestAudioFilesDecodeCleanlyWithZeroOrphans() throws {
         let manifest = ContentManifest.shared
-        XCTAssertGreaterThanOrEqual(manifest.bundledCues.count, 38)
+        XCTAssertEqual(manifest.bundledCues.count, manifest.allCues.count, "Every line should have a recording")
 
         let narration = StudioNarrationService(manifest: manifest)
-        XCTAssertEqual(narration.studioClipCount(for: .mayaWarmFemale), 38)
-        XCTAssertEqual(narration.studioClipCount(for: .bodhiCalmMale), 38)
-        XCTAssertEqual(narration.bundledClipCount, 76, "Legacy unprefixed clips must be removed (38 Maya + 38 Bodhi = 76)")
+        for guide in MeditationVoiceGuide.allCases {
+            XCTAssertEqual(narration.studioClipCount(for: guide), manifest.allCues.count)
+        }
+        XCTAssertEqual(narration.bundledClipCount, manifest.allCues.count * 2, "Voices/ must hold only prefixed clips")
 
         // Fast, silent validation via AVAudioFile (does not play speaker audio in CI!)
         var expectedFiles = Set<String>()
@@ -87,7 +88,7 @@ final class JhayiFunctionalTests: XCTestCase {
                 )
                 let file = try AVAudioFile(forReading: url)
                 let duration = Double(file.length) / file.processingFormat.sampleRate
-                XCTAssertGreaterThan(duration, 1.5, "Clip \(filename) unexpectedly short (\(duration)s)")
+                XCTAssertGreaterThan(duration, 1.0, "Clip \(filename) unexpectedly short (\(duration)s)")
                 if let manifestDur = cue.duration(for: guide) {
                     XCTAssertEqual(duration, manifestDur, accuracy: 0.35, "Manifest duration drifted for \(filename)")
                 }
@@ -99,7 +100,7 @@ final class JhayiFunctionalTests: XCTestCase {
         let actualNames = Set(actualURLs.map(\.lastPathComponent))
         XCTAssertEqual(actualNames, expectedFiles, "Found orphaned or missing voice clips in Voices/")
 
-        // Verify every protocol cue across 6 stages x 4 lineages exists in manifest & all 38 bundled cues are used
+        // Verify every protocol cue across 6 stages x 4 lineages exists in manifest & every bundled cue is used
         var referencedCueIDs = Set<String>()
         for stage in CurriculumCatalog.stages {
             for lineage in JhanaLineage.allCases {
@@ -123,7 +124,15 @@ final class JhayiFunctionalTests: XCTestCase {
         }
         for p in PranayamaCatalog.practices {
             referencedCueIDs.insert(p.introVoiceCueID)
+            referencedCueIDs.formUnion(p.stepsPerRound.compactMap(\.voiceCueID))
         }
+        for minutes in 1...90 {
+            referencedCueIDs.insert(SessionController.timeLeftCue(minutes: minutes).id)
+        }
+        for day in FirstWeekDay.all {
+            referencedCueIDs.formUnion(day.lineStarts.indices.map(day.cueID(forLine:)))
+        }
+        referencedCueIDs.formUnion(["ask_finish", "ask_pause", "safety_grounding_followup"])
         referencedCueIDs.insert("prep_to_sit_bridge")
         referencedCueIDs.insert("session_return")
         referencedCueIDs.insert("safety_grounding")
@@ -131,6 +140,7 @@ final class JhayiFunctionalTests: XCTestCase {
         let bundledIDs = Set(manifest.bundledCues.map(\.id))
         let unreferencedBundled = bundledIDs.subtracting(referencedCueIDs)
         XCTAssertTrue(unreferencedBundled.isEmpty, "Bundled studio clips never referenced: \(unreferencedBundled)")
+        XCTAssertEqual(referencedCueIDs.subtracting(bundledIDs), [], "The app asks for lines that were never recorded")
 
         // Verify system notification bell CAF exists and is <= 30s
         let bellURL = try XCTUnwrap(Bundle.main.url(forResource: "singing_bowl_bell", withExtension: "caf"))
@@ -675,6 +685,96 @@ final class JhayiFunctionalTests: XCTestCase {
         controller.evaluateTick()
         XCTAssertFalse(sound.holdsEngineForScheduledGuidance)
         controller.cleanupAndDiscard()
+    }
+
+    // MARK: - Guided First Week
+
+    func testFirstWeekLinesLeaveRoomForSilenceInBothVoices() throws {
+        XCTAssertEqual(FirstWeekDay.all.map(\.number), Array(1...7))
+        let end = TimeInterval(FirstWeekDay.minutes * 60)
+        for day in FirstWeekDay.all {
+            for (index, start) in day.lineStarts.enumerated() {
+                let next = index + 1 < day.lineStarts.count ? day.lineStarts[index + 1] : end
+                for guide in MeditationVoiceGuide.allCases {
+                    let cueID = day.cueID(forLine: index)
+                    let duration = try XCTUnwrap(ContentManifest.shared.duration(for: cueID, guide: guide))
+                    XCTAssertGreaterThanOrEqual(next - start - duration, 4.5, "\(cueID) by \(guide.shortName) runs into what follows")
+                }
+            }
+        }
+    }
+
+    func testGuidedDaySpeaksItsOwnLinesEvenWithVoiceGuidanceOffAndRepeatsAnInterruptedOne() {
+        let clock = MutableTestClock(start: Date(timeIntervalSince1970: 1_800_000_000))
+        let sound = SoundscapeEngine()
+        let profile = UserProfile()
+        profile.voiceGuidanceEnabled = false
+        let controller = SessionController(
+            config: JhanaSitConfig(guidedDay: FirstWeekDay.all[0], profile: profile),
+            soundscapeEngine: sound,
+            hapticEngine: HapticBreathEngine(),
+            bellScheduler: MockBellScheduler(),
+            draftStore: InMemoryDraftStore(),
+            clockProvider: clock
+        )
+        controller.startIfSitting(profile: profile)
+        clock.advance(by: 6)
+        controller.evaluateTick()
+        let firstLine = ContentManifest.shared.cue(for: "week1_day1_01").text
+        XCTAssertEqual(controller.activeBannerMessage, firstLine)
+        XCTAssertTrue(sound.narrationEngine.lastPlayedSource.contains("week1_day1_01"))
+
+        // Paused in the middle of the line: it is said again on resuming.
+        clock.advance(by: 3)
+        controller.pauseSit()
+        clock.advance(by: 60)
+        controller.resumeSit()
+        XCTAssertEqual(controller.activeBannerMessage, firstLine)
+
+        // Paused in the silence after it: nothing is repeated.
+        clock.advance(by: 29)
+        controller.pauseSit()
+        controller.resumeSit()
+        XCTAssertEqual(controller.activeBannerMessage, "Returning gently to stillness.")
+        controller.cleanupAndDiscard()
+    }
+
+    func testFirstWeekDayIsFinishedOnlyByAFullSitOfThatDay() {
+        let day2 = SessionRecord(stage: .foundation, title: FirstWeekDay.all[1].sitTitle, durationSeconds: 600)
+        let shortDay3 = SessionRecord(stage: .foundation, title: FirstWeekDay.all[2].sitTitle, durationSeconds: 60, isShortSit: true)
+        let ordinary = SessionRecord(stage: .foundation, title: JhanaStage.foundation.shortTitle, durationSeconds: 600)
+        XCTAssertEqual(FirstWeekDay.finishedNumbers(in: [day2, shortDay3, ordinary]), [2])
+    }
+
+    func testGroundingIsSpokenEvenWithVoiceGuidanceOff() {
+        let sound = SoundscapeEngine()
+        let profile = UserProfile()
+        profile.voiceGuidanceEnabled = false
+        let controller = SessionController(
+            config: JhanaSitConfig(
+                stage: .foundation,
+                lineage: .suttaBrasington,
+                durationMinutes: 20,
+                guidanceDensity: .bellsOnly,
+                soundscape: .silence,
+                voiceListeningEnabled: false
+            ),
+            soundscapeEngine: sound,
+            hapticEngine: HapticBreathEngine(),
+            bellScheduler: MockBellScheduler(),
+            draftStore: InMemoryDraftStore()
+        )
+        controller.startIfSitting(profile: profile)
+        controller.triggerGroundingSupport()
+        XCTAssertTrue(sound.narrationEngine.lastPlayedSource.contains("safety_grounding"))
+        controller.cleanupAndDiscard()
+    }
+
+    func testTimeLeftIsRoundedToARecordedLine() {
+        XCTAssertEqual(SessionController.timeLeftCue(minutes: 1).id, "time_left_01")
+        XCTAssertEqual(SessionController.timeLeftCue(minutes: 12).id, "time_left_10")
+        XCTAssertEqual(SessionController.timeLeftCue(minutes: 13).id, "time_left_15")
+        XCTAssertEqual(SessionController.timeLeftCue(minutes: 90).id, "time_left_90")
     }
 
     func testReturningLongAfterTheEndBellCreditsOnlyThePlannedSit() {

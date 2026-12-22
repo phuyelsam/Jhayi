@@ -41,12 +41,14 @@
 		2E5A7D10C4B94F3E8A61D7F3 /* ZennyGesture.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2E5A7D10C4B94F3E8A61D7F4 /* ZennyGesture.swift */; };
 		2E5A7D10C4B94F3E8A61D7F7 /* ZenPlayfulComponents.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2E5A7D10C4B94F3E8A61D7F8 /* ZenPlayfulComponents.swift */; };
 		2E5A7D10C4B94F3E8A61D7F9 /* PathTrailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2E5A7D10C4B94F3E8A61D7FA /* PathTrailView.swift */; };
+		3F6B8E21D5CA4A4F9B72E801 /* FirstWeekView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3F6B8E21D5CA4A4F9B72E802 /* FirstWeekView.swift */; };
 		2E5A7D10C4B94F3E8A61D7F5 /* ZennyArtist.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2E5A7D10C4B94F3E8A61D7F6 /* ZennyArtist.swift */; };
 		9F2C3C41011100710212AA63 /* BellScheduler.swift in Sources */ = {isa = PBXBuildFile; fileRef = 862E92AF47CE52B4D217FA82 /* BellScheduler.swift */; };
 		A4CA0E74C3070239CF0995B4 /* JhayiFunctionalTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5F77A742DFC3FCF4753F667C /* JhayiFunctionalTests.swift */; };
 		AB93792C0A4097B9EDA40288 /* SessionReflectionView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 32E8411F96434CF30ECAE148 /* SessionReflectionView.swift */; };
 		B8A61BDABEDF15971E9226BC /* JournalAndInsightsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1141435748267A1F76D6598 /* JournalAndInsightsView.swift */; };
 		BAA8DAA6C01627D43B364F93 /* PranayamaCatalog.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1429133A2E02E0A028A2CAC6 /* PranayamaCatalog.swift */; };
+		3F6B8E21D5CA4A4F9B72E803 /* FirstWeek.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3F6B8E21D5CA4A4F9B72E804 /* FirstWeek.swift */; };
 		BD4EE1CF15DF17E088FA848F /* UnitGuidebookView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3CCAC0148B490E7CE02BC84A /* UnitGuidebookView.swift */; };
 		C642997006ADEFAF37ED8988 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = A2943D0C55D55C4A453AED9D /* Localizable.xcstrings */; };
 		CE8BA246B03FC4C7F602A534 /* ZenAtmosphereViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2DF0EB08241AB1755B655BE8 /* ZenAtmosphereViews.swift */; };
@@ -78,6 +80,7 @@
 
 /* Begin PBXFileReference section */
 		1429133A2E02E0A028A2CAC6 /* PranayamaCatalog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PranayamaCatalog.swift; sourceTree = "<group>"; };
+		3F6B8E21D5CA4A4F9B72E804 /* FirstWeek.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FirstWeek.swift; sourceTree = "<group>"; };
 		180BD4F9CAE292FF2A02A43C /* ReadinessEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReadinessEngine.swift; sourceTree = "<group>"; };
 		1C5A1F7545D048478BF0E792 /* ContentManifest.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentManifest.swift; sourceTree = "<group>"; };
 		2822D8B41A5B7A35040588AB /* HindranceLexicon.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HindranceLexicon.swift; sourceTree = "<group>"; };
@@ -126,6 +129,7 @@
 		2E5A7D10C4B94F3E8A61D7F4 /* ZennyGesture.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ZennyGesture.swift; sourceTree = "<group>"; };
 		2E5A7D10C4B94F3E8A61D7F8 /* ZenPlayfulComponents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ZenPlayfulComponents.swift; sourceTree = "<group>"; };
 		2E5A7D10C4B94F3E8A61D7FA /* PathTrailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PathTrailView.swift; sourceTree = "<group>"; };
+		3F6B8E21D5CA4A4F9B72E802 /* FirstWeekView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FirstWeekView.swift; sourceTree = "<group>"; };
 		2E5A7D10C4B94F3E8A61D7F6 /* ZennyArtist.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ZennyArtist.swift; sourceTree = "<group>"; };
 		DC2066B7594EA0289DBB2372 /* RewardPolicy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RewardPolicy.swift; sourceTree = "<group>"; };
 		E1EC874114976418FD075857 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
@@ -251,6 +255,7 @@
 				1C5A1F7545D048478BF0E792 /* ContentManifest.swift */,
 				650B6AC67F6C68490F98C10C /* CurriculumData.swift */,
 				1429133A2E02E0A028A2CAC6 /* PranayamaCatalog.swift */,
+				3F6B8E21D5CA4A4F9B72E804 /* FirstWeek.swift */,
 				8A24FA4487C6D1C7412B9759 /* ZenModels.swift */,
 			);
 			path = Models;
@@ -278,6 +283,7 @@
 				56751846CC6EA22CD5D605C1 /* PaliGlossaryView.swift */,
 				F535BC624DCA44D356B3E732 /* PathHomeView.swift */,
 				2E5A7D10C4B94F3E8A61D7FA /* PathTrailView.swift */,
+				3F6B8E21D5CA4A4F9B72E802 /* FirstWeekView.swift */,
 				3CCAC0148B490E7CE02BC84A /* UnitGuidebookView.swift */,
 			);
 			path = Path;
@@ -479,10 +485,12 @@
 				2E5A7D10C4B94F3E8A61D7F3 /* ZennyGesture.swift in Sources */,
 				2E5A7D10C4B94F3E8A61D7F7 /* ZenPlayfulComponents.swift in Sources */,
 				2E5A7D10C4B94F3E8A61D7F9 /* PathTrailView.swift in Sources */,
+				3F6B8E21D5CA4A4F9B72E801 /* FirstWeekView.swift in Sources */,
 				2E5A7D10C4B94F3E8A61D7F5 /* ZennyArtist.swift in Sources */,
 				3E2C68AC6DE4C1BCEF36A54D /* ContentManifest.swift in Sources */,
 				5DB5CF5583D8EB958751D198 /* CurriculumData.swift in Sources */,
 				BAA8DAA6C01627D43B364F93 /* PranayamaCatalog.swift in Sources */,
+				3F6B8E21D5CA4A4F9B72E803 /* FirstWeek.swift in Sources */,
 				737022DF720EC1BF67E72AA7 /* ZenModels.swift in Sources */,
 				9F2C3C41011100710212AA63 /* BellScheduler.swift in Sources */,
 				EB2F857197AE7352C0FD4904 /* HapticBreathEngine.swift in Sources */,
