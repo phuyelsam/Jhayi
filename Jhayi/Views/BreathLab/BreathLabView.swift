@@ -23,7 +23,7 @@ struct BreathLabView: View {
                     ZenCard(backgroundColor: ZenTheme.cardTinted) {
                         VStack(alignment: .leading, spacing: 10) {
                             HStack(spacing: 12) {
-                                ZennyMascotView(mood: .idle, size: 58)
+                                ZennyMascotView(mood: .idle, size: 72, isInteractive: true)
                                 VStack(alignment: .leading, spacing: 3) {
                                     Text("PRE-SIT SIDE PRACTICES")
                                         .font(ZenTheme.font(.caption2, weight: .bold))

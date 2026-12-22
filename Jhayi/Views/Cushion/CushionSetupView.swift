@@ -107,6 +107,15 @@ struct SitSetupFormView: View {
         CurriculumCatalog.curriculum(for: effectiveStage)
     }
 
+    /// Changes whenever the sit does, so Zenny glances down at what was picked.
+    private var choicesHash: Int {
+        var hasher = Hasher()
+        hasher.combine(effectiveStage)
+        hasher.combine(setupModel.durationMinutes)
+        hasher.combine(profile.selectedLineage)
+        return hasher.finalize()
+    }
+
     var body: some View {
         VStack(spacing: 16) {
             // Serene Cushion Header
@@ -114,10 +123,11 @@ struct SitSetupFormView: View {
                 if dynamicTypeSize >= .xxLarge {
                     VStack(alignment: .leading, spacing: 10) {
                         ZennyMascotView(
-                            mood: .meditating,
-                            size: 64,
-                            showCloud: false,
-                            stage: effectiveStage.visualStage
+                            mood: .idle,
+                            size: 76,
+                            isInteractive: true,
+                            greetsOnAppear: true,
+                            glanceTrigger: choicesHash
                         )
                         cushionHeaderCopy
                     }
@@ -125,10 +135,11 @@ struct SitSetupFormView: View {
                 } else {
                     HStack(spacing: 14) {
                         ZennyMascotView(
-                            mood: .meditating,
-                            size: 74,
-                            showCloud: false,
-                            stage: effectiveStage.visualStage
+                            mood: .idle,
+                            size: 92,
+                            isInteractive: true,
+                            greetsOnAppear: true,
+                            glanceTrigger: choicesHash
                         )
                         cushionHeaderCopy
                         Spacer(minLength: 0)

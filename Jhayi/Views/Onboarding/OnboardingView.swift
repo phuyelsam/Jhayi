@@ -118,7 +118,7 @@ struct OnboardingView: View {
         VStack(alignment: .leading, spacing: 16) {
             HStack {
                 Spacer()
-                ZennyMascotView(mood: .meditating, size: 118, showCloud: true)
+                ZennyMascotView(mood: .idle, size: 150, isInteractive: true, greetsOnAppear: true)
                 Spacer()
             }
 

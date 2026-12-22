@@ -25,6 +25,7 @@ struct ActiveSessionFlowView: View {
     @State private var showAudioMixer = false
     @State private var showWhisperGuide = false
     @State private var showExitConfirm = false
+    @State private var hasEmerged = false
 
     init(
         config: JhanaSitConfig,
@@ -224,9 +225,6 @@ struct ActiveSessionFlowView: View {
                         }
                 }
             }
-            .onChange(of: now) { _, tick in
-                controller.evaluateTick(at: tick)
-            }
         }
     }
 
@@ -309,11 +307,13 @@ struct ActiveSessionFlowView: View {
                         .frame(width: auraSize, height: auraSize)
 
                         ZennyMascotView(
-                            mood: isPaused ? .idle : .meditating,
-                            breathScale: 1.04,
+                            mood: .meditating,
                             size: mascotSize,
                             showCloud: true,
-                            stage: config.stage.visualStage
+                            stage: config.stage.visualStage,
+                            // Looks at you as the sit begins, then closes his eyes with you.
+                            eyesOpen: isPaused || elapsed < 5,
+                            sighTrigger: controller.spokenTriggersCount
                         )
                         .opacity(0.84)
                     }
@@ -509,8 +509,15 @@ struct ActiveSessionFlowView: View {
                         mood: .meditating,
                         size: proxy.size.height < 520 ? 88 : 120,
                         showCloud: true,
-                        stage: config.stage.visualStage
+                        stage: config.stage.visualStage,
+                        eyesOpen: hasEmerged,
+                        isInteractive: hasEmerged
                     )
+                    .task {
+                        // Stay with closed eyes for a moment after the bell before looking up.
+                        try? await Task.sleep(for: .seconds(4))
+                        hasEmerged = true
+                    }
 
                     Text("Sit Complete")
                         .font(ZenTheme.font(.title, weight: .bold))

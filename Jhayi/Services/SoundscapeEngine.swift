@@ -292,6 +292,15 @@ final class SoundscapeEngine {
     var voiceGuidanceEnabled: Bool = true
     var activeVoiceGuide: MeditationVoiceGuide = .mayaWarmFemale
     var mixWithOtherAudio: Bool = false
+
+    /// Set by the sit while spoken cues or interval bells are still to come, so a silent sit
+    /// is not suspended by iOS before it can play them. Cleared after the last one.
+    var holdsEngineForScheduledGuidance: Bool = false {
+        didSet {
+            guard oldValue, !holdsEngineForScheduledGuidance else { return }
+            evaluateEngineIdleState()
+        }
+    }
     private(set) var isMicCaptureActive: Bool = false
     private(set) var isRunning: Bool = false
 
@@ -612,7 +621,7 @@ final class SoundscapeEngine {
         control.micRMSBits.store(Float(0).bitPattern, ordering: .relaxed)
     }
 
-    // MARK: - Playback Lifecycle (Never Plays Silence to Stay Alive — Guideline 2.5.4)
+    // MARK: - Playback Lifecycle (Runs Silently Only Between Scheduled Cues — Guideline 2.5.4)
 
     func start(soundscape: AmbientSoundscape? = nil) {
         if let soundscape {
@@ -624,7 +633,7 @@ final class SoundscapeEngine {
         setupGraphIfNeeded()
         control.soundscapeCode.store(RealtimeAudioControl.code(for: currentSoundscape), ordering: .relaxed)
 
-        if currentSoundscape != .silence || isMicCaptureActive {
+        if currentSoundscape != .silence || isMicCaptureActive || holdsEngineForScheduledGuidance {
             ensureEngineRunning()
         } else {
             isRunning = false
@@ -682,14 +691,14 @@ final class SoundscapeEngine {
         }
     }
 
-    /// In Pure Silence mode with mic off, stops the engine after bells/cues finish so we never stream silence in the background.
+    /// In Pure Silence mode with mic off, stops the engine once no more bells or cues are due.
     private func evaluateEngineIdleState(graceDelay: TimeInterval = 3.2) {
         silenceAutoStopTask?.cancel()
-        guard currentSoundscape == .silence, !isMicCaptureActive, !narrationEngine.isSpeaking else { return }
+        guard currentSoundscape == .silence, !isMicCaptureActive, !holdsEngineForScheduledGuidance, !narrationEngine.isSpeaking else { return }
         silenceAutoStopTask = Task { @MainActor [weak self] in
             try? await Task.sleep(for: .seconds(graceDelay))
             guard let self, !Task.isCancelled else { return }
-            if self.currentSoundscape == .silence && !self.isMicCaptureActive && !self.narrationEngine.isSpeaking {
+            if self.currentSoundscape == .silence && !self.isMicCaptureActive && !self.holdsEngineForScheduledGuidance && !self.narrationEngine.isSpeaking {
                 if self.engine.isRunning {
                     self.engine.pause()
                     self.isRunning = false

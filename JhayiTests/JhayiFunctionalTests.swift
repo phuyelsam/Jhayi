@@ -143,7 +143,9 @@ final class JhayiFunctionalTests: XCTestCase {
     func testAllRequiredArtworkAssetsLoadCleanly() {
         let requiredImages = [
             "ZennyCelebrating", "ZennyIdle", "ZennySleepy",
-            "ZennyMedCloud", "ZennyMedBody", "ZennyMedSprout",
+            "ZennyMedCloud",
+            "ZennyRigHead", "ZennyRigNose", "ZennyRigSprout", "ZennyRigBody",
+            "ZennyRigTorso", "ZennyRigMedBody", "ZennyRigMedTorso",
             "BiomeMeadow", "BiomeBamboo", "BiomeTwilight",
             "BiomeSpringLake", "BiomeLotusPond", "BiomeRadiantSky"
         ]
@@ -629,6 +631,113 @@ final class JhayiFunctionalTests: XCTestCase {
         controller.handleVoiceEvent(.groundingHelp)
         XCTAssertEqual(controller.phase, .grounding)
         controller.cleanupAndDiscard()
+    }
+
+    /// Regression: guidance used to be triggered by the on-screen timer view, so it stopped when the phone locked.
+    func testScheduledGuidancePlaysWithoutAnyViewAndHoldsSilentEngineOnlyUntilLastCue() async throws {
+        let clock = MutableTestClock(start: Date(timeIntervalSince1970: 1_800_000_000))
+        let sound = SoundscapeEngine()
+        let controller = SessionController(
+            config: JhanaSitConfig(
+                stage: .foundation,
+                lineage: .suttaBrasington,
+                durationMinutes: 20,
+                guidanceDensity: .openingAndSparse,
+                soundscape: .silence,
+                voiceListeningEnabled: false
+            ),
+            soundscapeEngine: sound,
+            hapticEngine: HapticBreathEngine(),
+            bellScheduler: MockBellScheduler(),
+            draftStore: InMemoryDraftStore(),
+            clockProvider: clock
+        )
+        controller.startIfSitting(profile: UserProfile())
+        XCTAssertTrue(sound.holdsEngineForScheduledGuidance)
+
+        // No view and no explicit tick: the controller's own heartbeat must pick up the 25% cue.
+        clock.advance(by: 301)
+        try await Task.sleep(for: .seconds(2.5))
+        XCTAssertEqual(controller.activeBannerMessage, ContentManifest.shared.cue(for: "u1_wholebody").text)
+        XCTAssertTrue(sound.holdsEngineForScheduledGuidance)
+
+        // After the closing cue (90s before the end) nothing audible is left, so the hold is released.
+        clock.advance(by: 360)
+        controller.evaluateTick()
+        clock.advance(by: 450)
+        controller.evaluateTick()
+        XCTAssertFalse(sound.holdsEngineForScheduledGuidance)
+        controller.cleanupAndDiscard()
+    }
+
+    func testReturningLongAfterTheEndBellCreditsOnlyThePlannedSit() {
+        let clock = MutableTestClock(start: Date(timeIntervalSince1970: 1_800_000_000))
+        let controller = SessionController(
+            config: JhanaSitConfig(
+                stage: .foundation,
+                lineage: .suttaBrasington,
+                durationMinutes: 20,
+                guidanceDensity: .bellsOnly,
+                soundscape: .silence,
+                voiceListeningEnabled: false
+            ),
+            soundscapeEngine: SoundscapeEngine(),
+            hapticEngine: HapticBreathEngine(),
+            bellScheduler: MockBellScheduler(),
+            draftStore: InMemoryDraftStore(),
+            clockProvider: clock
+        )
+        controller.startIfSitting(profile: UserProfile())
+        clock.advance(by: 45 * 60)
+        controller.handleScenePhaseChange(.active)
+        XCTAssertEqual(controller.phase, .emerging)
+        XCTAssertEqual(controller.completedActiveSeconds, 1200)
+        controller.cleanupAndDiscard()
+    }
+
+    // MARK: - Zenny's Behaviour
+
+    /// Plays Zenny at 30 fps from a fixed seed and returns every pose.
+    private func play(_ motion: ZennyMotion, from start: Double = 0, seconds: Double, input: ZennyInput) -> [ZennyPose] {
+        stride(from: start, to: start + seconds, by: 1.0 / 30.0).map { motion.pose(at: $0, input: input) }
+    }
+
+    func testZennyFollowsAnOutsideBreathExactly() {
+        let motion = ZennyMotion(seed: 7)
+        let inhale = ZennyInput(mood: .meditating, breath: ZennyBreath(fullness: 1, duration: 4))
+        let breathingIn = play(motion, seconds: 4.2, input: inhale)
+        XCTAssertLessThan(breathingIn[15].lungs, 0.4)
+        XCTAssertEqual(breathingIn.last?.lungs ?? 0, 1, accuracy: 0.01)
+
+        let exhale = ZennyInput(mood: .meditating, breath: ZennyBreath(fullness: 0, duration: 8))
+        let breathingOut = play(motion, from: 4.2, seconds: 8.2, input: exhale)
+        XCTAssertGreaterThan(breathingOut[60].lungs, 0.6, "A long exhale must not collapse early")
+        XCTAssertEqual(breathingOut.last?.lungs ?? 1, 0, accuracy: 0.01)
+    }
+
+    func testZennyBlinksWhileAwakeAndKeepsEyesClosedWhileMeditating() {
+        let awake = play(ZennyMotion(seed: 3), seconds: 60, input: ZennyInput(mood: .idle))
+        XCTAssertEqual(awake.first?.eyeOpen ?? 0, 1, accuracy: 0.01)
+        XCTAssertTrue(awake.contains { $0.eyeOpen < 0.3 }, "He should blink within a minute")
+        XCTAssertGreaterThan(awake.filter { $0.eyeOpen > 0.9 }.count, awake.count * 8 / 10)
+
+        let sitting = play(ZennyMotion(seed: 3), seconds: 60, input: ZennyInput(mood: .meditating))
+        XCTAssertTrue(sitting.allSatisfy { $0.eyeOpen < 0.05 })
+    }
+
+    func testZennyLooksTowardAFingerAndStaysWithinArtworkLimits() {
+        var input = ZennyInput(mood: .idle)
+        input.touch = ZennyPoint(x: 0.6, y: -0.3)
+        let motion = ZennyMotion(seed: 11)
+        let looking = play(motion, seconds: 1.5, input: input)
+        XCTAssertGreaterThan(looking.last?.gazeX ?? 0, 0.7)
+        XCTAssertLessThan(looking.last?.gazeY ?? 0, -0.3)
+
+        motion.tap()
+        motion.bow()
+        let after = play(motion, from: 1.5, seconds: 90, input: ZennyInput(mood: .idle))
+        XCTAssertTrue(after.allSatisfy { abs($0.headTilt) < 14 && abs($0.headX) < 26 && $0.headY > -24 && $0.headY < 44 })
+        XCTAssertTrue(after.allSatisfy { abs($0.sproutAngle) <= 26 })
     }
 
     // MARK: - 7. Pranayama Catalog Accuracy, Safety & Honest Credit

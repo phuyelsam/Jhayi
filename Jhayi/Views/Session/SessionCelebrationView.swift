@@ -24,9 +24,10 @@ struct SessionCelebrationView: View {
                 VStack(spacing: 16) {
                     VStack(spacing: 8) {
                         ZennyMascotView(
-                            mood: outcome.clarityQuality.suggestsSubtleDullness ? .idle : .meditating,
+                            mood: outcome.clarityQuality.suggestsSubtleDullness ? .idle : .celebrating,
                             size: 112,
-                            showCloud: true
+                            isInteractive: true,
+                            bowsOnAppear: true
                         )
 
                         Text(outcome.isShortSit ? "Short Sit Logged" : "Sit Logged")

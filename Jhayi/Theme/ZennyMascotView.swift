@@ -1,226 +1,155 @@
 import SwiftUI
 
-enum ZennyMood: Sendable {
-    case idle
-    case meditating
-    case celebrating
-    case portrait
-    case sleepy
-}
-
-/// Layered Zenny mascot view capped at 30 fps, pausing automatically when inactive
-/// or when Reduce Motion is enabled. Purely decorative (hidden from VoiceOver).
+/// Zenny, drawn from separate layers and brought to life by `ZennyMotion`.
+///
+/// The head, nose, sprout, torso and body are artwork cut by `scripts/build_zenny_layers.py`; the eyes, eyelids
+/// and mouth are drawn here so they can look, blink and smile. Pauses when the app is inactive, holds a still pose
+/// when Reduce Motion is on, and is hidden from VoiceOver because he is decorative.
 struct ZennyMascotView: View {
     var mood: ZennyMood = .idle
-    var breathScale: CGFloat = 1.0
     var size: CGFloat = 140
     var showCloud: Bool = false
     var stage: JhanaStageVisual = .foundation
+    /// A breath for Zenny to follow exactly. `nil` lets him breathe on his own.
+    var breath: ZennyBreath?
+    /// Overrides whether his eyes are open. `nil` follows the mood.
+    var eyesOpen: Bool?
+    /// Follows a finger and enjoys being tapped or stroked. Leave off inside buttons.
+    var isInteractive: Bool = false
+    var greetsOnAppear: Bool = false
+    var bowsOnAppear: Bool = false
+    /// Zenny glances down whenever this changes.
+    var glanceTrigger: Int = 0
+    /// Zenny lets out one long soft breath whenever this changes.
+    var sighTrigger: Int = 0
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.scenePhase) private var scenePhase
-    @State private var startDate = Date()
+    @State private var motion = ZennyMotion()
+    @State private var touch: CGPoint?
+    @State private var tapCount = 0
 
-    private var shouldPauseAnimation: Bool {
-        reduceMotion || scenePhase != .active
+    /// The meditating artwork is cut to sit in the cloud, so the two always go together.
+    private var sitsOnCloud: Bool { mood == .meditating || showCloud }
+
+    private var artSide: CGFloat {
+        sitsOnCloud ? size * (showCloud ? 1.38 : 1.18) : size * 1.15
+    }
+
+    private var frameSize: CGSize {
+        showCloud ? CGSize(width: size * 1.55, height: size * 1.42) : CGSize(width: size * 1.18, height: size * 1.18)
     }
 
     var body: some View {
         Group {
-            switch mood {
-            case .portrait:
+            if mood == .portrait {
                 portraitMedallion
-            case .meditating:
-                articulatedMeditatingRig
-            case .idle:
-                articulatedIdleRig
-            case .celebrating:
-                articulatedCelebratingRig
-            case .sleepy:
-                articulatedSleepyRig
+            } else if isInteractive {
+                rig
+                    .contentShape(Rectangle())
+                    .gesture(touchGesture)
+                    .sensoryFeedback(.impact(flexibility: .soft, intensity: 0.6), trigger: tapCount)
+            } else {
+                rig
             }
         }
         .accessibilityHidden(true)
     }
 
-    // MARK: - 1. 30 fps Articulated Meditating Rig
+    // MARK: - Living Rig
 
-    private var articulatedMeditatingRig: some View {
-        let frameSide = size * (showCloud ? 1.38 : 1.18)
-
-        return TimelineView(.animation(minimumInterval: 1.0 / 30.0, paused: shouldPauseAnimation)) { context in
-            let t = shouldPauseAnimation ? 0.0 : context.date.timeIntervalSince(startDate)
-            let breathNorm = max(0.0, min(1.0, Double(breathScale - 0.88) / 0.36))
-
-            let freq = stage == .fourthJhana ? 0.95 : (stage == .thirdJhana ? 1.2 : 1.55)
-            let bodyLift = shouldPauseAnimation ? 0.0 : (sin(t * freq) * (stage == .fourthJhana ? 3.0 : 5.0) - CGFloat(breathNorm * 4.0))
-            let cloudBob = shouldPauseAnimation ? 0.0 : sin(t * freq - 0.75) * 3.2
-            let cloudPuffX = shouldPauseAnimation ? 1.0 : (1.0 + 0.022 * cos(t * freq - 0.75))
-            let cloudPuffY = shouldPauseAnimation ? 1.0 : (1.0 - 0.018 * cos(t * freq - 0.75))
-
-            let breatheX = shouldPauseAnimation ? 1.0 : (0.97 + CGFloat(breathNorm * 0.05) + CGFloat(sin(t * freq) * 0.008))
-            let breatheY = shouldPauseAnimation ? 1.0 : (0.98 + CGFloat(breathNorm * 0.04) - CGFloat(sin(t * freq) * 0.006))
-            let headBodyTilt = shouldPauseAnimation ? 0.0 : (sin(t * 0.85) * (stage == .fourthJhana ? 0.5 : 1.2))
-            let sproutSway = shouldPauseAnimation ? 0.0 : (sin(t * 1.8 - 1.1) * (stage == .fourthJhana ? 2.0 : 4.5) + Double(breathNorm * 2.0))
-
+    private var rig: some View {
+        TimelineView(.animation(
+            minimumInterval: isInteractive ? 1.0 / 60.0 : 1.0 / 30.0,
+            paused: reduceMotion || scenePhase != .active
+        )) { context in
+            let pose = reduceMotion ? stillPose : motion.pose(at: context.date.timeIntervalSinceReferenceDate, input: input)
             ZStack {
+                if mood == .celebrating { milestoneGlow(pose: pose) }
                 if showCloud && !reduceMotion {
                     DriftingPetalsCanvas(petalCount: 8, speedMultiplier: 0.75, stage: stage)
                         .frame(width: size * 1.65, height: size * 1.45)
                 }
-
-                Image("ZennyMedCloud")
-                    .resizable()
-                    .interpolation(.high)
-                    .scaledToFit()
-                    .frame(width: frameSide, height: frameSide)
-                    .scaleEffect(x: cloudPuffX, y: cloudPuffY, anchor: UnitPoint(x: 0.5, y: 0.78))
-                    .offset(y: cloudBob)
-                    .shadow(color: Color.black.opacity(0.12), radius: 8, y: 5)
-
-                Image("ZennyMedBody")
-                    .resizable()
-                    .interpolation(.high)
-                    .scaledToFit()
-                    .frame(width: frameSide, height: frameSide)
-                    .scaleEffect(x: breatheX, y: breatheY, anchor: UnitPoint(x: 0.5, y: 0.62))
-                    .rotationEffect(.degrees(headBodyTilt), anchor: UnitPoint(x: 0.5, y: 0.65))
-                    .offset(y: bodyLift)
-                    .shadow(color: Color.black.opacity(0.10), radius: 5, y: 3)
-
-                Image("ZennyMedSprout")
-                    .resizable()
-                    .interpolation(.high)
-                    .scaledToFit()
-                    .frame(width: frameSide, height: frameSide)
-                    .scaleEffect(x: breatheX, y: breatheY, anchor: UnitPoint(x: 0.5, y: 0.62))
-                    .rotationEffect(.degrees(sproutSway), anchor: UnitPoint(x: 0.5, y: 0.164))
-                    .rotationEffect(.degrees(headBodyTilt), anchor: UnitPoint(x: 0.5, y: 0.65))
-                    .offset(y: bodyLift)
-            }
-            .frame(
-                width: showCloud ? size * 1.55 : size * 1.18,
-                height: showCloud ? size * 1.42 : size * 1.18
-            )
-        }
-    }
-
-    // MARK: - 2. 30 fps Idle Rig
-
-    private var articulatedIdleRig: some View {
-        let frameSide = size * 1.15
-
-        return TimelineView(.animation(minimumInterval: 1.0 / 30.0, paused: shouldPauseAnimation)) { context in
-            let t = shouldPauseAnimation ? 0.0 : context.date.timeIntervalSince(startDate)
-            let floatY = shouldPauseAnimation ? 0.0 : sin(t * 2.0) * 2.8
-            let tilt = shouldPauseAnimation ? 0.0 : sin(t * 1.1) * 1.2
-            let scaleX = shouldPauseAnimation ? 1.0 : (1.0 + 0.015 * sin(t * 2.0))
-            let scaleY = shouldPauseAnimation ? 1.0 : (1.0 - 0.012 * sin(t * 2.0))
-
-            let blinkCycle = t.truncatingRemainder(dividingBy: 4.2)
-            let isBlinking = !shouldPauseAnimation && blinkCycle > 3.92 && blinkCycle < 4.10
-
-            ZStack {
-                Image("ZennyIdle")
-                    .resizable()
-                    .interpolation(.high)
-                    .scaledToFit()
-                    .frame(width: frameSide, height: frameSide)
-
-                if isBlinking {
-                    closedEyelidOverlay(frameSide: frameSide)
-                        .position(x: frameSide * 0.422, y: frameSide * 0.385)
-                    closedEyelidOverlay(frameSide: frameSide)
-                        .position(x: frameSide * 0.578, y: frameSide * 0.385)
+                Canvas { ctx, canvas in
+                    let scale = artSide / ZennyArt.side
+                    ctx.translateBy(x: (canvas.width - artSide) / 2, y: (canvas.height - artSide) / 2)
+                    ctx.scaleBy(x: scale, y: scale)
+                    ZennyArt.draw(pose, onCloud: sitsOnCloud, followsBreath: breath != nil, in: ctx)
                 }
             }
-            .frame(width: frameSide, height: frameSide)
-            .scaleEffect(x: scaleX, y: scaleY, anchor: .bottom)
-            .rotationEffect(.degrees(tilt), anchor: .bottom)
-            .offset(y: floatY)
-            .shadow(color: Color.black.opacity(0.12), radius: 5, y: 3)
+            .frame(width: frameSize.width, height: frameSize.height)
         }
-        .frame(width: size * 1.18, height: size * 1.18)
+        .onAppear {
+            if greetsOnAppear { motion.greet(hour: currentHour) }
+            if bowsOnAppear { motion.bow() }
+        }
+        .onChange(of: glanceTrigger) { motion.noticeChange() }
+        .onChange(of: sighTrigger) { motion.sigh() }
     }
 
-    private func closedEyelidOverlay(frameSide: CGFloat) -> some View {
-        let eyeD = frameSide * 0.068
-        let furColor = Color(.sRGB, red: 0.537, green: 0.416, blue: 0.314, opacity: 1.0)
-        let lineColor = Color(.sRGB, red: 0.290, green: 0.192, blue: 0.133, opacity: 1.0)
-        return ZStack {
-            Circle()
-                .fill(furColor)
-                .frame(width: eyeD, height: eyeD)
-            Path { p in
-                p.move(to: CGPoint(x: 2, y: eyeD * 0.52))
-                p.addQuadCurve(
-                    to: CGPoint(x: eyeD - 2, y: eyeD * 0.52),
-                    control: CGPoint(x: eyeD * 0.5, y: eyeD * 0.85)
+    private var input: ZennyInput {
+        ZennyInput(
+            mood: mood,
+            eyesOpen: eyesOpen,
+            breath: breath,
+            stillness: stage.stillness,
+            touch: touch.map(relativeToFace),
+            hour: currentHour
+        )
+    }
+
+    private var stillPose: ZennyPose {
+        let awake = eyesOpen ?? (mood != .meditating)
+        return ZennyPose(
+            lungs: breath?.fullness ?? 0.3,
+            eyeOpen: awake && mood != .celebrating ? (mood == .sleepy ? 0.45 : 1) : 0,
+            eyeJoy: mood == .celebrating ? 1 : 0,
+            smile: mood == .celebrating ? 1 : 0.4
+        )
+    }
+
+    private var currentHour: Int { Calendar.current.component(.hour, from: .now) }
+
+    // MARK: - Touch
+
+    private var touchGesture: some Gesture {
+        DragGesture(minimumDistance: 0)
+            .onChanged { touch = $0.location }
+            .onEnded { value in
+                touch = nil
+                if hypot(value.translation.width, value.translation.height) < 10 {
+                    tapCount += 1
+                    motion.tap()
+                }
+            }
+    }
+
+    private func relativeToFace(_ point: CGPoint) -> ZennyPoint {
+        let face = ZennyArt.faceCenter(onCloud: sitsOnCloud)
+        let scale = artSide / ZennyArt.side
+        let x = (frameSize.width - artSide) / 2 + face.x * scale
+        let y = (frameSize.height - artSide) / 2 + face.y * scale
+        let headWidth = 400 * scale * (sitsOnCloud ? ZennyArt.cloudHeadScale : 1)
+        return ZennyPoint(x: (point.x - x) / headWidth, y: (point.y - y) / headWidth)
+    }
+
+    // MARK: - Milestone Glow (Calm, Never Manic)
+
+    private func milestoneGlow(pose: ZennyPose) -> some View {
+        Circle()
+            .fill(
+                RadialGradient(
+                    colors: [ZenTheme.lotusGold.opacity(0.32), .clear],
+                    center: .center,
+                    startRadius: 8,
+                    endRadius: size * 0.65
                 )
-            }
-            .stroke(lineColor, style: StrokeStyle(lineWidth: max(1.6, frameSide * 0.015), lineCap: .round))
-            .frame(width: eyeD, height: eyeD)
-        }
+            )
+            .frame(width: size * 1.24, height: size * 1.24)
+            .scaleEffect(0.96 + 0.08 * pose.lungs)
     }
 
-    // MARK: - 3. Gentle Quiet Milestone Rig (Calm, Never Manic)
-
-    private var articulatedCelebratingRig: some View {
-        let frameSide = size * 1.18
-
-        return TimelineView(.animation(minimumInterval: 1.0 / 30.0, paused: shouldPauseAnimation)) { context in
-            let t = shouldPauseAnimation ? 0.0 : context.date.timeIntervalSince(startDate)
-            let gentleLift = shouldPauseAnimation ? 0.0 : sin(t * 1.8) * -3.5
-            let glowScale = shouldPauseAnimation ? 1.0 : (1.0 + 0.06 * sin(t * 1.8))
-
-            ZStack {
-                Circle()
-                    .fill(
-                        RadialGradient(
-                            colors: [ZenTheme.lotusGold.opacity(0.32), .clear],
-                            center: .center,
-                            startRadius: 8,
-                            endRadius: size * 0.65
-                        )
-                    )
-                    .frame(width: size * 1.24, height: size * 1.24)
-                    .scaleEffect(glowScale)
-
-                Image("ZennyCelebrating")
-                    .resizable()
-                    .interpolation(.high)
-                    .scaledToFit()
-                    .frame(width: frameSide, height: frameSide)
-                    .offset(y: gentleLift)
-                    .shadow(color: Color.black.opacity(0.12), radius: 6, y: 4)
-            }
-        }
-        .frame(width: size * 1.24, height: size * 1.24)
-    }
-
-    // MARK: - 4. Cozy Sleepy Breathing Rig
-
-    private var articulatedSleepyRig: some View {
-        let frameSide = size * 1.15
-
-        return TimelineView(.animation(minimumInterval: 1.0 / 30.0, paused: shouldPauseAnimation)) { context in
-            let t = shouldPauseAnimation ? 0.0 : context.date.timeIntervalSince(startDate)
-            let breathe = shouldPauseAnimation ? 0.0 : sin(t * 1.2)
-            let scaleY = 1.0 + 0.028 * breathe
-            let scaleX = 1.0 - 0.015 * breathe
-
-            Image("ZennySleepy")
-                .resizable()
-                .interpolation(.high)
-                .scaledToFit()
-                .frame(width: frameSide, height: frameSide)
-                .scaleEffect(x: scaleX, y: scaleY, anchor: .bottom)
-                .shadow(color: Color.black.opacity(0.10), radius: 5, y: 3)
-        }
-        .frame(width: size * 1.18, height: size * 1.18)
-    }
-
-    // MARK: - 5. Circular Portrait Medallion
+    // MARK: - Circular Portrait Medallion
 
     private var portraitMedallion: some View {
         ZStack {
@@ -248,5 +177,193 @@ struct ZennyMascotView: View {
                 .stroke(ZenTheme.cardBorder, lineWidth: max(1.5, size * 0.04))
         )
         .shadow(color: ZenTheme.cardShadow.opacity(0.35), radius: 2, y: 1.5)
+    }
+}
+
+private extension JhanaStageVisual {
+    var stillness: Double {
+        switch self {
+        case .foundation: return 0
+        case .access: return 0.2
+        case .firstJhana: return 0.35
+        case .secondJhana: return 0.55
+        case .thirdJhana: return 0.75
+        case .fourthJhana: return 1
+        }
+    }
+}
+
+// MARK: - Drawing
+
+/// Places every layer in the shared 768 x 768 space of the artwork.
+private enum ZennyArt {
+    static let side: CGFloat = 768
+    static let cloudHeadScale: CGFloat = 0.782
+
+    private static let canvas = CGRect(x: 0, y: 0, width: side, height: side)
+    private static let ink = Color(.sRGB, red: 0.31, green: 0.17, blue: 0.12, opacity: 1)
+    private static let eye = Color(.sRGB, red: 0.29, green: 0.16, blue: 0.12, opacity: 1)
+    private static let cheek = Color(.sRGB, red: 0.95, green: 0.52, blue: 0.42, opacity: 1)
+
+    static func faceCenter(onCloud: Bool) -> CGPoint {
+        onCloud ? CGPoint(x: 383, y: 238) : CGPoint(x: 384, y: 275)
+    }
+
+    static func draw(_ pose: ZennyPose, onCloud: Bool, followsBreath: Bool, in context: GraphicsContext) {
+        var ctx = context
+        let lungs = CGFloat(pose.lungs)
+        let base = CGPoint(x: 384, y: onCloud ? 640 : 735)
+        let belt: CGFloat = onCloud ? 484 : 590
+        let shoulders: CGFloat = onCloud ? 345 : 405
+
+        if !onCloud {
+            let ground = CGRect(x: 384 - 235, y: 712, width: 470, height: 46)
+            ctx.fill(Path(ellipseIn: ground), with: .radialGradient(
+                Gradient(colors: [.black.opacity(0.16), .clear]),
+                center: CGPoint(x: ground.midX, y: ground.midY),
+                startRadius: 40,
+                endRadius: 235
+            ))
+        }
+
+        // The whole of him sways a little, and floats if he is on the cloud. A followed breath is drawn larger.
+        ctx.translateBy(x: 0, y: onCloud ? 10 - lungs * (followsBreath ? 26 : 13) : 0)
+        ctx.rotate(degrees: pose.sway, around: base)
+        if followsBreath {
+            ctx.scale(x: 0.96 + 0.08 * lungs, y: 0.96 + 0.08 * lungs, around: base)
+        }
+
+        if onCloud {
+            var cloud = ctx
+            cloud.scale(x: 1 + 0.012 * lungs, y: 1 - 0.01 * lungs, around: CGPoint(x: 384, y: 600))
+            cloud.drawLayer("ZennyMedCloud")
+        }
+        ctx.drawLayer(onCloud ? "ZennyRigMedBody" : "ZennyRigBody")
+
+        let rise = 0.045 * lungs
+        var torso = ctx
+        torso.scale(x: 1 + 0.008 * lungs, y: 1 + rise, around: CGPoint(x: 384, y: belt))
+        torso.drawLayer(onCloud ? "ZennyRigMedTorso" : "ZennyRigTorso")
+
+        var head = ctx
+        head.translateBy(x: 0, y: -(belt - shoulders) * rise)
+        if onCloud {
+            // Moves the head from its place on the seated body to the cloud body's shoulders.
+            head.translateBy(x: 383, y: 357)
+            head.scaleBy(x: cloudHeadScale, y: cloudHeadScale)
+            head.translateBy(x: -384, y: -426)
+        }
+        head.translateBy(x: CGFloat(pose.headX), y: CGFloat(pose.headY))
+        head.rotate(degrees: pose.headTilt, around: CGPoint(x: 384, y: 400))
+        drawHead(pose, in: head)
+    }
+
+    private static func drawHead(_ pose: ZennyPose, in head: GraphicsContext) {
+        head.drawLayer("ZennyRigHead")
+
+        var sprout = head
+        let root = CGPoint(x: 381, y: 122)
+        sprout.rotate(degrees: pose.sproutAngle, around: root)
+        sprout.scale(x: 2 - CGFloat(pose.sproutStretch), y: CGFloat(pose.sproutStretch), around: root)
+        sprout.drawLayer("ZennyRigSprout")
+
+        let look = CGPoint(x: pose.gazeX, y: pose.gazeY)
+
+        if pose.blush > 0.01 {
+            for x: CGFloat in [268, 500] {
+                let center = CGPoint(x: x + look.x * 4, y: 338 + look.y * 3)
+                head.fill(
+                    Path(ellipseIn: CGRect(x: center.x - 34, y: center.y - 24, width: 68, height: 48)),
+                    with: .radialGradient(
+                        Gradient(colors: [cheek.opacity(0.5 * pose.blush), cheek.opacity(0)]),
+                        center: center,
+                        startRadius: 2,
+                        endRadius: 34
+                    )
+                )
+            }
+        }
+
+        // The nose sits forward of the face, so it travels a little further when he turns.
+        drawEye(at: CGPoint(x: 299 + look.x * 11, y: 264 + look.y * 9), pose: pose, in: head)
+        drawEye(at: CGPoint(x: 468 + look.x * 11, y: 264 + look.y * 9), pose: pose, in: head)
+        var nose = head
+        nose.translateBy(x: look.x * 8, y: look.y * 6)
+        nose.drawLayer("ZennyRigNose")
+
+        let smile = CGFloat(pose.smile)
+        let mouth = CGPoint(x: 384.5 + look.x * 7, y: 318 - smile * 3 + look.y * 5)
+        var lips = Path()
+        lips.move(to: CGPoint(x: mouth.x - 38 - 8 * smile, y: mouth.y))
+        lips.addQuadCurve(
+            to: CGPoint(x: mouth.x + 38 + 8 * smile, y: mouth.y),
+            control: CGPoint(x: mouth.x, y: mouth.y + 20 + 18 * smile)
+        )
+        head.stroke(lips, with: .color(ink), style: StrokeStyle(lineWidth: 6.5, lineCap: .round))
+    }
+
+    private static func drawEye(at center: CGPoint, pose: ZennyPose, in head: GraphicsContext) {
+        let closed = 1 - CGFloat(pose.eyeOpen)
+        let joy = CGFloat(pose.eyeJoy)
+
+        // One curve is the eyelid all the way from open (above the eye) to closed (a resting or a delighted arc).
+        let cornerY = center.y - 14 + closed * (12 + 8 * joy)
+        let middleY = center.y - 44 + closed * closed * (66 - 44 * joy)
+        var lid = Path()
+        lid.move(to: CGPoint(x: center.x - 25, y: cornerY))
+        lid.addQuadCurve(to: CGPoint(x: center.x + 25, y: cornerY), control: CGPoint(x: center.x, y: middleY))
+
+        if closed < 0.95 {
+            var belowLid = lid
+            belowLid.addLine(to: CGPoint(x: center.x + 25, y: center.y + 40))
+            belowLid.addLine(to: CGPoint(x: center.x - 25, y: center.y + 40))
+            belowLid.closeSubpath()
+
+            var ball = head
+            ball.clip(to: belowLid)
+            let radius = 24.5 * (1 + 0.06 * CGFloat(pose.browLift))
+            let height = radius * (1 - closed * closed)
+            ball.fill(
+                Path(ellipseIn: CGRect(x: center.x - radius, y: center.y + 6 * closed - height, width: radius * 2, height: height * 2)),
+                with: .color(eye)
+            )
+            ball.fill(
+                Path(ellipseIn: CGRect(x: center.x + 1 + CGFloat(pose.gazeX) * 3, y: center.y - 17 + CGFloat(pose.gazeY) * 3, width: 13, height: 14)),
+                with: .color(.white)
+            )
+        }
+        if closed > 0.02 {
+            head.stroke(
+                lid,
+                with: .color(ink.opacity(Double(min(1, closed * 3)))),
+                style: StrokeStyle(lineWidth: 6.5, lineCap: .round)
+            )
+        }
+    }
+
+    // MARK: Layers
+
+    fileprivate static func image(_ name: String) -> Image {
+        Image(name).interpolation(.high)
+    }
+
+    fileprivate static var bounds: CGRect { canvas }
+}
+
+private extension GraphicsContext {
+    func drawLayer(_ name: String) {
+        draw(ZennyArt.image(name), in: ZennyArt.bounds)
+    }
+
+    mutating func rotate(degrees: Double, around pivot: CGPoint) {
+        translateBy(x: pivot.x, y: pivot.y)
+        rotate(by: .degrees(degrees))
+        translateBy(x: -pivot.x, y: -pivot.y)
+    }
+
+    mutating func scale(x: CGFloat, y: CGFloat, around pivot: CGPoint) {
+        translateBy(x: pivot.x, y: pivot.y)
+        scaleBy(x: x, y: y)
+        translateBy(x: -pivot.x, y: -pivot.y)
     }
 }

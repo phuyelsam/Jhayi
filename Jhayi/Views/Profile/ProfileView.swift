@@ -169,7 +169,7 @@ struct ProfileView: View {
                             ? AnyLayout(VStackLayout(alignment: .leading, spacing: 10))
                             : AnyLayout(HStackLayout(alignment: .center, spacing: 14))
                         headerLayout {
-                            ZennyMascotView(mood: .idle, size: dynamicTypeSize >= .xxLarge ? 60 : 70)
+                            ZennyMascotView(mood: .idle, size: dynamicTypeSize >= .xxLarge ? 60 : 84, isInteractive: true)
                             VStack(alignment: .leading, spacing: 4) {
                                 HStack(alignment: .center, spacing: 6) {
                                     Text(profile.displayName)

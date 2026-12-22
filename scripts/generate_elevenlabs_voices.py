@@ -75,29 +75,46 @@ def build_voice_settings(model_id: str, speed: float) -> VoiceSettings:
     )
 
 
-def normalize_and_transcode(mp3_path: Path, m4a_path: Path, target_lufs: float = TARGET_LUFS) -> None:
-    """Loudness-normalizes speech to target LUFS via ffmpeg (if installed) and transcodes to 64 kbps AAC .m4a."""
+def loudness_filter(ffmpeg_bin: str, source: Path, target_lufs: float) -> str:
+    """Measures integrated loudness and returns a fixed gain plus a peak limiter.
+
+    One-pass `loudnorm` never settles on clips this short and left them 2 to 8 LU under target.
+    """
+    report = subprocess.run(
+        [ffmpeg_bin, "-hide_banner", "-i", str(source), "-af", "loudnorm=print_format=json", "-f", "null", "-"],
+        stderr=subprocess.PIPE, text=True, check=True,
+    ).stderr
+    measured = float(json.loads(report[report.rindex("{"):report.rindex("}") + 1])["input_i"])
+    return f"volume={target_lufs - measured:.2f}dB,alimiter=limit=0.7:attack=3:release=60:level=disabled"
+
+
+def encode_aac(ffmpeg_bin: str, wav_path: Path, m4a_path: Path) -> None:
+    if Path("/usr/bin/afconvert").exists():
+        cmd = ["/usr/bin/afconvert", "-f", "m4af", "-d", "aac", "-b", "64000", str(wav_path), str(m4a_path)]
+    else:
+        # ffmpeg's default AAC coder overshoots on "s" sounds by up to 5 dB; the fast one does not.
+        cmd = [
+            ffmpeg_bin, "-y", "-v", "error", "-i", str(wav_path),
+            "-c:a", "aac", "-aac_coder", "fast", "-b:a", "96k", str(m4a_path),
+        ]
+    subprocess.run(cmd, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
+
+
+def normalize_and_transcode(source: Path, m4a_path: Path, target_lufs: float = TARGET_LUFS) -> None:
+    """Brings speech to the target loudness and encodes it as AAC `.m4a`."""
+    ffmpeg_bin = "/opt/homebrew/bin/ffmpeg" if Path("/opt/homebrew/bin/ffmpeg").exists() else "ffmpeg"
     with tempfile.NamedTemporaryFile(suffix=".wav", delete=False) as tmp_wav:
         wav_path = Path(tmp_wav.name)
     try:
-        ffmpeg_bin = "/opt/homebrew/bin/ffmpeg" if Path("/opt/homebrew/bin/ffmpeg").exists() else "ffmpeg"
-        norm_proc = subprocess.run(
-            [
-                ffmpeg_bin, "-y", "-v", "error",
-                "-i", str(mp3_path),
-                "-af", f"loudnorm=I={target_lufs}:TP=-1.5:LRA=9",
-                "-ar", "44100", "-ac", "1",
-                str(wav_path),
-            ],
-            stderr=subprocess.PIPE,
-        )
-        source_for_aac = wav_path if norm_proc.returncode == 0 else mp3_path
         subprocess.run(
-            ["/usr/bin/afconvert", "-f", "m4af", "-d", "aac", "-b", "64000", str(source_for_aac), str(m4a_path)],
+            [
+                ffmpeg_bin, "-y", "-v", "error", "-i", str(source),
+                "-af", loudness_filter(ffmpeg_bin, source, target_lufs),
+                "-ar", "44100", "-ac", "1", str(wav_path),
+            ],
             check=True,
-            stdout=subprocess.DEVNULL,
-            stderr=subprocess.PIPE,
         )
+        encode_aac(ffmpeg_bin, wav_path, m4a_path)
     finally:
         wav_path.unlink(missing_ok=True)
 

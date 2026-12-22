@@ -324,10 +324,13 @@ struct PranayamaSessionView: View {
 
                             ZennyMascotView(
                                 mood: .meditating,
-                                breathScale: breathScale,
                                 size: mascotSize,
                                 showCloud: true,
-                                stage: .foundation
+                                stage: .foundation,
+                                breath: isPaused ? nil : ZennyBreath(
+                                    fullness: norm,
+                                    duration: currentStep.isRapidPump ? 0.32 : TimeInterval(currentStep.durationSeconds)
+                                )
                             )
                         }
                         .frame(maxHeight: auraSize)
@@ -401,7 +404,7 @@ struct PranayamaSessionView: View {
             ScrollView(showsIndicators: false) {
                 VStack(spacing: 16) {
                     Spacer(minLength: 14)
-                    ZennyMascotView(mood: .idle, size: proxy.size.height < 520 ? 86 : 114)
+                    ZennyMascotView(mood: .idle, size: proxy.size.height < 520 ? 86 : 114, isInteractive: true, bowsOnAppear: true)
 
                     Text(completedRounds > 0 ? "\(practice.title) Complete" : "\(practice.title) Ended Early")
                         .font(ZenTheme.font(.title2, weight: .bold))

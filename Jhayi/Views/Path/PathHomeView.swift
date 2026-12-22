@@ -283,7 +283,7 @@ struct PathHomeView: View {
         } label: {
             ZenCard(padding: 14) {
                 HStack(spacing: 12) {
-                    ZennyMascotView(mood: .idle, size: 60)
+                    ZennyMascotView(mood: .idle, size: 72, greetsOnAppear: true)
 
                     VStack(alignment: .leading, spacing: 3) {
                         HStack {

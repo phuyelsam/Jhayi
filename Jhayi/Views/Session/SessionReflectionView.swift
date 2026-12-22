@@ -64,7 +64,7 @@ struct SessionReflectionView: View {
                     // Header with truthful duration
                     HStack(spacing: 14) {
                         ZennyMascotView(
-                            mood: (selectedClarity?.suggestsSubtleDullness == true) ? .sleepy : .meditating,
+                            mood: (selectedClarity?.suggestsSubtleDullness == true) ? .sleepy : .idle,
                             size: 76,
                             stage: stage.visualStage
                         )
