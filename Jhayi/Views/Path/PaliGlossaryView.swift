@@ -33,7 +33,7 @@ struct PaliGlossaryView: View {
                                 }
                                 Text(entry.meaning)
                                     .font(ZenTheme.font(.subheadline, weight: .semibold))
-                                    .foregroundStyle(ZenTheme.primaryAction)
+                                    .foregroundStyle(ZenTheme.actionInk)
                                 Text(entry.practiceNote)
                                     .font(ZenTheme.font(.footnote, weight: .medium))
                                     .foregroundStyle(ZenTheme.inkSecondary)

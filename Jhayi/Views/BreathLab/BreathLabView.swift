@@ -29,37 +29,29 @@ struct BreathLabView: View {
         NavigationStack {
             ScrollView(showsIndicators: false) {
                 VStack(alignment: .leading, spacing: 18) {
-                    // Pre-Meditation Banner
-                    ZenCard(backgroundColor: ZenTheme.cardTinted) {
-                        VStack(alignment: .leading, spacing: 10) {
-                            HStack(spacing: 12) {
-                                ZennyMascotView(mood: .idle, size: 72, isInteractive: true)
-                                VStack(alignment: .leading, spacing: 3) {
-                                    Text("PRE-SIT SIDE PRACTICES")
-                                        .font(ZenTheme.font(.caption2, weight: .bold))
-                                        .foregroundStyle(ZenTheme.lineageGreen)
-                                    Text("Settle First, Then Let Go")
-                                        .font(ZenTheme.font(.title3, weight: .bold))
-                                        .foregroundStyle(ZenTheme.inkPrimary)
-                                        .accessibilityAddTraits(.isHeader)
-                                    Text("Use structured breathing briefly to settle restlessness before dropping breath control on the cushion.")
-                                        .font(ZenTheme.font(.footnote, weight: .medium))
-                                        .foregroundStyle(ZenTheme.inkSecondary)
-                                }
-                            }
+                    ZennySays(size: 110, greets: true) {
+                        VStack(alignment: .leading, spacing: 5) {
+                            Text("Settle first, then let go")
+                                .font(ZenTheme.font(.headline, weight: .bold))
+                                .foregroundStyle(ZenTheme.inkPrimary)
+                                .accessibilityAddTraits(.isHeader)
+                            Text("A few minutes of breathing eases restlessness before you drop all control on the cushion.")
+                                .font(ZenTheme.font(.subheadline, weight: .medium))
+                                .foregroundStyle(ZenTheme.inkSecondary)
+                        }
+                        .fixedSize(horizontal: false, vertical: true)
+                    }
 
-                            if profile.avoidBreathHoldsAndHighEnergy {
-                                Label("Gentle mode active: breath-hold and high-energy drills are flagged based on your safety preferences.", systemImage: "heart.text.square.fill")
-                                    .font(ZenTheme.font(.caption, weight: .semibold))
-                                    .foregroundStyle(ZenTheme.lineageAmber)
-                            }
+                    if profile.avoidBreathHoldsAndHighEnergy {
+                        ZenCard(padding: 12, backgroundColor: ZenTheme.cardWarm) {
+                            Label("Gentle mode active: breath-hold and high-energy drills are flagged based on your safety preferences.", systemImage: "heart.text.square.fill")
+                                .font(ZenTheme.font(.caption, weight: .semibold))
+                                .foregroundStyle(ZenTheme.lineageAmber)
+                                .frame(maxWidth: .infinity, alignment: .leading)
                         }
                     }
 
-                    Text("BREATHWORK & PRĀṆĀYĀMA")
-                        .font(ZenTheme.font(.caption, weight: .bold))
-                        .foregroundStyle(ZenTheme.inkSecondary)
-                        .accessibilityAddTraits(.isHeader)
+                    ZenSectionTitle("Breathwork and prāṇāyāma")
 
                     if isWideLayout {
                         LazyVGrid(
@@ -90,7 +82,7 @@ struct BreathLabView: View {
                                 Spacer()
                                 Text("\(pranayamaHistory.count)")
                                     .font(ZenTheme.font(.headline, weight: .bold))
-                                    .foregroundStyle(ZenTheme.primaryAction)
+                                    .foregroundStyle(ZenTheme.actionInk)
                             }
                         }
                     }
@@ -106,19 +98,14 @@ struct BreathLabView: View {
     }
 
     private func practiceCard(_ practice: PranayamaPractice, equalHeight: Bool = false) -> some View {
-        let accent = ZenTheme.named(practice.accentColorName)
+        let tone = ZenTheme.tone(practice.accentColorName)
         let currentRounds = rounds(for: practice)
         let flaggedForSafety = profile.avoidBreathHoldsAndHighEnergy && (practice.hasBreathHold || practice.isHighEnergy)
 
         return ZenCard(padding: 15) {
             VStack(alignment: .leading, spacing: 12) {
                 HStack(spacing: 12) {
-                    Image(systemName: practice.symbolName)
-                        .font(ZenTheme.font(.title2, weight: .bold))
-                        .foregroundStyle(accent)
-                        .frame(width: 46, height: 46)
-                        .background(Circle().fill(accent.opacity(0.14)))
-                        .accessibilityHidden(true)
+                    ZenIconBadge(systemImage: practice.symbolName, color: tone.fill, side: 54)
 
                     VStack(alignment: .leading, spacing: 3) {
                         HStack(spacing: 6) {
@@ -133,7 +120,6 @@ struct BreathLabView: View {
                                 .background(
                                     Capsule()
                                         .fill(ZenTheme.subtleSurface)
-                                        .overlay(Capsule().stroke(accent.opacity(0.45), lineWidth: 1))
                                 )
                         }
                         Text("\(practice.subtitle) · \(practice.formattedDuration(rounds: currentRounds))")
@@ -157,7 +143,7 @@ struct BreathLabView: View {
                 if practice.isHighEnergy {
                     Label("Empty stomach required · review contraindications before starting", systemImage: "exclamationmark.triangle.fill")
                         .font(ZenTheme.font(.caption, weight: .bold))
-                        .foregroundStyle(ZenTheme.alertAccent)
+                        .foregroundStyle(ZenTheme.alertInk)
                         .padding(.horizontal, 10)
                         .padding(.vertical, 6)
                         .background(RoundedRectangle(cornerRadius: 10).fill(ZenTheme.cardWarm))
@@ -191,10 +177,9 @@ struct BreathLabView: View {
                         Label("Practice Solo", systemImage: "play.fill")
                             .font(ZenTheme.font(.footnote, weight: .bold))
                             .foregroundStyle(.white)
-                            .frame(maxWidth: .infinity, minHeight: 44)
-                            .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(accent))
+                            .frame(maxWidth: .infinity, minHeight: 46)
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(ZenChunkyButtonStyle(fill: tone.fill, lip: tone.lip, radius: 14, depth: 4))
 
                     if !practice.isHighEnergy {
                         Button {
@@ -203,14 +188,9 @@ struct BreathLabView: View {
                             Label("Prep → Sit", systemImage: "moon.stars.fill")
                                 .font(ZenTheme.font(.footnote, weight: .bold))
                                 .foregroundStyle(ZenTheme.inkPrimary)
-                                .frame(maxWidth: .infinity, minHeight: 44)
-                                .background(
-                                    RoundedRectangle(cornerRadius: 12, style: .continuous)
-                                        .fill(ZenTheme.subtleSurface)
-                                        .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).stroke(ZenTheme.cardBorder, lineWidth: 1.2))
-                                )
+                                .frame(maxWidth: .infinity, minHeight: 46)
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(.zenSecondary)
                     }
                 }
             }

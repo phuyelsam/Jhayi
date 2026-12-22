@@ -55,39 +55,33 @@ struct PathHomeView: View {
                 topHeaderBar
 
                 ScrollView(showsIndicators: false) {
-                    VStack(spacing: 16) {
-                        lineageHeroCard
-
+                    VStack(spacing: 24) {
                         if sessions.isEmpty {
                             EmptyPracticeCard(
                                 title: "Your first sit plants the first seed",
-                                message: "Start with Stage 1 below, or open the Cushion tab to set your own quiet timer. Every sit is recorded honestly on your device.",
+                                message: "Tap the first stone below, or set your own timer on the Cushion tab. Every sit stays on your device.",
                                 buttonTitle: "Begin First Sit"
                             ) {
                                 openLaunchSheet(for: CurriculumCatalog.curriculum(for: .foundation))
                             }
+                            .frame(maxWidth: AdaptiveLayoutMetrics.compactReadableMaxWidth)
+                        } else {
+                            todayGreeting
+                                .frame(maxWidth: AdaptiveLayoutMetrics.compactReadableMaxWidth)
                         }
 
                         if isWideLayout {
                             LazyVGrid(
                                 columns: [
-                                    GridItem(.flexible(), spacing: 16, alignment: .top),
-                                    GridItem(.flexible(), spacing: 16, alignment: .top)
+                                    GridItem(.flexible(), spacing: 28, alignment: .top),
+                                    GridItem(.flexible(), spacing: 28, alignment: .top)
                                 ],
-                                spacing: 16
+                                spacing: 32
                             ) {
-                                ForEach(CurriculumCatalog.stages) { stageSpec in
-                                    let report = cachedReadiness[stageSpec.stage]
-                                        ?? ReadinessEngine.evaluate(stage: stageSpec.stage, records: sessions)
-                                    stageCard(spec: stageSpec, readiness: report, equalHeight: true)
-                                }
+                                ForEach(CurriculumCatalog.stages) { stageSection($0) }
                             }
                         } else {
-                            ForEach(CurriculumCatalog.stages) { stageSpec in
-                                let report = cachedReadiness[stageSpec.stage]
-                                    ?? ReadinessEngine.evaluate(stage: stageSpec.stage, records: sessions)
-                                stageCard(spec: stageSpec, readiness: report, equalHeight: false)
-                            }
+                            ForEach(CurriculumCatalog.stages) { stageSection($0) }
                         }
                     }
                     .padding(.horizontal, isWideLayout ? 24 : 16)
@@ -241,7 +235,7 @@ struct PathHomeView: View {
     private var practiceRhythmPill: some View {
         StatusPill(
             icon: "calendar.badge.checkmark",
-            iconColor: ZenTheme.primaryAction,
+            iconColor: ZenTheme.actionInk,
             text: "\(cachedStats.daysPracticedLast7)/7d",
             accessibilityDescription: "Practiced \(cachedStats.daysPracticedLast7) of the last 7 days"
         )
@@ -250,7 +244,7 @@ struct PathHomeView: View {
     private var totalTimePill: some View {
         StatusPill(
             icon: "clock.fill",
-            iconColor: ZenTheme.tranquilBlue,
+            iconColor: ZenTheme.blueInk,
             text: DurationFormatter.honestShort(seconds: cachedStats.totalSeconds),
             accessibilityDescription: "Total sit time \(DurationFormatter.honestShort(seconds: cachedStats.totalSeconds))"
         )
@@ -264,7 +258,7 @@ struct PathHomeView: View {
                 .font(ZenTheme.font(.subheadline, weight: .bold))
                 .foregroundStyle(ZenTheme.inkPrimary)
                 .frame(width: 44, height: 44)
-                .background(Circle().fill(ZenTheme.cardBg).overlay(Circle().stroke(ZenTheme.cardBorder, lineWidth: 1.2)).padding(4))
+                .background(Circle().fill(ZenTheme.cardBg).overlay(Circle().strokeBorder(ZenTheme.cardBorder, lineWidth: 2)).padding(4))
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -278,7 +272,7 @@ struct PathHomeView: View {
             HStack(spacing: 4) {
                 Image(systemName: profile.selectedLineage.icon)
                     .font(ZenTheme.font(.caption, weight: .bold))
-                    .foregroundStyle(ZenTheme.named(profile.selectedLineage.accentColorName))
+                    .foregroundStyle(ZenTheme.ink(profile.selectedLineage.accentColorName))
                     .accessibilityHidden(true)
                 Text(profile.selectedLineage.shortBadge)
                     .font(ZenTheme.font(.caption, weight: .bold))
@@ -294,7 +288,7 @@ struct PathHomeView: View {
             .background(
                 Capsule()
                     .fill(ZenTheme.cardBg)
-                    .overlay(Capsule().stroke(ZenTheme.cardBorder, lineWidth: 1.25))
+                    .overlay(Capsule().strokeBorder(ZenTheme.cardBorder, lineWidth: 2))
                     .padding(.vertical, 4)
             )
             .contentShape(Rectangle())
@@ -304,190 +298,53 @@ struct PathHomeView: View {
         .accessibilityHint("Double tap to switch meditation lineage.")
     }
 
-    // MARK: - Lineage Hero Card
+    // MARK: - Today
 
-    private var lineageHeroCard: some View {
-        let lineage = profile.selectedLineage
-        return Button {
-            activeSheet = .lineage
-        } label: {
-            ZenCard(padding: 14) {
-                HStack(spacing: 12) {
-                    ZennyMascotView(mood: .idle, size: 72, greetsOnAppear: true)
+    private var todayGreeting: some View {
+        let spec = CurriculumCatalog.curriculum(for: profile.activeStage)
+        return VStack(spacing: 16) {
+            ZennySays(greets: true) {
+                VStack(alignment: .leading, spacing: 5) {
+                    Text("Ready when you are")
+                        .font(ZenTheme.font(.headline, weight: .bold))
+                        .foregroundStyle(ZenTheme.inkPrimary)
+                    Text(profile.quietModeEnabled ? "Your cushion is waiting. Come as you are." : readiness(for: spec).guidanceSummary)
+                        .font(ZenTheme.font(.subheadline, weight: .medium))
+                        .foregroundStyle(ZenTheme.inkSecondary)
+                }
+                .fixedSize(horizontal: false, vertical: true)
+            }
 
-                    VStack(alignment: .leading, spacing: 3) {
-                        HStack {
-                            Text("ACTIVE LINEAGE")
-                                .font(ZenTheme.font(.caption2, weight: .bold))
-                                .foregroundStyle(ZenTheme.named(lineage.accentColorName))
-                            Spacer()
-                            Text("Change")
-                                .font(ZenTheme.font(.caption, weight: .bold))
-                                .foregroundStyle(ZenTheme.tranquilBlue)
-                        }
+            ZenPrimaryButton(title: "Sit Now", systemImage: "moon.stars.fill") {
+                openLaunchSheet(for: spec)
+            }
 
-                        Text(lineage.displayName)
-                            .font(ZenTheme.font(.headline, weight: .bold))
-                            .foregroundStyle(ZenTheme.inkPrimary)
-
-                        Text("\(lineage.teachers) · \(lineage.typicalDurationLabel)")
-                            .font(ZenTheme.font(.caption, weight: .semibold))
-                            .foregroundStyle(ZenTheme.inkSecondary)
+            if !profile.quietModeEnabled {
+                ZenCard {
+                    VStack(alignment: .leading, spacing: 12) {
+                        ZenSectionTitle("This week")
+                        ZenWeekStrip(days: cachedStats.currentWeekStrip)
                     }
                 }
             }
         }
-        .buttonStyle(.plain)
-        .accessibilityElement(children: .combine)
-        .accessibilityHint("Opens lineage selector.")
     }
 
-    // MARK: - Stage Card with Optimized Biome & Honest Readiness
+    // MARK: - Stages
 
-    private func stageCard(spec: JhanaStageCurriculum, readiness: StageReadinessReport, equalHeight: Bool = false) -> some View {
-        let isCurrentFocus = profile.activeStage == spec.stage
-        let lineageProto = spec.protocolFor(lineage: profile.selectedLineage)
+    private func readiness(for spec: JhanaStageCurriculum) -> StageReadinessReport {
+        cachedReadiness[spec.stage] ?? ReadinessEngine.evaluate(stage: spec.stage, records: sessions)
+    }
 
-        return VStack(spacing: 0) {
-            VStack(alignment: .leading, spacing: 6) {
-                if dynamicTypeSize >= .xxLarge {
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text(spec.title)
-                            .font(ZenTheme.font(.caption, weight: .bold))
-                            .foregroundStyle(.white)
-                        Text(spec.recommendedDurationRange)
-                            .font(ZenTheme.font(.caption, weight: .bold))
-                            .foregroundStyle(.white)
-                            .padding(.horizontal, 9)
-                            .padding(.vertical, 4)
-                            .background(Capsule().fill(Color.black.opacity(0.55)))
-                    }
-                } else {
-                    HStack(alignment: .center, spacing: 8) {
-                        Text(spec.title)
-                            .font(ZenTheme.font(.caption, weight: .bold))
-                            .foregroundStyle(.white)
-                        Spacer(minLength: 4)
-                        Text(spec.recommendedDurationRange)
-                            .font(ZenTheme.font(.caption, weight: .bold))
-                            .foregroundStyle(.white)
-                            .fixedSize(horizontal: true, vertical: false)
-                            .padding(.horizontal, 9)
-                            .padding(.vertical, 4)
-                            .background(Capsule().fill(Color.black.opacity(0.55)))
-                    }
-                }
-
-                Text(spec.paliTitle)
-                    .font(ZenTheme.font(.title3, weight: .bold))
-                    .foregroundStyle(.white)
-                    .accessibilityAddTraits(.isHeader)
-
-                Text("\(spec.simileTitle) · \(lineageProto.protocolTitle)")
-                    .font(ZenTheme.font(.caption, weight: .semibold))
-                    .foregroundStyle(.white)
-            }
-            .padding(14)
-            .frame(maxWidth: .infinity, minHeight: 148, alignment: .bottomLeading)
-            .background {
-                Image(spec.biomeAssetName)
-                    .resizable()
-                    .interpolation(.high)
-                    .scaledToFill()
-                    .allowsHitTesting(false)
-                    .accessibilityHidden(true)
-                    .overlay(
-                        LinearGradient(
-                            stops: [
-                                .init(color: Color.black.opacity(0.38), location: 0.0),
-                                .init(color: Color.black.opacity(0.68), location: 0.36),
-                                .init(color: Color.black.opacity(0.86), location: 1.0)
-                            ],
-                            startPoint: .top,
-                            endPoint: .bottom
-                        )
-                        .allowsHitTesting(false)
-                    )
-                    .clipped()
-            }
-
-            VStack(alignment: .leading, spacing: 11) {
-                if !profile.quietModeEnabled {
-                    VStack(alignment: .leading, spacing: 8) {
-                        HStack {
-                            Label(
-                                readiness.isReadyForNextStage ? "Readiness Matured" : "Stage Readiness",
-                                systemImage: readiness.isReadyForNextStage ? "checkmark.seal.fill" : "clock.badge.checkmark"
-                            )
-                            .font(ZenTheme.font(.caption, weight: .bold))
-                            .foregroundStyle(readiness.isReadyForNextStage ? ZenTheme.lineageGreen : ZenTheme.inkSecondary)
-
-                            Spacer()
-
-                            Text("\(readiness.qualifyingSitsCompleted)/\(readiness.recommendedSits) sits · \(readiness.distinctDaysPracticed)/\(readiness.requiredDistinctDays) days")
-                                .font(ZenTheme.font(.caption, weight: .bold))
-                                .foregroundStyle(ZenTheme.inkPrimary)
-                        }
-
-                        ProgressView(value: readiness.sitProgressFraction)
-                            .tint(ZenTheme.named(spec.accentColorName))
-                    }
-                    .frame(minHeight: 44)
-                    .accessibilityElement(children: .ignore)
-                    .accessibilityLabel("Stage \(spec.stage.rawValue) readiness")
-                    .accessibilityValue("\(readiness.qualifyingSitsCompleted) of \(readiness.recommendedSits) qualifying sits across \(readiness.distinctDaysPracticed) of \(readiness.requiredDistinctDays) days")
-                }
-
-                Text(readiness.guidanceSummary)
-                    .font(ZenTheme.font(.footnote, weight: .medium))
-                    .foregroundStyle(ZenTheme.inkSecondary)
-
-                if equalHeight {
-                    Spacer(minLength: 0)
-                }
-
-                HStack(spacing: 10) {
-                    Button {
-                        activeSheet = .guidebook(spec)
-                    } label: {
-                        Label("Protocol & Vasī", systemImage: "book.closed.fill")
-                            .font(ZenTheme.font(.footnote, weight: .bold))
-                            .foregroundStyle(ZenTheme.inkPrimary)
-                            .frame(maxWidth: .infinity, minHeight: 44)
-                            .background(
-                                RoundedRectangle(cornerRadius: 12, style: .continuous)
-                                    .fill(ZenTheme.subtleSurface)
-                                    .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).stroke(ZenTheme.cardBorder, lineWidth: 1.2))
-                            )
-                    }
-                    .buttonStyle(.plain)
-
-                    Button {
-                        openLaunchSheet(for: spec)
-                    } label: {
-                        Label(isCurrentFocus ? "Sit Now" : "Explore Sit", systemImage: "moon.stars.fill")
-                            .font(ZenTheme.font(.footnote, weight: .bold))
-                            .foregroundStyle(.white)
-                            .frame(maxWidth: .infinity, minHeight: 44)
-                            .background(
-                                RoundedRectangle(cornerRadius: 12, style: .continuous)
-                                    .fill(isCurrentFocus ? ZenTheme.primaryAction : ZenTheme.named(spec.bannerTopColorName))
-                            )
-                    }
-                    .buttonStyle(.plain)
-                }
-            }
-            .padding(14)
-            .frame(maxHeight: equalHeight ? .infinity : nil, alignment: .top)
-            .background(ZenTheme.cardBg)
-        }
-        .frame(maxHeight: equalHeight ? .infinity : nil, alignment: .top)
-        .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
-        .overlay(
-            RoundedRectangle(cornerRadius: 20, style: .continuous)
-                .stroke(isCurrentFocus ? ZenTheme.primaryAction : ZenTheme.cardBorder, lineWidth: isCurrentFocus ? 2 : 1.25)
+    private func stageSection(_ spec: JhanaStageCurriculum) -> some View {
+        PathStageSection(
+            spec: spec,
+            readiness: readiness(for: spec),
+            isActive: profile.activeStage == spec.stage,
+            hidesProgress: profile.quietModeEnabled,
+            onOpenGuide: { activeSheet = .guidebook(spec) },
+            onSit: { openLaunchSheet(for: spec) }
         )
-        .shadow(color: ZenTheme.cardShadow.opacity(0.35), radius: 0, y: 2)
     }
 }
 
@@ -518,20 +375,19 @@ private struct LineagePickerSheet: View {
                                     } label: {
                                         VStack(alignment: .leading, spacing: 6) {
                                             HStack {
-                                                Image(systemName: lineage.icon)
-                                                    .foregroundStyle(ZenTheme.named(lineage.accentColorName))
-                                                    .accessibilityHidden(true)
+                                                ZenIconBadge(systemImage: lineage.icon, color: ZenTheme.tone(lineage.accentColorName).fill)
                                                 Text(lineage.displayName)
                                                     .font(ZenTheme.font(.headline, weight: .bold))
                                                     .foregroundStyle(ZenTheme.inkPrimary)
                                                 Spacer()
                                                 Image(systemName: chosen ? "checkmark.circle.fill" : "circle")
-                                                    .foregroundStyle(chosen ? ZenTheme.primaryAction : ZenTheme.cardBorder)
+                                                    .font(ZenTheme.font(.title2, weight: .bold))
+                                                    .foregroundStyle(chosen ? ZenTheme.actionInk : ZenTheme.cardBorder)
                                             }
 
                                             Text("\(lineage.teachers) · Typical sit: \(lineage.typicalDurationLabel)")
                                                 .font(ZenTheme.font(.caption, weight: .bold))
-                                                .foregroundStyle(ZenTheme.named(lineage.accentColorName))
+                                                .foregroundStyle(ZenTheme.ink(lineage.accentColorName))
 
                                             Text(lineage.doorwaySummary)
                                                 .font(ZenTheme.font(.footnote, weight: .medium))
@@ -550,7 +406,7 @@ private struct LineagePickerSheet: View {
                                     } label: {
                                         Label("Listen to opening pointer", systemImage: "play.circle.fill")
                                             .font(ZenTheme.font(.caption, weight: .bold))
-                                            .foregroundStyle(ZenTheme.primaryAction)
+                                            .foregroundStyle(ZenTheme.actionInk)
                                             .frame(minHeight: 44, alignment: .leading)
                                             .contentShape(Rectangle())
                                     }

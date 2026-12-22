@@ -4,51 +4,61 @@
       "color": {
         "color-space": "srgb",
         "components": {
-          "alpha": "1.000",
-          "blue": "0.408",
-          "green": "0.424",
-          "red": "0.384"
+          "red": "0.439",
+          "green": "0.376",
+          "blue": "0.333",
+          "alpha": "1.000"
         }
       },
       "idiom": "universal"
     },
     {
+      "color": {
+        "color-space": "srgb",
+        "components": {
+          "red": "0.306",
+          "green": "0.251",
+          "blue": "0.212",
+          "alpha": "1.000"
+        }
+      },
+      "idiom": "universal",
       "appearances": [
         {
           "appearance": "contrast",
           "value": "high"
         }
-      ],
+      ]
+    },
+    {
       "color": {
         "color-space": "srgb",
         "components": {
-          "alpha": "1.000",
-          "blue": "0.314",
-          "green": "0.325",
-          "red": "0.286"
+          "red": "0.624",
+          "green": "0.690",
+          "blue": "0.749",
+          "alpha": "1.000"
         }
       },
-      "idiom": "universal"
-    },
-    {
+      "idiom": "universal",
       "appearances": [
         {
           "appearance": "luminosity",
           "value": "dark"
         }
-      ],
+      ]
+    },
+    {
       "color": {
         "color-space": "srgb",
         "components": {
-          "alpha": "1.000",
-          "blue": "0.627",
-          "green": "0.659",
-          "red": "0.592"
+          "red": "0.776",
+          "green": "0.824",
+          "blue": "0.867",
+          "alpha": "1.000"
         }
       },
-      "idiom": "universal"
-    },
-    {
+      "idiom": "universal",
       "appearances": [
         {
           "appearance": "luminosity",
@@ -58,17 +68,7 @@
           "appearance": "contrast",
           "value": "high"
         }
-      ],
-      "color": {
-        "color-space": "srgb",
-        "components": {
-          "alpha": "1.000",
-          "blue": "0.769",
-          "green": "0.800",
-          "red": "0.741"
-        }
-      },
-      "idiom": "universal"
+      ]
     }
   ],
   "info": {

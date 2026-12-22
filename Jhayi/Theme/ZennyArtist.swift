@@ -28,7 +28,7 @@ struct ZennyArtist {
     func draw(in context: GraphicsContext) {
         let lift = value(.hop) + value(.float)
         if showsCloud {
-            drawCloud(y: 704 - lift * 0.5, in: context)
+            drawCloud(Self.backPuffs, y: 704 - lift * 0.5, in: context)
         } else {
             drawShadow(lift: lift, in: context)
         }
@@ -53,6 +53,9 @@ struct ZennyArtist {
         drawArm(side: -1, out: value(.leftOut), height: value(.leftHeight), turn: value(.leftTurn), in: body)
         drawArm(side: 1, out: value(.rightOut), height: value(.rightHeight), turn: value(.rightTurn), in: body)
 
+        // The near side of the cloud laps over his feet, so he sits in it rather than in front of it.
+        if showsCloud { drawCloud(Self.frontPuffs, y: 704 - lift * 0.5, in: context) }
+
         for spark in pose.sparks { drawSpark(spark, in: context) }
         if let dozing = pose.dozing { drawSnooze(at: dozing, in: context) }
     }
@@ -65,27 +68,31 @@ struct ZennyArtist {
         context.fill(shadow, with: .color(.black.opacity(0.15 * Double(strength))))
     }
 
-    private func drawCloud(y: CGFloat, in context: GraphicsContext) {
+    private func drawCloud(_ puffs: [Puff], y: CGFloat, in context: GraphicsContext) {
         var cloud = context
         cloud.translateBy(x: Self.middle, y: y)
         cloud.scaleBy(x: 1 + lungs * 0.015, y: 1)
         var outline = Path()
         var fill = Path()
-        for puff in Self.puffs {
+        for puff in puffs {
             outline.addPath(.oval(x: puff.x, y: puff.y, rx: puff.radius + 7, ry: puff.radius + 7))
             fill.addPath(.oval(x: puff.x, y: puff.y, rx: puff.radius, ry: puff.radius))
         }
         cloud.fill(outline, with: .color(Palette.cloudEdge))
         cloud.fill(fill, with: .color(Palette.cloud))
-        for puff in Self.puffs.suffix(3) {
+        for puff in puffs {
             let shade = Path.oval(x: puff.x, y: puff.y + puff.radius * 0.62, rx: puff.radius * 0.8, ry: puff.radius * 0.2)
             cloud.fill(shade, with: .color(Palette.cloudShade))
         }
     }
 
-    private static let puffs: [(x: CGFloat, y: CGFloat, radius: CGFloat)] = [
-        (-215, 6, 46), (-140, -22, 62), (-40, -14, 66), (70, -20, 68), (165, -14, 58), (228, 10, 42),
-        (-120, 26, 50), (0, 30, 58), (120, 28, 52)
+    private typealias Puff = (x: CGFloat, y: CGFloat, radius: CGFloat)
+
+    private static let backPuffs: [Puff] = [
+        (-272, 14, 52), (-196, -20, 70), (-60, -14, 66), (70, -20, 68), (200, -18, 68), (276, 16, 50)
+    ]
+    private static let frontPuffs: [Puff] = [
+        (-218, 48, 42), (-140, 58, 50), (-48, 66, 52), (52, 64, 54), (146, 58, 50), (222, 48, 42)
     ]
 
     // MARK: - Body
@@ -358,7 +365,8 @@ struct ZennyArtist {
         let closedCorner = Self.mix(12, 16, delight)
         let closedMiddle = Self.mix(38, -30, delight)
         let upperCorner = Self.mix(-ry - 6, closedCorner, upper)
-        let upperMiddle = Self.mix(-ry - 22, closedMiddle, upper * upper)
+        // The lid keeps its round top until late, because a flat half-closed lid looks cross.
+        let upperMiddle = Self.mix(-ry - 22, closedMiddle, upper * upper * upper)
         let lowerCorner = Self.mix(ry + 6, closedCorner, lower)
         let lowerMiddle = Self.mix(ry + 22, closedMiddle, lower)
 

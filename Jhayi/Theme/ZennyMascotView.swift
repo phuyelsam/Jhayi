@@ -27,6 +27,9 @@ struct ZennyMascotView: View {
     @State private var motion = ZennyMotion()
     @State private var touch: CGPoint?
     @State private var tapCount = 0
+    /// Counts the moments that deserve full smoothness. Resting takes half the frames, which spares the battery.
+    @State private var livelyMoments = 0
+    @State private var isLively = false
 
     /// Room around the drawing for raised arms, hops and sparks, which may spill past the layout frame.
     private static let bleed: CGFloat = 130
@@ -63,7 +66,7 @@ struct ZennyMascotView: View {
 
     private var figure: some View {
         TimelineView(.animation(
-            minimumInterval: mood == .meditating ? 1.0 / 30.0 : 1.0 / 60.0,
+            minimumInterval: isLively ? 1.0 / 60.0 : 1.0 / 30.0,
             paused: reduceMotion || scenePhase != .active
         )) { context in
             let pose = reduceMotion
@@ -81,12 +84,19 @@ struct ZennyMascotView: View {
         }
         .onAppear {
             guard !reduceMotion else { return }
+            if greetsOnAppear || bowsOnAppear || mood == .celebrating { livelyMoments += 1 }
             if greetsOnAppear { motion.greet(hour: currentHour) }
             if bowsOnAppear { motion.bow() }
             if mood == .celebrating { motion.cheer() }
         }
         .onChange(of: glanceTrigger) { motion.noticeChange() }
         .onChange(of: sighTrigger) { motion.sigh() }
+        .task(id: livelyMoments) {
+            guard livelyMoments > 0 else { return }
+            isLively = true
+            try? await Task.sleep(for: .seconds(4))
+            if !Task.isCancelled { isLively = false }
+        }
     }
 
     private func drawing(of pose: ZennyPose) -> some View {
@@ -120,9 +130,13 @@ struct ZennyMascotView: View {
 
     private var touchGesture: some Gesture {
         DragGesture(minimumDistance: 0)
-            .onChanged { touch = $0.location }
+            .onChanged { value in
+                if touch == nil { livelyMoments += 1 }
+                touch = value.location
+            }
             .onEnded { value in
                 touch = nil
+                livelyMoments += 1
                 if hypot(value.translation.width, value.translation.height) < 10 {
                     tapCount += 1
                     if !reduceMotion { motion.tap(whileDozing: mood == .sleepy) }

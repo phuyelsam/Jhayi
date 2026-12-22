@@ -22,30 +22,50 @@ struct SessionCelebrationView: View {
 
             ScrollView(showsIndicators: false) {
                 VStack(spacing: 16) {
-                    VStack(spacing: 8) {
+                    VStack(spacing: 10) {
                         ZennyMascotView(
                             mood: outcome.clarityQuality.suggestsSubtleDullness ? .idle : .celebrating,
-                            size: 112,
+                            size: 190,
                             isInteractive: true
                         )
 
-                        Text(outcome.isShortSit ? "Short Sit Logged" : "Sit Logged")
-                            .font(ZenTheme.font(.title2, weight: .bold))
-                            .foregroundStyle(ZenTheme.inkPrimary)
+                        Text(outcome.isShortSit ? "Short sit, well sat" : "Well sat")
+                            .font(ZenTheme.font(.largeTitle, weight: .heavy))
+                            .foregroundStyle(ZenTheme.actionInk)
                             .accessibilityAddTraits(.isHeader)
 
                         Text("You sat \(DurationFormatter.honestShort(seconds: outcome.actualSeconds)) in \(outcome.stageTitle). Mind felt \(outcome.clarityQuality.displayName.lowercased()).")
-                            .font(ZenTheme.font(.subheadline, weight: .medium))
+                            .font(ZenTheme.font(.body, weight: .medium))
                             .foregroundStyle(ZenTheme.inkSecondary)
                             .multilineTextAlignment(.center)
                     }
                     .padding(.top, 14)
 
+                    if !profile.quietModeEnabled {
+                        HStack(spacing: 12) {
+                            ZenStatTile(
+                                value: DurationFormatter.honestShort(seconds: outcome.actualSeconds),
+                                label: "This sit",
+                                systemImage: "clock.fill",
+                                color: ZenTheme.tranquilBlue
+                            )
+                            .zenPopIn(2)
+                            ZenStatTile(
+                                value: "\(stats.daysPracticedLast7) of 7",
+                                label: "Last 7 days",
+                                systemImage: "leaf.fill",
+                                color: ZenTheme.primaryAction
+                            )
+                            .zenPopIn(5)
+                        }
+                        .fixedSize(horizontal: false, vertical: true)
+                    }
+
                     if let warning = outcome.persistenceWarning {
                         ZenCard(backgroundColor: ZenTheme.cardWarm) {
                             Label(warning, systemImage: "exclamationmark.triangle.fill")
                                 .font(ZenTheme.font(.footnote, weight: .semibold))
-                                .foregroundStyle(ZenTheme.alertAccent)
+                                .foregroundStyle(ZenTheme.alertInk)
                         }
                     }
 
@@ -54,7 +74,7 @@ struct SessionCelebrationView: View {
                         ZenCard(backgroundColor: ZenTheme.cardTinted) {
                             let sign = offset >= 0 ? "+" : "−"
                             VStack(alignment: .leading, spacing: 4) {
-                                Label("VUṬṬHĀNA EMERGENCE LAB", systemImage: "timer")
+                                Label("Vuṭṭhāna emergence lab", systemImage: "timer")
                                     .font(ZenTheme.font(.caption2, weight: .bold))
                                     .foregroundStyle(ZenTheme.lineageGreen)
                                 Text("Emerged \(sign)\(DurationFormatter.honestShort(seconds: abs(offset))) relative to your resolved time.")
@@ -72,7 +92,7 @@ struct SessionCelebrationView: View {
                                 VStack(alignment: .leading, spacing: 8) {
                                     HStack {
                                         Label(
-                                            outcome.stageReadiness.isReadyForNextStage ? "READINESS MATURED" : "STAGE READINESS",
+                                            outcome.stageReadiness.isReadyForNextStage ? "Readiness matured" : "Stage readiness",
                                             systemImage: outcome.stageReadiness.isReadyForNextStage ? "checkmark.seal.fill" : "leaf.fill"
                                         )
                                         .font(ZenTheme.font(.caption, weight: .bold))
@@ -83,8 +103,7 @@ struct SessionCelebrationView: View {
                                             .foregroundStyle(ZenTheme.inkPrimary)
                                     }
 
-                                    ProgressView(value: outcome.stageReadiness.sitProgressFraction)
-                                        .tint(ZenTheme.primaryAction)
+                                    ZenProgressBar(value: outcome.stageReadiness.sitProgressFraction)
                                 }
                                 .frame(minHeight: 44)
                                 .accessibilityElement(children: .ignore)
@@ -98,7 +117,7 @@ struct SessionCelebrationView: View {
                                 if let vasiNote = outcome.stageReadiness.vasiAccuracyNote {
                                     Text(vasiNote)
                                         .font(ZenTheme.font(.caption, weight: .semibold))
-                                        .foregroundStyle(ZenTheme.primaryAction)
+                                        .foregroundStyle(ZenTheme.actionInk)
                                 }
                             }
                         }
@@ -116,21 +135,7 @@ struct SessionCelebrationView: View {
                                         .foregroundStyle(ZenTheme.inkSecondary)
                                 }
 
-                                HStack(spacing: 0) {
-                                    ForEach(stats.currentWeekStrip) { day in
-                                        VStack(spacing: 5) {
-                                            Text(day.shortSymbol)
-                                                .font(ZenTheme.font(.caption2, weight: day.isToday ? .bold : .semibold))
-                                                .foregroundStyle(day.isToday ? ZenTheme.primaryAction : ZenTheme.inkSecondary)
-                                            Image(systemName: day.hasPracticed ? "leaf.fill" : "circle")
-                                                .font(ZenTheme.font(.body, weight: .semibold))
-                                                .foregroundStyle(day.hasPracticed ? ZenTheme.primaryAction : ZenTheme.cardBorder)
-                                        }
-                                        .frame(maxWidth: .infinity)
-                                        .accessibilityElement(children: .ignore)
-                                        .accessibilityLabel("\(day.shortSymbol): \(day.hasPracticed ? "practiced" : "rest day")")
-                                    }
-                                }
+                                ZenWeekStrip(days: stats.currentWeekStrip)
 
                                 Text("Rest days are a natural part of steady practice.")
                                     .font(ZenTheme.font(.caption, weight: .medium))
@@ -142,7 +147,7 @@ struct SessionCelebrationView: View {
                     // Quiet Merit Sharing (Pattidāna — §10)
                     ZenCard(backgroundColor: ZenTheme.subtleSurface) {
                         VStack(alignment: .leading, spacing: 6) {
-                            Text("MERIT SHARING (PATTIDĀNA)")
+                            Text("Sharing merit (pattidāna)")
                                 .font(ZenTheme.font(.caption2, weight: .bold))
                                 .foregroundStyle(ZenTheme.inkSecondary)
                             Text("May the stillness and clarity of this practice benefit all beings everywhere.")

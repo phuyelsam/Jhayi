@@ -53,8 +53,14 @@ struct PranayamaSessionView: View {
         practice.stepsPerRound[stepIndex % practice.stepsPerRound.count]
     }
 
-    private var accentColor: Color {
-        ZenTheme.named(practice.accentColorName)
+    private var tone: ZenTone { ZenTheme.tone(practice.accentColorName) }
+
+    private var accentInk: Color { ZenTheme.ink(practice.accentColorName) }
+
+    /// How far through the whole practice this step is.
+    private var practiceFraction: Double {
+        let steps = Double(practice.stepsPerRound.count)
+        return (Double(currentRound - 1) + Double(stepIndex % practice.stepsPerRound.count) / steps) / Double(max(1, plannedRounds))
     }
 
     var body: some View {
@@ -103,7 +109,7 @@ struct PranayamaSessionView: View {
             VStack(spacing: 20) {
                 Image(systemName: practice.symbolName)
                     .font(.system(size: safetySymbolSize, weight: .bold))
-                    .foregroundStyle(accentColor)
+                    .foregroundStyle(accentInk)
                     .padding(.top, 24)
                     .accessibilityHidden(true)
 
@@ -116,7 +122,7 @@ struct PranayamaSessionView: View {
                     VStack(alignment: .leading, spacing: 10) {
                         Label("CONTRAINDICATIONS & SAFETY", systemImage: "exclamationmark.triangle.fill")
                             .font(ZenTheme.font(.caption, weight: .bold))
-                            .foregroundStyle(ZenTheme.alertAccent)
+                            .foregroundStyle(ZenTheme.alertInk)
                         Text(practice.safetyNotice ?? "")
                             .font(ZenTheme.font(.subheadline, weight: .semibold))
                             .foregroundStyle(ZenTheme.inkPrimary)
@@ -127,8 +133,8 @@ struct PranayamaSessionView: View {
                 VStack(spacing: 10) {
                     ZenPrimaryButton(
                         title: "I Have Reviewed & Am Safe to Practice",
-                        color: accentColor,
-                        bevelColor: ZenTheme.alertBevel
+                        color: tone.fill,
+                        bevelColor: tone.lip
                     ) {
                         beginIntro()
                     }
@@ -153,7 +159,7 @@ struct PranayamaSessionView: View {
                         .font(ZenTheme.font(.body, weight: .bold))
                         .foregroundStyle(ZenTheme.inkSecondary)
                         .frame(width: 44, height: 44)
-                        .background(Circle().fill(ZenTheme.cardBg).overlay(Circle().stroke(ZenTheme.cardBorder, lineWidth: 1.2)).padding(2))
+                        .background(Circle().fill(ZenTheme.cardBg).overlay(Circle().strokeBorder(ZenTheme.cardBorder, lineWidth: 2)).padding(2))
                         .contentShape(Rectangle())
                 }
                 .accessibilityLabel("Cancel breathwork")
@@ -164,7 +170,7 @@ struct PranayamaSessionView: View {
                     startFirstRound()
                 }
                 .font(ZenTheme.font(.subheadline, weight: .bold))
-                .foregroundStyle(ZenTheme.primaryAction)
+                .foregroundStyle(ZenTheme.actionInk)
                 .frame(minHeight: 44)
                 .contentShape(Rectangle())
             }
@@ -177,7 +183,7 @@ struct PranayamaSessionView: View {
                     VStack(spacing: 16) {
                         Spacer(minLength: 12)
 
-                        ZennyMascotView(mood: .meditating, size: proxy.size.height < 480 ? 84 : 116, showCloud: true)
+                        ZennyMascotView(mood: .meditating, size: proxy.size.height < 480 ? 90 : 150, showCloud: true)
 
                         Text("Preparing: \(practice.title)")
                             .font(ZenTheme.font(.title2, weight: .bold))
@@ -230,7 +236,7 @@ struct PranayamaSessionView: View {
                             .font(ZenTheme.font(.body, weight: .bold))
                             .foregroundStyle(ZenTheme.inkSecondary)
                             .frame(width: 44, height: 44)
-                            .background(Circle().fill(ZenTheme.cardBg).overlay(Circle().stroke(ZenTheme.cardBorder, lineWidth: 1.2)).padding(2))
+                            .background(Circle().fill(ZenTheme.cardBg).overlay(Circle().strokeBorder(ZenTheme.cardBorder, lineWidth: 2)).padding(2))
                             .contentShape(Rectangle())
                     }
                     .accessibilityLabel("Cancel breathwork")
@@ -253,7 +259,7 @@ struct PranayamaSessionView: View {
                     } label: {
                         Text(chainedModeTitle != nil ? "Skip" : "Done")
                             .font(ZenTheme.font(.footnote, weight: .bold))
-                            .foregroundStyle(ZenTheme.primaryAction)
+                            .foregroundStyle(ZenTheme.actionInk)
                             .padding(.horizontal, 14)
                             .frame(minHeight: 44)
                             .background(Capsule().fill(ZenTheme.cardTinted).padding(.vertical, 5))
@@ -264,6 +270,10 @@ struct PranayamaSessionView: View {
                 .padding(.top, 8)
                 .duoReadableContainer(maxWidth: 1160)
 
+                ZenProgressBar(value: practiceFraction, tint: tone.fill, height: 14)
+                    .padding(.horizontal, 20)
+                    .duoReadableContainer(maxWidth: 1160)
+
                 DuoAdaptiveSplitPane { metrics in
                     let auraSize = 250 * metrics.centerpieceScale
                     let ringSize = 192 * metrics.centerpieceScale
@@ -273,7 +283,7 @@ struct PranayamaSessionView: View {
                         // Phase Label + Countdown
                         VStack(spacing: 4) {
                             Text(isPaused ? "Paused" : "\(currentStep.label) · \(stepRemaining)s")
-                                .font(ZenTheme.font(metrics.isCompactHeight ? .title2 : .title, weight: .bold))
+                                .font(ZenTheme.font(metrics.isCompactHeight ? .title : .largeTitle, weight: .heavy))
                                 .foregroundStyle(ZenTheme.inkPrimary)
                                 .monospacedDigit()
                                 .accessibilityAddTraits(.updatesFrequently)
@@ -298,10 +308,10 @@ struct PranayamaSessionView: View {
                         } else if currentStep.isHumming {
                             Label("Soft Bhramari Hum Active", systemImage: "waveform")
                                 .font(ZenTheme.font(.caption, weight: .bold))
-                                .foregroundStyle(accentColor)
+                                .foregroundStyle(accentInk)
                                 .padding(.horizontal, 12)
                                 .padding(.vertical, 6)
-                                .background(Capsule().fill(accentColor.opacity(0.14)))
+                                .background(Capsule().fill(ZenTheme.subtleSurface))
                         }
 
                         // Visual Breath Centerpiece
@@ -316,7 +326,7 @@ struct PranayamaSessionView: View {
                             .frame(width: auraSize, height: auraSize)
 
                             Circle()
-                                .stroke(accentColor.opacity(0.45), lineWidth: 3)
+                                .stroke(tone.fill.opacity(0.6), lineWidth: 8)
                                 .frame(width: ringSize, height: ringSize)
                                 .scaleEffect(reduceMotion ? 1.0 : breathScale)
                                 .animation(reduceMotion ? nil : .easeInOut(duration: Double(max(1, currentStep.durationSeconds))), value: breathScale)
@@ -350,7 +360,7 @@ struct PranayamaSessionView: View {
                         HStack(spacing: 12) {
                             ZenPrimaryButton(
                                 title: isPaused ? "Resume" : "Pause",
-                                color: ZenTheme.subtleSurface,
+                                color: ZenTheme.cardBg,
                                 bevelColor: ZenTheme.cardBorder,
                                 textColor: ZenTheme.inkPrimary,
                                 borderColor: ZenTheme.cardBorder
@@ -391,8 +401,8 @@ struct PranayamaSessionView: View {
             .padding(.vertical, 7)
             .background(
                 Capsule()
-                    .fill(active ? accentColor : ZenTheme.cardBg)
-                    .overlay(Capsule().stroke(active ? accentColor : ZenTheme.cardBorder, lineWidth: 1.25))
+                    .fill(active ? tone.fill : ZenTheme.cardBg)
+                    .overlay(Capsule().strokeBorder(active ? tone.lip : ZenTheme.cardBorder, lineWidth: 2))
             )
             .accessibilityAddTraits(active ? .isSelected : [])
     }
@@ -404,7 +414,7 @@ struct PranayamaSessionView: View {
             ScrollView(showsIndicators: false) {
                 VStack(spacing: 16) {
                     Spacer(minLength: 14)
-                    ZennyMascotView(mood: .idle, size: proxy.size.height < 520 ? 86 : 114, isInteractive: true, bowsOnAppear: true)
+                    ZennyMascotView(mood: .idle, size: proxy.size.height < 520 ? 96 : 170, isInteractive: true, bowsOnAppear: true)
 
                     Text(completedRounds > 0 ? "\(practice.title) Complete" : "\(practice.title) Ended Early")
                         .font(ZenTheme.font(.title2, weight: .bold))
@@ -438,7 +448,7 @@ struct PranayamaSessionView: View {
 
                         ZenPrimaryButton(
                             title: "Done for Now",
-                            color: ZenTheme.subtleSurface,
+                            color: ZenTheme.cardBg,
                             bevelColor: ZenTheme.cardBorder,
                             textColor: ZenTheme.inkPrimary,
                             borderColor: ZenTheme.cardBorder

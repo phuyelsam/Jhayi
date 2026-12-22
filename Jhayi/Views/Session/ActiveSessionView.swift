@@ -242,7 +242,7 @@ struct ActiveSessionFlowView: View {
                         .font(ZenTheme.font(.body, weight: .bold))
                         .foregroundStyle(ZenTheme.sitTextPrimary)
                         .frame(width: 44, height: 44)
-                        .background(Circle().fill(ZenTheme.sitCard))
+                        .background(Circle().fill(ZenTheme.sitCard).strokeBorder(ZenTheme.sitBorder, lineWidth: 2))
                 }
                 .accessibilityLabel("End Sit")
 
@@ -265,7 +265,7 @@ struct ActiveSessionFlowView: View {
                         .font(ZenTheme.font(.body, weight: .bold))
                         .foregroundStyle(ZenTheme.sitTextPrimary)
                         .frame(width: 44, height: 44)
-                        .background(Circle().fill(ZenTheme.sitCard))
+                        .background(Circle().fill(ZenTheme.sitCard).strokeBorder(ZenTheme.sitBorder, lineWidth: 2))
                 }
                 .accessibilityLabel("Sound and Voice Mixer")
             }
@@ -410,7 +410,7 @@ struct ActiveSessionFlowView: View {
                     .background(
                         RoundedRectangle(cornerRadius: 18, style: .continuous)
                             .fill(ZenTheme.sitCard)
-                            .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).stroke(ZenTheme.sitBorder, lineWidth: 1.2))
+                            .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(ZenTheme.sitBorder, lineWidth: 2))
                     )
                     .padding(.horizontal, 18)
 
@@ -435,7 +435,7 @@ struct ActiveSessionFlowView: View {
                                     .foregroundStyle(ZenTheme.sitTextPrimary)
                                     .padding(.horizontal, 14)
                                     .frame(minHeight: 44)
-                                    .background(Capsule().fill(ZenTheme.sitCard).overlay(Capsule().stroke(ZenTheme.sitBorder, lineWidth: 1)).padding(.vertical, 4))
+                                    .background(Capsule().fill(ZenTheme.sitCard).overlay(Capsule().strokeBorder(ZenTheme.sitBorder, lineWidth: 2)).padding(.vertical, 4))
                                     .contentShape(Rectangle())
                             }
                             .buttonStyle(.plain)
@@ -464,7 +464,7 @@ struct ActiveSessionFlowView: View {
                                 .foregroundStyle(ZenTheme.sitTextPrimary)
                                 .padding(.horizontal, 14)
                                 .frame(minHeight: 44)
-                                .background(Capsule().fill(ZenTheme.sitCard).overlay(Capsule().stroke(ZenTheme.sitBorder, lineWidth: 1)).padding(.vertical, 4))
+                                .background(Capsule().fill(ZenTheme.sitCard).overlay(Capsule().strokeBorder(ZenTheme.sitBorder, lineWidth: 2)).padding(.vertical, 4))
                                 .contentShape(Rectangle())
                         }
                         .buttonStyle(.plain)
@@ -509,7 +509,7 @@ struct ActiveSessionFlowView: View {
                     Spacer(minLength: 16)
                     ZennyMascotView(
                         mood: .meditating,
-                        size: proxy.size.height < 520 ? 88 : 120,
+                        size: proxy.size.height < 520 ? 96 : 160,
                         showCloud: true,
                         stage: config.stage.visualStage,
                         eyesOpen: hasEmerged,
@@ -686,11 +686,7 @@ private struct VoiceWhisperSheet: View {
                             onTriggerPhrase(h.displayName.lowercased())
                         } label: {
                             HStack(spacing: 12) {
-                                Image(systemName: h.icon)
-                                    .foregroundStyle(ZenTheme.named(h.accentColorName))
-                                    .frame(width: 32, height: 32)
-                                    .background(Circle().fill(ZenTheme.named(h.accentColorName).opacity(0.14)))
-                                    .accessibilityHidden(true)
+                                ZenIconBadge(systemImage: h.icon, color: ZenTheme.tone(h.accentColorName).fill)
                                 VStack(alignment: .leading, spacing: 2) {
                                     Text("\(h.displayName) (\(h.paliName))")
                                         .font(ZenTheme.font(.subheadline, weight: .bold))
@@ -701,13 +697,12 @@ private struct VoiceWhisperSheet: View {
                                 }
                                 Spacer()
                                 Image(systemName: "waveform")
-                                    .foregroundStyle(ZenTheme.primaryAction)
+                                    .foregroundStyle(ZenTheme.actionInk)
                                     .accessibilityHidden(true)
                             }
                             .padding(12)
-                            .background(RoundedRectangle(cornerRadius: 14).fill(ZenTheme.cardBg).overlay(RoundedRectangle(cornerRadius: 14).stroke(ZenTheme.cardBorder, lineWidth: 1.2)))
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(.zenTile(isSelected: false))
                     }
 
                     Text("CONTEMPLATIVE STATE & SIT COMMANDS")
@@ -731,13 +726,12 @@ private struct VoiceWhisperSheet: View {
                                 }
                                 Spacer()
                                 Image(systemName: "play.circle.fill")
-                                    .foregroundStyle(ZenTheme.tranquilBlue)
+                                    .foregroundStyle(ZenTheme.blueInk)
                                     .accessibilityHidden(true)
                             }
                             .padding(12)
-                            .background(RoundedRectangle(cornerRadius: 14).fill(ZenTheme.cardBg).overlay(RoundedRectangle(cornerRadius: 14).stroke(ZenTheme.cardBorder, lineWidth: 1.2)))
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(.zenTile(isSelected: false))
                     }
                 }
                 .padding(18)
@@ -782,16 +776,11 @@ private struct CushionAudioMixerSheet: View {
                                     Text(guide.shortName)
                                         .font(ZenTheme.font(.subheadline, weight: .bold))
                                 }
-                                .foregroundStyle(selected ? .white : ZenTheme.inkPrimary)
+                                .foregroundStyle(selected ? ZenTheme.actionInk : ZenTheme.inkPrimary)
                                 .frame(maxWidth: .infinity)
-                                .padding(.vertical, 10)
-                                .background(
-                                    RoundedRectangle(cornerRadius: 12)
-                                        .fill(selected ? ZenTheme.primaryAction : ZenTheme.cardBg)
-                                        .overlay(RoundedRectangle(cornerRadius: 12).stroke(selected ? ZenTheme.primaryBevel : ZenTheme.cardBorder, lineWidth: 1.25))
-                                )
+                                .padding(.vertical, 12)
                             }
-                            .buttonStyle(.plain)
+                            .buttonStyle(.zenTile(isSelected: selected))
                             .accessibilityAddTraits(selected ? .isSelected : [])
                         }
                     }
@@ -806,22 +795,17 @@ private struct CushionAudioMixerSheet: View {
                             } label: {
                                 HStack(spacing: 8) {
                                     Image(systemName: scape.systemImage)
-                                        .foregroundStyle(selected ? .white : ZenTheme.tranquilBlue)
+                                        .foregroundStyle(ZenTheme.blueInk)
                                         .accessibilityHidden(true)
                                     Text(scape.displayName)
                                         .font(ZenTheme.font(.footnote, weight: .bold))
-                                        .foregroundStyle(selected ? .white : ZenTheme.inkPrimary)
+                                        .foregroundStyle(ZenTheme.inkPrimary)
                                         .lineLimit(1)
                                 }
                                 .frame(maxWidth: .infinity)
                                 .padding(.vertical, 12)
-                                .background(
-                                    RoundedRectangle(cornerRadius: 14)
-                                        .fill(selected ? ZenTheme.tranquilBlue : ZenTheme.cardBg)
-                                        .overlay(RoundedRectangle(cornerRadius: 14).stroke(selected ? ZenTheme.tranquilBevel : ZenTheme.cardBorder, lineWidth: 1.25))
-                                )
                             }
-                            .buttonStyle(.plain)
+                            .buttonStyle(.zenTile(isSelected: selected, accent: ZenTheme.tranquilBlue))
                             .accessibilityAddTraits(selected ? .isSelected : [])
                         }
                     }

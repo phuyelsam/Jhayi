@@ -18,31 +18,31 @@ struct UnitGuidebookView: View {
                     // Stage Banner
                     VStack(alignment: .leading, spacing: 10) {
                         HStack(spacing: 14) {
-                            ZennyMascotView(mood: .meditating, size: 74, showCloud: false, stage: curriculum.stage.visualStage)
+                            ZennyMascotView(mood: .meditating, size: 92, showCloud: false, stage: curriculum.stage.visualStage)
                             VStack(alignment: .leading, spacing: 4) {
                                 Text(curriculum.title)
                                     .font(ZenTheme.font(.caption2, weight: .bold))
-                                    .foregroundStyle(.white.opacity(0.92))
+                                    .foregroundStyle(.white)
                                 Text(curriculum.paliTitle)
                                     .font(ZenTheme.font(.title3, weight: .bold))
                                     .foregroundStyle(.white)
                                 Text("\(curriculum.recommendedDurationRange) · \(curriculum.simileTitle)")
                                     .font(ZenTheme.font(.caption, weight: .semibold))
-                                    .foregroundStyle(.white.opacity(0.92))
+                                    .foregroundStyle(.white)
                             }
                             Spacer(minLength: 0)
                         }
 
                         Text(curriculum.guidebookSummary)
                             .font(ZenTheme.font(.subheadline, weight: .medium))
-                            .foregroundStyle(.white.opacity(0.95))
+                            .foregroundStyle(.white)
 
                         ScrollView(.horizontal, showsIndicators: false) {
                             HStack(spacing: 6) {
                                 ForEach(curriculum.activeFactors, id: \.self) { factor in
                                     Text(factor)
                                         .font(ZenTheme.font(.caption2, weight: .bold))
-                                        .foregroundStyle(ZenTheme.named(curriculum.bannerBottomColorName))
+                                        .foregroundStyle(ZenTone.stage(curriculum.stage.rawValue).lip)
                                         .padding(.horizontal, 10)
                                         .padding(.vertical, 5)
                                         .background(Capsule().fill(Color.white.opacity(0.96)))
@@ -51,26 +51,19 @@ struct UnitGuidebookView: View {
                         }
                     }
                     .padding(18)
-                    .background(
-                        RoundedRectangle(cornerRadius: 22, style: .continuous)
-                            .fill(
-                                LinearGradient(
-                                    colors: [
-                                        ZenTheme.named(curriculum.bannerTopColorName),
-                                        ZenTheme.named(curriculum.bannerBottomColorName)
-                                    ],
-                                    startPoint: .topLeading,
-                                    endPoint: .bottomTrailing
-                                )
-                            )
+                    .zenRaised(
+                        fill: ZenTone.stage(curriculum.stage.rawValue).fill,
+                        lip: ZenTone.stage(curriculum.stage.rawValue).lip,
+                        radius: 22,
+                        depth: 6
                     )
 
                     // Lineage-Specific Protocol
                     ZenCard {
                         VStack(alignment: .leading, spacing: 10) {
-                            Label("\(lineage.displayName.uppercased()) PROTOCOL", systemImage: lineage.icon)
-                                .font(ZenTheme.font(.caption2, weight: .bold))
-                                .foregroundStyle(ZenTheme.named(lineage.accentColorName))
+                            Label("\(lineage.displayName) protocol", systemImage: lineage.icon)
+                                .font(ZenTheme.font(.headline, weight: .bold))
+                                .foregroundStyle(ZenTheme.ink(lineage.accentColorName))
                                 .accessibilityAddTraits(.isHeader)
 
                             Text(proto.protocolTitle)
@@ -79,9 +72,7 @@ struct UnitGuidebookView: View {
 
                             ForEach(Array(proto.stepInstructions.enumerated()), id: \.offset) { idx, step in
                                 HStack(alignment: .top, spacing: 8) {
-                                    Text("\(idx + 1).")
-                                        .font(ZenTheme.font(.subheadline, weight: .bold))
-                                        .foregroundStyle(ZenTheme.primaryAction)
+                                    ZenStepNumber(idx + 1)
                                     Text(step)
                                         .font(ZenTheme.font(.subheadline, weight: .medium))
                                         .foregroundStyle(ZenTheme.inkPrimary)
@@ -93,8 +84,8 @@ struct UnitGuidebookView: View {
                     // Five Masteries / Readiness Guidance
                     ZenCard(backgroundColor: ZenTheme.cardTinted) {
                         VStack(alignment: .leading, spacing: 10) {
-                            Label("READINESS & PAÑCA VASĪ GUIDANCE", systemImage: "checkmark.seal.fill")
-                                .font(ZenTheme.font(.caption2, weight: .bold))
+                            Label("Readiness and pañca vasī", systemImage: "checkmark.seal.fill")
+                                .font(ZenTheme.font(.headline, weight: .bold))
                                 .foregroundStyle(ZenTheme.lineageGreen)
                                 .accessibilityAddTraits(.isHeader)
 
@@ -102,7 +93,7 @@ struct UnitGuidebookView: View {
                                 HStack(alignment: .top, spacing: 8) {
                                     Image(systemName: "leaf.fill")
                                         .font(ZenTheme.font(.caption2))
-                                        .foregroundStyle(ZenTheme.primaryAction)
+                                        .foregroundStyle(ZenTheme.actionInk)
                                         .padding(.top, 3)
                                         .accessibilityHidden(true)
                                     Text(criterion)
@@ -130,8 +121,8 @@ struct UnitGuidebookView: View {
                     // Common Pitfalls
                     ZenCard(backgroundColor: ZenTheme.cardWarm) {
                         VStack(alignment: .leading, spacing: 8) {
-                            Label("COMMON PITFALLS & CLARITY CHECKS", systemImage: "exclamationmark.triangle.fill")
-                                .font(ZenTheme.font(.caption2, weight: .bold))
+                            Label("Common pitfalls", systemImage: "exclamationmark.triangle.fill")
+                                .font(ZenTheme.font(.headline, weight: .bold))
                                 .foregroundStyle(ZenTheme.lineageAmber)
                                 .accessibilityAddTraits(.isHeader)
 
@@ -146,9 +137,9 @@ struct UnitGuidebookView: View {
                     // When It Gets Intense (§9 #3)
                     ZenCard {
                         VStack(alignment: .leading, spacing: 8) {
-                            Label("WHEN IT GETS INTENSE", systemImage: "hand.raised.fill")
-                                .font(ZenTheme.font(.caption2, weight: .bold))
-                                .foregroundStyle(ZenTheme.tranquilBlue)
+                            Label("When it gets intense", systemImage: "hand.raised.fill")
+                                .font(ZenTheme.font(.headline, weight: .bold))
+                                .foregroundStyle(ZenTheme.blueInk)
                                 .accessibilityAddTraits(.isHeader)
 
                             Text(curriculum.whenItGetsIntense)
@@ -174,7 +165,7 @@ struct UnitGuidebookView: View {
                                 VStack(alignment: .leading, spacing: 4) {
                                     Text(section.noteTitle)
                                         .font(ZenTheme.font(.caption2, weight: .bold))
-                                        .foregroundStyle(ZenTheme.tranquilBlue)
+                                        .foregroundStyle(ZenTheme.blueInk)
                                     Text(section.noteText)
                                         .font(ZenTheme.font(.subheadline, weight: .medium))
                                         .foregroundStyle(ZenTheme.inkPrimary)
@@ -205,7 +196,7 @@ struct UnitGuidebookView: View {
                     // Further Reading & Glossary
                     ZenCard {
                         VStack(alignment: .leading, spacing: 8) {
-                            Text("FURTHER SUTTA READING")
+                            Text("Further sutta reading")
                                 .font(ZenTheme.font(.caption2, weight: .bold))
                                 .foregroundStyle(ZenTheme.inkSecondary)
                             Text(curriculum.furtherReadingSuttas.joined(separator: " · "))
@@ -216,7 +207,7 @@ struct UnitGuidebookView: View {
                             } label: {
                                 Label("Open Pāli Glossary", systemImage: "character.book.closed.fill")
                                     .font(ZenTheme.font(.subheadline, weight: .bold))
-                                    .foregroundStyle(ZenTheme.primaryAction)
+                                    .foregroundStyle(ZenTheme.actionInk)
                             }
                             .buttonStyle(.plain)
                             .padding(.top, 2)
