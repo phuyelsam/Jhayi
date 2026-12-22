@@ -344,7 +344,6 @@ enum ClarityQuality: String, Codable, CaseIterable, Identifiable, Sendable {
     var suggestsSubtleDullness: Bool {
         self == .slightlyFoggy || self == .heavyDullness
     }
-
 }
 
 // MARK: - General Stage Readiness Signs (Stages 1–2, Stable Codes)

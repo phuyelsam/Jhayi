@@ -207,7 +207,7 @@ struct SessionReflectionView: View {
 
                     // 3. Stage Readiness Signs OR All Five Canonical Vasī (§5.2)
                     VStack(alignment: .leading, spacing: 8) {
-                        Text(stage.usesCanonicalVasi ? "Five masteries (pañca vasī)" : "Signs of readiness (optional)")
+                        Text(stage.usesCanonicalVasi ? "Five masteries (pañca vasī)" : "What settled? (optional)")
                             .font(ZenTheme.font(.headline, weight: .bold))
                             .foregroundStyle(ZenTheme.inkPrimary)
                             .accessibilityAddTraits(.isHeader)

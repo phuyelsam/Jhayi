@@ -422,7 +422,6 @@ final class JhayiFunctionalTests: XCTestCase {
     }
 
     func testStagePracticeSummaryReportsFactsForItsOwnStageOnly() {
-        let utc = TimeZone(secondsFromGMT: 0)!
         let base = Date(timeIntervalSince1970: 1_800_000_000)
         func sit(_ stage: JhanaStage, day: Int, seconds: Int = 1500, clarity: ClarityQuality = .vividAndBright) -> SessionSnapshot {
             SessionSnapshot(
@@ -440,14 +439,13 @@ final class JhayiFunctionalTests: XCTestCase {
             sit(.firstJhana, day: 2),
             sit(.secondJhana, day: 3, clarity: .heavyDullness)
         ]
-        let summary = StagePracticeEngine.summarize(stage: .firstJhana, sessions: sits, timeZone: utc)
+        let summary = StagePracticeEngine.summarize(stage: .firstJhana, sessions: sits)
         XCTAssertEqual(summary.sits, 3, "Every sit counts as practice, however short")
-        XCTAssertEqual(summary.days, 2)
-        XCTAssertEqual(summary.countText, "3 sits on 2 days")
+        XCTAssertEqual(summary.countText, "3 sits")
         XCTAssertFalse(summary.recentSitFeltDull, "A foggy sit in another stage says nothing about this one")
         XCTAssertEqual(summary.notedSigns, [VasiMastery.avajjana.fullDescription, VasiMastery.samapajjana.fullDescription])
 
-        let untouched = StagePracticeEngine.summarize(stage: .fourthJhana, sessions: sits, timeZone: utc)
+        let untouched = StagePracticeEngine.summarize(stage: .fourthJhana, sessions: sits)
         XCTAssertEqual(untouched.sits, 0)
         XCTAssertTrue(untouched.notedSigns.isEmpty)
     }

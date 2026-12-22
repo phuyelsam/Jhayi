@@ -33,6 +33,7 @@ private struct StagePlace: View {
     let isFirst: Bool
     let isLast: Bool
     let onOpen: () -> Void
+    @Environment(\.colorScheme) private var colorScheme
 
     private static let side: CGFloat = 112
     private var tone: ZenTone { .stage(spec.stage.rawValue) }
@@ -74,6 +75,7 @@ private struct StagePlace: View {
             .scaledToFill()
             // The middle of each picture is open ground. The trees, pools and flowers are at the sides.
             .frame(width: Self.side, height: Self.side, alignment: spec.stage.rawValue <= 3 ? .leading : .trailing)
+            .overlay(Color.black.opacity(colorScheme == .dark ? 0.3 : 0))
             .clipShape(Circle())
             .overlay(Circle().strokeBorder(isActive ? tone.fill : ZenTheme.cardBg, lineWidth: 7))
             .background(Circle().fill(tone.lip).offset(y: 6))
@@ -129,8 +131,8 @@ private struct StageTrailLine: Shape {
             path.move(to: CGPoint(x: meetingX, y: y))
             path.addCurve(
                 to: landmark,
-                control1: CGPoint(x: meetingX, y: y + (landmark.y - y) * 0.4),
-                control2: CGPoint(x: landmark.x, y: y + (landmark.y - y) * 0.2)
+                control1: CGPoint(x: meetingX + (landmark.x - meetingX) * 0.5, y: y + (landmark.y - y) * 0.12),
+                control2: CGPoint(x: landmark.x, y: y + (landmark.y - y) * 0.45)
             )
         }
         return path

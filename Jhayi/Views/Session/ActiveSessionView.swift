@@ -177,7 +177,7 @@ struct ActiveSessionFlowView: View {
             if controller.hasReachedMinimumEffort {
                 Text("You can finish now to complete your post-sit review, or remain in stillness.")
             } else {
-                Text("Sits shorter than \(DurationFormatter.honestShort(seconds: controller.minimumQualifyingSeconds)) can be saved honestly as a short sit (without readiness or reward credit), or you can leave without saving.")
+                Text("Sits shorter than \(DurationFormatter.honestShort(seconds: controller.minimumQualifyingSeconds)) can be saved honestly as a short sit, or you can leave without saving.")
             }
         }
     }

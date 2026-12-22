@@ -4,7 +4,7 @@ import SwiftUI
 private enum PathSheet: Identifiable {
     case lineage
     case guidebook(JhanaStageCurriculum)
-    case launch(JhanaStageCurriculum)
+    case launch(JhanaStageCurriculum, SitSetupModel)
     case glossary
     case stageChoice
 
@@ -12,7 +12,7 @@ private enum PathSheet: Identifiable {
         switch self {
         case .lineage: return "lineage"
         case .guidebook(let c): return "guide-\(c.id)"
-        case .launch(let c): return "launch-\(c.id)"
+        case .launch(let c, _): return "launch-\(c.id)"
         case .glossary: return "glossary"
         case .stageChoice: return "stage-choice"
         }
@@ -39,7 +39,6 @@ struct PathHomeView: View {
     @State private var pendingSitAfterSheetDismiss: JhanaSitConfig?
     @State private var cachedPractice: [JhanaStage: StagePracticeSummary] = [:]
     @State private var cachedStats: PracticeRhythmStats = PracticeStatsCalculator.compute(from: [SessionSnapshot]())
-    @State private var sheetSetupModel = SitSetupModel()
     @State private var canvasWidth: CGFloat = 0
 
     private var isWideLayout: Bool {
@@ -121,12 +120,12 @@ struct PathHomeView: View {
                     }
                     _ = ZenGameEngine.saveContext(modelContext, operation: "set-active-stage")
                 }
-            case .launch(let spec):
+            case .launch(let spec, let setupModel):
                 NavigationStack {
                     ScrollView(showsIndicators: false) {
                         SitSetupFormView(
                             profile: profile,
-                            setupModel: sheetSetupModel,
+                            setupModel: setupModel,
                             lockedStage: spec.stage,
                             voiceListener: voiceListener,
                             onBeginSit: { config in
@@ -159,8 +158,7 @@ struct PathHomeView: View {
         model.initializeIfNeeded(from: profile)
         model.selectedStage = spec.stage
         model.durationMinutes = Double(spec.stage.defaultSitMinutes)
-        sheetSetupModel = model
-        activeSheet = .launch(spec)
+        activeSheet = .launch(spec, model)
     }
 
     private func recomputeCachedMetrics() {

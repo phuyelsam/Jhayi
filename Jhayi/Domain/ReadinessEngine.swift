@@ -7,7 +7,6 @@ import Foundation
 struct StagePracticeSummary: Equatable, Sendable {
     let stage: JhanaStage
     let sits: Int
-    let days: Int
     let readinessSignsNoted: Set<ReadinessSign>
     let vasiNoted: Set<VasiMastery>
     let recentSitFeltDull: Bool
@@ -20,7 +19,7 @@ struct StagePracticeSummary: Equatable, Sendable {
     }
 
     var countText: String {
-        "\(sits) sit\(sits == 1 ? "" : "s") on \(days) day\(days == 1 ? "" : "s")"
+        "\(sits) sit\(sits == 1 ? "" : "s")"
     }
 
     var reflection: String {
@@ -35,16 +34,14 @@ struct StagePracticeSummary: Equatable, Sendable {
 enum StagePracticeEngine {
     static func summarize(
         stage: JhanaStage,
-        records: [SessionRecord],
-        timeZone: TimeZone = .autoupdatingCurrent
+        records: [SessionRecord]
     ) -> StagePracticeSummary {
-        summarize(stage: stage, sessions: records.map(SessionSnapshot.init(record:)), timeZone: timeZone)
+        summarize(stage: stage, sessions: records.map(SessionSnapshot.init(record:)))
     }
 
     static func summarize(
         stage: JhanaStage,
-        sessions: [SessionSnapshot],
-        timeZone: TimeZone = .autoupdatingCurrent
+        sessions: [SessionSnapshot]
     ) -> StagePracticeSummary {
         let stageSessions = sessions
             .filter { $0.stage == stage }
@@ -63,7 +60,6 @@ enum StagePracticeEngine {
         return StagePracticeSummary(
             stage: stage,
             sits: stageSessions.count,
-            days: Set(stageSessions.map { DayKey(date: $0.date, timeZone: timeZone) }).count,
             readinessSignsNoted: Set(stageSessions.flatMap(\.readinessSigns)),
             vasiNoted: Set(stageSessions.flatMap(\.vasiMasteries)),
             recentSitFeltDull: stageSessions

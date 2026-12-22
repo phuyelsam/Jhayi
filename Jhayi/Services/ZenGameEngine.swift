@@ -129,14 +129,6 @@ enum ZenGameEngine {
         intentions.forEach { context.insert($0) }
     }
 
-    static func stagePractice(
-        for stage: JhanaStage,
-        sessions: [SessionRecord],
-        timeZone: TimeZone = .autoupdatingCurrent
-    ) -> StagePracticeSummary {
-        StagePracticeEngine.summarize(stage: stage, records: sessions, timeZone: timeZone)
-    }
-
     /// Records a Breath Lab session honestly — credit only if at least 1 complete round finished (§1.4).
     @discardableResult
     static func recordPranayamaSession(
@@ -296,7 +288,7 @@ enum ZenGameEngine {
 
         let allSessions = (try? context.fetch(FetchDescriptor<SessionRecord>())) ?? []
         let stats = PracticeStatsCalculator.compute(from: allSessions, now: now, timeZone: timeZone)
-        let practice = stagePractice(for: stage, sessions: allSessions, timeZone: timeZone)
+        let practice = StagePracticeEngine.summarize(stage: stage, records: allSessions)
 
         return SessionCompletionOutcome(
             actualSeconds: clampedActive,
